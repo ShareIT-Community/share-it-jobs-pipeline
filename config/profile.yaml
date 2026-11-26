@@ -1,0 +1,14 @@
+# Community profile v0. Initial values: adjust them with the community survey.
+country_code: AR            # Get on Board returns only offers open to this country
+getonbrd_categories:        # ids from https://www.getonbrd.com/api/v0/categories
+  - programming
+  - data-science-analytics
+  - machine-learning-ai
+  - sysadmin-devops-qa
+  - mobile-developer
+  - design-ux
+  - cybersecurity
+language_quota:             # top N: up to this many per language; any shortfall is filled by the rest
+  es: 6
+  en: 4
+exclude_words: []           # matched against title and location, e.g. ["sales"]

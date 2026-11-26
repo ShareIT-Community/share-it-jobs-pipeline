@@ -1,0 +1,4531 @@
+{
+ "data": [
+  {
+   "id": "lead-voip-engineer-asterisk-vicidial-ringvex-llc-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Lead VoIP Engineer (Asterisk, Vicidial)",
+    "description_headline": "Must-haves",
+    "description": "<ul><li>5+ years of hands-on Asterisk / VoIP engineering (SIP, dialplan, trunks, NAT/RTP, call-quality debugging)</li><li>Real VICIdial internals experience — not only clicking the admin UI. You have worked in dialplan, AGI, campaign routing, the hopper, and related MySQL tables</li><li>Strong PHP and Linux (this codebase is PHP 7.4 on AlmaLinux 9)</li><li>You have led a small engineering team (hi",
+    "projects": "<p>RingVex builds and operates a hosted outbound call-center dialer sold to other companies. We are small, so this role has real ownership: you will be the senior technical lead for the dialer.</p><p>One senior full-time remote lead to design and ship the hard telephony work and to hire and lead 1–3 engineers (hiring budget managed with the owner's approval). Latin America preferred, especially Co",
+    "functions_headline": "Responsibilities",
+    "functions": "<ul><li>Own the reliability, call quality, and engineering roadmap of the hosted dialer</li><li>Read and change VICIdial internals, Asterisk dialplan, AGI/AMI, and the PHP portal with care for upgrades</li><li>Design the voicemail-detection path, pacing, number-health, and compliance features above</li><li>Keep the RingVex layer cleanly separated from the current VICIdial core so a future engine s",
+    "benefits_headline": "Compensation and process",
+    "benefits": "<p>Full-time remote role</p><p>USD $5,000–$7,000 per month</p><p>Latin America preferred, especially Colombia</p><p>Weekday overlap with U.S. Eastern Time required</p><p>How employment is structured (for example direct contract or an employer-of-record arrangement) and any benefits are confirmed in the written offer. This posting is not a contract and is not legal advice.</p><p>Process</p><ol><li>",
+    "desirable_headline": "Nice-to-haves",
+    "desirable": "<ul><li>FreeSWITCH</li><li>Answering-machine detection or other audio / speech machine learning</li><li>Familiarity with TCPA / DNC constraints as an engineer (we are not asking for legal advice)</li><li>Experience with carrier SIP (elastic / BYOC-style trunks)</li><li>MySQL performance work on large call-log tables</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 5000,
+    "max_salary": 7000,
+    "published_at": 1795680197,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 7,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 31,
+       "type": "location_tenant"
+      },
+      {
+       "id": 24,
+       "type": "location_tenant"
+      },
+      {
+       "id": 20,
+       "type": "location_tenant"
+      },
+      {
+       "id": 27,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 12,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "asterisk",
+       "type": "tag",
+       "attributes": {
+        "name": "Asterisk"
+       }
+      },
+      {
+       "id": "voip",
+       "type": "tag",
+       "attributes": {
+        "name": "VoIP"
+       }
+      },
+      {
+       "id": "sip",
+       "type": "tag",
+       "attributes": {
+        "name": "SIP"
+       }
+      },
+      {
+       "id": "php",
+       "type": "tag",
+       "attributes": {
+        "name": "PHP"
+       }
+      },
+      {
+       "id": "linux",
+       "type": "tag",
+       "attributes": {
+        "name": "Linux"
+       }
+      },
+      {
+       "id": "mysql",
+       "type": "tag",
+       "attributes": {
+        "name": "MySQL"
+       }
+      },
+      {
+       "id": "engineering-leadership",
+       "type": "tag",
+       "attributes": {
+        "name": "Engineering Leadership"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "ringvex-llc",
+      "type": "company",
+      "attributes": {
+       "name": "RingVex LLC",
+       "web": "https://ringvex.com",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/lead-voip-engineer-asterisk-vicidial-ringvex-llc-remote"
+   }
+  },
+  {
+   "id": "desarrollador-a-full-stack-remote-argentina-lira-development-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador/a Full-Stack | (Argentina)",
+    "description_headline": "Qué buscamos",
+    "description": "<ul><li>Experiencia desarrollando y manteniendo aplicaciones web full-stack en producción con React, APIs y PostgreSQL.</li><li>Capacidad para investigar problemas que atraviesan varias capas de la aplicación y explicar cómo verificaste la solución.</li><li>Comunicación escrita clara y autonomía para avanzar con tareas acordadas en un equipo remoto.</li><li>Inglés conversacional para participar en",
+    "projects": "<p>Lira Development lleva adelante esta búsqueda para Current MSP, Inc. Current desarrolla una plataforma que ayuda a proveedores de servicios gestionados de IT a organizar sus ventas, proyectos y operaciones con clientes. Vas a colaborar con el equipo de producto e ingeniería de Current para mejorar flujos de trabajo que sus clientes usan todos los días.</p>",
+    "functions_headline": "Qué vas a hacer",
+    "functions": "<ul><li>Desarrollar funcionalidades de punta a punta, desde la interfaz en React hasta las APIs y PostgreSQL.</li><li>Reproducir errores reportados por clientes, identificar la causa y agregar pruebas de regresión que demuestren que la corrección funciona.</li><li>Definir el alcance de los cambios con el equipo, preparar pull requests fáciles de revisar y participar en revisiones de código. La inf",
+    "benefits_headline": "Modalidad y honorarios",
+    "benefits": "<p>La contratación es directa con Current MSP, Inc. mediante un contrato de prestación de servicios independientes, con dedicación de tiempo completo y modalidad 100 % remota desde Argentina. Los honorarios son de USD 3.500 a 4.500 por mes.</p>",
+    "desirable_headline": "Se valora",
+    "desirable": "<p>Experiencia con productos SaaS B2B, integraciones con sistemas externos o aplicaciones donde es importante mantener aislados los datos de cada cliente.</p>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "flexible_hours"
+    ],
+    "min_salary": 3500,
+    "max_salary": 4500,
+    "published_at": 1795615402,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 89,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 20,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "3",
+      "type": "seniority",
+      "attributes": {
+       "name": "Semi Senior",
+       "locale_key": "semi_senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "api-development",
+       "type": "tag",
+       "attributes": {
+        "name": "API Development"
+       }
+      },
+      {
+       "id": "full-stack",
+       "type": "tag",
+       "attributes": {
+        "name": "Full-stack"
+       }
+      },
+      {
+       "id": "regression-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Regression Testing"
+       }
+      },
+      {
+       "id": "code-review",
+       "type": "tag",
+       "attributes": {
+        "name": "Code Review"
+       }
+      },
+      {
+       "id": "bug-analysis",
+       "type": "tag",
+       "attributes": {
+        "name": "Bug Analysis"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "english",
+       "type": "tag",
+       "attributes": {
+        "name": "English"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "lira-development",
+      "type": "company",
+      "attributes": {
+       "name": "Lira Development",
+       "web": "https://www.liradev.io",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-a-full-stack-remote-argentina-lira-development-remote"
+   }
+  },
+  {
+   "id": "tech-lead-grupo-mariposa-remote-ff58",
+   "type": "job",
+   "attributes": {
+    "title": "Tech Lead",
+    "description_headline": "Requisitos del perfil",
+    "description": "<div>Buscamos un profesional con experiencia senior en al menos una de las competencias técnicas (backend o frontend). El candidato deberá contar con experiencia probada en liderar equipos técnicos y habilidades para coordinar con diversas áreas involucradas en el desarrollo de software.</div><div>El stack tecnológico utilizado por la compañía incluye:</div><ul><li>Backend: Java, Golang, Node.js</",
+    "projects": "<div><strong>Global Mobility Apex, S.A.</strong> es una corporación multinacional de bebidas y alimentos fundada en 1885, con presencia en más de 14 países y más de 15,000 colaboradores. Nuestro portafolio de bebidas es el más amplio de la región, con socios estratégicos como PepsiCo y AB InBev. En los últimos años hemos impulsado una expansión global, estructurándonos en cuatro unidades de negoci",
+    "functions_headline": "Responsabilidades principales",
+    "functions": "<ul><li>Liderar un equipo multidisciplinario que incluye perfiles de backend, frontend y data.</li><li>Coordinar y colaborar con equipos de Cloud, Delivery y QA para asegurar la calidad y la entrega oportuna de los proyectos.</li><li>Servir como guía y puente entre los equipos de producto y desarrollo, facilitando la comunicación y alineación estratégica.</li><li>Participar activamente en el diseñ",
+    "benefits_headline": "Condiciones",
+    "benefits": "<ul><li>Ambiente de trabajo colaborativo y dinámico.</li><li>Desarrollo profesional continuo y oportunidades de crecimiento.</li><li>Flexibilidad de horarios y equilibrio entre vida laboral y personal.</li></ul>",
+    "desirable_headline": "Habilidades deseables",
+    "desirable": "<div>Se valorará experiencia adicional en manejo de arquitecturas de microservicios, conocimiento avanzado de prácticas de DevOps, experiencia previa en entornos ágiles, y familiaridad con metodologías de aseguramiento de calidad y testing automatizado. También se considera un plus el conocimiento en herramientas de monitoreo y gestión de la observabilidad para garantizar la alta disponibilidad de",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "es",
+    "category_name": "Programming",
+    "perks": [
+     "flexible_hours",
+     "health_coverage"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1795535105,
+    "response_time_in_days": {
+     "min": 1,
+     "max": 7
+    },
+    "applications_count": 150,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 27,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "java",
+       "type": "tag",
+       "attributes": {
+        "name": "Java"
+       }
+      },
+      {
+       "id": "node-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Node.js"
+       }
+      },
+      {
+       "id": "go",
+       "type": "tag",
+       "attributes": {
+        "name": "Go"
+       }
+      },
+      {
+       "id": "angularjs",
+       "type": "tag",
+       "attributes": {
+        "name": "Angular"
+       }
+      },
+      {
+       "id": "mongodb",
+       "type": "tag",
+       "attributes": {
+        "name": "MongoDB"
+       }
+      },
+      {
+       "id": "flutter",
+       "type": "tag",
+       "attributes": {
+        "name": "Flutter"
+       }
+      },
+      {
+       "id": "frontend-development",
+       "type": "tag",
+       "attributes": {
+        "name": "Frontend Development"
+       }
+      },
+      {
+       "id": "backend-development",
+       "type": "tag",
+       "attributes": {
+        "name": "Backend Development"
+       }
+      },
+      {
+       "id": "couchbase",
+       "type": "tag",
+       "attributes": {
+        "name": "Couchbase"
+       }
+      },
+      {
+       "id": "team-management",
+       "type": "tag",
+       "attributes": {
+        "name": "Team Management"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "grupo-mariposa",
+      "type": "company",
+      "attributes": {
+       "name": "Grupo Mariposa",
+       "web": "https://grupomariposa.com/",
+       "country": "GT"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/tech-lead-grupo-mariposa-remote-ff58"
+   }
+  },
+  {
+   "id": "full-stack-developer-blueworks-crm-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Developer",
+    "description_headline": "Who you are:",
+    "description": "<ul><li>ENGLISH C1+</li><li>Proactive, communicative and comfortable with feedback</li><li>Strong with our stack (React/Node/TypeScript/Postgres)</li><li>AI-native: you use Cursor / Claude Code / etc, but you read, understand code you ship</li><li>Experience working in similar setup</li><li>Good English communication</li></ul><h3>Details:</h3><ul><li>Full-time only: this is not a part-time or free",
+    "projects": "<p>We are Blueworks CRM, software for home service businesses in the US, Canada, and Australia. Today hundreds of active businesses are subscribed and we're growing fast. https://blueworks.app/</p><p>Currently the app uses:</p><ul><li>Render (production/staging)</li><li>GIthub (code itself)</li><li>Neon (database)</li><li>Cloudflare (storage)</li><li>Redis</li><li>Sentry for UI bug reporting</li><",
+    "functions_headline": "What you'll work on:",
+    "functions": "<ul><li>AI agent</li><li>UX flows: smooth out and improve core user flows</li><li>Internal CRM: build our own tool for client follow-ups</li><li>Security: audit and harden the app (multi-tenant isolation, auth, webhooks)</li><li>Sentry</li><li>Coralogix</li><li>Performance: make the app faster and more efficient</li><li>Offline mode, big one: techs must be able to work in the field without signal ",
+    "benefits_headline": "Benefits ",
+    "benefits": "<ul><li>Fixed pay + Bonus (based on daily assessment of work, all factors)</li><li>Guaranteed salary growth + bonuses growth</li><li>Potential Relocation to US</li></ul>",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "flexible_hours",
+     "informal_dresscode"
+    ],
+    "min_salary": 1200,
+    "max_salary": 1800,
+    "published_at": 1794841752,
+    "response_time_in_days": {
+     "min": 4,
+     "max": 8
+    },
+    "applications_count": 427,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 12,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      },
+      {
+       "id": 29,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "3",
+      "type": "seniority",
+      "attributes": {
+       "name": "Semi Senior",
+       "locale_key": "semi_senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "node-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Node.js"
+       }
+      },
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "ai-coding-tools",
+       "type": "tag",
+       "attributes": {
+        "name": "AI Coding Tools"
+       }
+      },
+      {
+       "id": "product-analytics",
+       "type": "tag",
+       "attributes": {
+        "name": "Product Analytics"
+       }
+      },
+      {
+       "id": "application-security",
+       "type": "tag",
+       "attributes": {
+        "name": "Application Security"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "blueworks-crm",
+      "type": "company",
+      "attributes": {
+       "name": "Blueworks CRM",
+       "web": "https://blueworks.app/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/full-stack-developer-blueworks-crm-remote"
+   }
+  },
+  {
+   "id": "senior-net-backend-engineer-modern-platform-niuro-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior .NET Back-end Engineer (Modern Platform)",
+    "description_headline": "Experience and Skills",
+    "description": "<ul><li>Senior backend engineer with 8+ years of software engineering experience and at least 4 years of recent C#/.NET experience at senior level.</li><li>C1 English level or higher.</li><li>Strong experience with C#, ASP.NET Core, Entity Framework Core, and Dapper.</li><li>Hands-on experience with AWS, Amazon SQS, PostgreSQL, Redis, and CQRS.</li><li>Strong understanding of distributed systems, ",
+    "projects": "We are seeking a Senior .NET Backend Engineer to help build a modern backend platform for a US tax-filing product. You will work across services using modern .NET, AWS, PostgreSQL, Redis, CQRS, and event-driven architecture. This role requires strong ownership. You will investigate business and tax rules, clarify ambiguous requirements, design technical solutions, and deliver reliable services wit",
+    "functions_headline": "Key Responsibilities",
+    "functions": "<ul><li>Clarify business requirements, tax rules, expected outputs, and acceptance criteria with Product and technical stakeholders.</li><li>Investigate the legacy system as a behavioral reference and translate findings into clear technical plans with risks and trade-offs.</li><li>Build and maintain backend services, including website and calculation APIs that communicate through asynchronous work",
+    "benefits_headline": "Benefits",
+    "benefits": "<p>We provide the opportunity to participate in impactful and technically rigorous industrial data projects that drive innovation and professional growth. Our work environment emphasizes technical excellence, collaboration, and continuous innovation.</p><p>Niuro supports a 100% remote work model, allowing flexibility in work location globally. We invest in career development through ongoing traini",
+    "desirable_headline": "Nice to Have",
+    "desirable": "<ul><li>Outbox Pattern</li><li>Transactional Messaging</li><li>.NET Framework Migration</li><li>React</li><li>Next.js</li><li>MCP</li><li>Financial Systems</li><li>Regulated Domains</li><li>Tax Software</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794263576,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 93,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 7,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "aws",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS"
+       }
+      },
+      {
+       "id": "amazon-sqs",
+       "type": "tag",
+       "attributes": {
+        "name": "Amazon SQS"
+       }
+      },
+      {
+       "id": "c-sharp",
+       "type": "tag",
+       "attributes": {
+        "name": "C#"
+       }
+      },
+      {
+       "id": "net",
+       "type": "tag",
+       "attributes": {
+        "name": ".Net"
+       }
+      },
+      {
+       "id": "entity-framework-core",
+       "type": "tag",
+       "attributes": {
+        "name": "Entity Framework Core"
+       }
+      },
+      {
+       "id": "dapper",
+       "type": "tag",
+       "attributes": {
+        "name": "Dapper"
+       }
+      },
+      {
+       "id": "distributed-systems",
+       "type": "tag",
+       "attributes": {
+        "name": "Distributed Systems"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "redis",
+       "type": "tag",
+       "attributes": {
+        "name": "Redis"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "niuro",
+      "type": "company",
+      "attributes": {
+       "name": "Niuro",
+       "web": "https://niuro.io/",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-net-backend-engineer-modern-platform-niuro-remote"
+   }
+  },
+  {
+   "id": "senior-net-backend-developer-legacy-platform-niuro-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior .NET Back-end Developer (Legacy Platform)",
+    "description_headline": "Experience and Skills",
+    "description": "<ul><li>Senior backend developer with 5+ years of recent C# and .NET experience, including hands-on .NET Framework experience.</li><li>C1 English level or higher, with confidence in daily spoken communication.</li><li>Strong experience with Dapper and Entity Framework, including sound judgment on when to use each.</li><li>Strong SQL skills and production performance troubleshooting experience.</li",
+    "projects": "We are seeking a Senior .NET Backend Developer to maintain, stabilize, and evolve a mature legacy platform supporting US tax preparation software. This is a hands-on individual contributor role working with sensitive taxpayer data in a regulated environment. You will maintain a large .NET Framework codebase, resolve production incidents, optimize data access, and deliver safe incremental improveme",
+    "functions_headline": "Key Responsibilities",
+    "functions": "<ul><li>Maintain and extend a large, mature .NET Framework backend while preserving system stability.</li><li>Diagnose and resolve production incidents, prioritizing critical issues during tax season.</li><li>Optimize SQL queries and data access using Dapper and Entity Framework.</li><li>Analyze legacy, non-modular code and implement safe, incremental changes.</li><li>Collaborate daily with the le",
+    "benefits_headline": "Benefits",
+    "benefits": "<p>We provide the opportunity to participate in impactful and technically rigorous industrial data projects that drive innovation and professional growth. Our work environment emphasizes technical excellence, collaboration, and continuous innovation.</p><p>Niuro supports a 100% remote work model, allowing flexibility in work location globally. We invest in career development through ongoing traini",
+    "desirable_headline": "Nice to Have",
+    "desirable": "<ul><li>Regulated Environments</li><li>Tax Software</li><li>Fintech</li><li>Banking</li><li>Healthcare</li><li>Claude Code</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794263533,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 99,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 7,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "c-sharp",
+       "type": "tag",
+       "attributes": {
+        "name": "C#"
+       }
+      },
+      {
+       "id": "net",
+       "type": "tag",
+       "attributes": {
+        "name": ".Net"
+       }
+      },
+      {
+       "id": "dapper",
+       "type": "tag",
+       "attributes": {
+        "name": "Dapper"
+       }
+      },
+      {
+       "id": "entity-framework",
+       "type": "tag",
+       "attributes": {
+        "name": "Entity Framework"
+       }
+      },
+      {
+       "id": "sql",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL"
+       }
+      },
+      {
+       "id": "aws",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS"
+       }
+      },
+      {
+       "id": "production-support",
+       "type": "tag",
+       "attributes": {
+        "name": "Production Support"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "niuro",
+      "type": "company",
+      "attributes": {
+       "name": "Niuro",
+       "web": "https://niuro.io/",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-net-backend-developer-legacy-platform-niuro-remote"
+   }
+  },
+  {
+   "id": "software-engineer-net-azure-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Software Engineer (.NET & Azure)",
+    "description_headline": "Qualifications and requirements",
+    "description": "<ul><li>5+ years of professional software development experience, including at least 3 years in a senior role.</li><li>Advanced proficiency in .NET and C# for building enterprise-grade applications.</li><li>Deep expertise in API development, including REST/HTTP protocols, authentication mechanisms (e.g., OAuth/JWT), and API optimization techniques.</li><li>Extensive experience with Azure cloud ser",
+    "projects": "<p>As a Senior Software Engineer, you will support the development and maintenance of the client’s systems. We are seeking a full-stack .NET developer with expertise in .NET and Azure cloud technologies to build and deploy high-performing, scalable platforms.</p><p>This role involves collaborating with technical leaders and stakeholders to develop reliable, high-performance applications in a fast-",
+    "functions_headline": "Job functions",
+    "functions": "<p>To perform this job successfully, an individual must be able to satisfactorily perform the following responsibilities. Other duties may be assigned. Reasonable accommodations may be made to enable individuals with disabilities to perform the essential functions.</p><ul><li>Develop and maintain robust .NET-based applications, ensuring high performance, scalability, and adherence to development b",
+    "benefits_headline": "Benefits",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Nice to have  skills",
+    "desirable": "<ul><li>Experience building and maintaining ASP.NET Blazor web applications.</li><li>Hands-on experience with Grafana for advanced monitoring and visualization of application metrics.</li><li>In-depth knowledge of the Jack Henry SilverLake core banking system or similar financial platforms.</li><li>Expertise in payment systems, including ACH and Fedwire, and international money transfer protocols ",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "computer_provided",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794003581,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 179,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 24,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "net",
+       "type": "tag",
+       "attributes": {
+        "name": ".Net"
+       }
+      },
+      {
+       "id": "c-sharp",
+       "type": "tag",
+       "attributes": {
+        "name": "C#"
+       }
+      },
+      {
+       "id": "azure",
+       "type": "tag",
+       "attributes": {
+        "name": "Azure"
+       }
+      },
+      {
+       "id": "kubernetes",
+       "type": "tag",
+       "attributes": {
+        "name": "Kubernetes"
+       }
+      },
+      {
+       "id": "azure-api-management",
+       "type": "tag",
+       "attributes": {
+        "name": "Azure API Management"
+       }
+      },
+      {
+       "id": "microservices",
+       "type": "tag",
+       "attributes": {
+        "name": "Microservices"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "web": "https://www.improving.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/software-engineer-net-azure-improving-remote"
+   }
+  },
+  {
+   "id": "ai-engineering-lead-niuro-remote",
+   "type": "job",
+   "attributes": {
+    "title": "AI Engineering Lead",
+    "description_headline": "Requirements:",
+    "description": "<ul><li>8+ years of software engineering experience, including 3+ years leading concurrent development workstreams or teams</li><li>C1 English level or higher</li><li>Expertise with AI Coding Assistants, AI Agent Frameworks, and Software Engineering</li><li>Strong Git, Shell Scripting, and Command Line skills</li><li>Professional experience with macOS and Desktop Automation</li><li>Experience with",
+    "projects": "<p>We are seeking an AI Engineering Lead to direct parallel agentic development workstreams and ensure AI-assisted software delivery is secure, testable, and recoverable.</p><p>You will build and operate MCP servers and tools, configure AI coding workflows on macOS, troubleshoot concurrent development processes, and verify releases in real-world conditions.</p><p>This role requires strong judgment",
+    "functions_headline": "Key Responsibilities:",
+    "functions": "<ul><li>Translate business priorities into measurable outcomes, precise task briefs, scope boundaries, and success criteria.</li><li>Coordinate parallel AI engineering workstreams, shared code, technical decisions, dependencies, and ownership.</li><li>Design, build, secure, and troubleshoot MCP servers and tools, including authentication, permissions, and access boundaries.</li><li>Configure AI co",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 5500,
+    "max_salary": 6000,
+    "published_at": 1793740357,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 115,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 7,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      },
+      {
+       "id": "shell-scripting",
+       "type": "tag",
+       "attributes": {
+        "name": "Shell Scripting"
+       }
+      },
+      {
+       "id": "macos",
+       "type": "tag",
+       "attributes": {
+        "name": "MacOS"
+       }
+      },
+      {
+       "id": "test-automation",
+       "type": "tag",
+       "attributes": {
+        "name": "Test Automation"
+       }
+      },
+      {
+       "id": "c--2",
+       "type": "tag",
+       "attributes": {
+        "name": "C++"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "niuro",
+      "type": "company",
+      "attributes": {
+       "name": "Niuro",
+       "web": "https://niuro.io/",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/ai-engineering-lead-niuro-remote"
+   }
+  },
+  {
+   "id": "desarrollador-fullstack-java-angular-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Desarrollador Full-Stack: Java & Angular",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<div><strong>Backend - Frameworks Java:</strong></div><ul><li>SpringBoot (versión 3/4)</li><li>Spring Framework (versión 6/7)</li><li>Gradle (versión 8/9)</li></ul><div><strong>Frontend:</strong></div><ul><li>Angular (versiones recientes)</li><li>TypeScript</li><li>HTML5 y CSS3</li><li>RxJS</li><li>Angular Material</li></ul><div><strong>Bases de Datos:</strong></div><ul><li>MongoDB, PostgreSQL, Sn",
+    "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil. La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas.</div><div>Al integrarse, el/la",
+    "functions_headline": "Job functions",
+    "functions": "<div><strong>Desarrollo Backend:</strong></div><ul><li>Desarrollar y mantener aplicaciones backend usando Java y Spring Framework</li><li>Diseñar e implementar APIs RESTful y arquitectura de microservicios</li><li>Trabajar con múltiples tecnologías de bases de datos para optimizar la gestión de datos</li></ul><div><strong>Desarrollo Frontend:</strong></div><ul><li>Construir interfaces de usuario r",
+    "benefits_headline": "Beneficios",
+    "benefits": "<ul><li>Contrato a largo plazo. 100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año. 2 revisiones salariales al año. Clases de inglés. Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793732847,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 557,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "java",
+       "type": "tag",
+       "attributes": {
+        "name": "Java"
+       }
+      },
+      {
+       "id": "spring",
+       "type": "tag",
+       "attributes": {
+        "name": "Spring"
+       }
+      },
+      {
+       "id": "angularjs",
+       "type": "tag",
+       "attributes": {
+        "name": "Angular"
+       }
+      },
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      },
+      {
+       "id": "rxjs",
+       "type": "tag",
+       "attributes": {
+        "name": "RxJS"
+       }
+      },
+      {
+       "id": "microservices",
+       "type": "tag",
+       "attributes": {
+        "name": "Microservices"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "mongodb",
+       "type": "tag",
+       "attributes": {
+        "name": "MongoDB"
+       }
+      },
+      {
+       "id": "responsive-web-design",
+       "type": "tag",
+       "attributes": {
+        "name": "Responsive Web Design"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "web": "https://www.improving.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/desarrollador-fullstack-java-angular-improving-remote"
+   }
+  },
+  {
+   "id": "fullstack-developer-react-node-js-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Developer: React & Node.js",
+    "description_headline": "Qualifications and requirements",
+    "description": "<ul><li> 5+ años de experiencia en desarrollo web fullstack. </li><li>Experiencia sólida y demostrable en React (componentes funcionales, hooks, state management con Redux, Context API, etc.). </li><li>Conocimiento y experiencia en Node.js y frameworks como Express, Nest.js o similares. </li><li>Experiencia en desarrollo de APIs REST y comprensión de arquitectura backend. </li><li>Familiaridad con",
+    "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil. </div><div>La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas. Al integrarse, el/l",
+    "functions_headline": "Job functions",
+    "functions": "<p> Buscamos un Desarrollador Fullstack con sólida experiencia en React, Node.js y familiaridad con tecnologías de IA. Serás responsable de desarrollar aplicaciones web modernas, escalables y de alto rendimiento, contribuyendo tanto en el frontend como en el backend de un sistema de RRHH. Si te apasiona la tecnología y deseas trabajar en proyectos innovadores con IA, esta es tu oportunidad. </p>",
+    "benefits_headline": "Conditions",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [
+     "computer_provided"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793732847,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 345,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "node-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Node.js"
+       }
+      },
+      {
+       "id": "sql-databases",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL Databases"
+       }
+      },
+      {
+       "id": "ai",
+       "type": "tag",
+       "attributes": {
+        "name": "Artificial Intelligence"
+       }
+      },
+      {
+       "id": "automated-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Automated Testing"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "web": "https://www.improving.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/fullstack-developer-react-node-js-improving-remote"
+   }
+  },
+  {
+   "id": "net-engineer-autoraptor-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior .NET Engineer",
+    "description_headline": "What we're looking for",
+    "description": "<ul><li>2+ years of professional .NET development with strong C# fundamentals</li><li>Proven experience with ASP.NET Core and modern .NET (6/7/8)</li><li>Azure cloud experience — deployments, services, and ideally some migration work</li><li>Hands-on with CI/CD pipelines (GitHub Actions, Azure DevOps, or similar)</li><li>Comfortable working in and improving legacy codebases, not just greenfield</l",
+    "projects": "<p>TurboPT has been serving physical therapists, occupational therapists, and speech-language pathologists for over 35 years. Our platform handles clinical documentation, insurance billing, practice management, and AI-powered tools for thousands of therapy practices nationwide. We're looking for a .NET engineer who's done it before — built on modern stacks, seen legacy systems up close, and knows ",
+    "functions_headline": "What you'll work on",
+    "functions": "<p>You'll take ownership of core backend systems that are due for modernization. That means rearchitecting aging infrastructure, introducing CI/CD where it's missing, improving reliability, and building new features on top of a cleaner foundation. You'll have a real voice in technical decisions and be expected to bring opinions — we want someone who can point at our stack and say \"here's what we s",
+    "benefits_headline": "Why TurboPT",
+    "benefits": "<p>TurboPT is a focused, experienced team building software that therapy practices across the<br>country rely on every day. We take engineering seriously, value technical leadership at every<br>level, and give our engineers the context and autonomy to make good decisions. If you're<br>looking for work that matters and a team that respects the craft, we'd love to hear from you.</p>",
+    "desirable_headline": "Bonus Points",
+    "desirable": "<ul><li>Experience building software in the US healthcare space, particularly EMR or practice management platforms</li><li>Hands-on with insurance billing workflows, including EDI 837/835 and clearinghouse integrations</li><li>Exposure to compliance frameworks such as HIPAA or SOC 2</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793715075,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 241,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "3",
+      "type": "seniority",
+      "attributes": {
+       "name": "Semi Senior",
+       "locale_key": "semi_senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "net",
+       "type": "tag",
+       "attributes": {
+        "name": ".Net"
+       }
+      },
+      {
+       "id": "c-sharp",
+       "type": "tag",
+       "attributes": {
+        "name": "C#"
+       }
+      },
+      {
+       "id": "azure",
+       "type": "tag",
+       "attributes": {
+        "name": "Azure"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "sql-server",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL Server"
+       }
+      },
+      {
+       "id": "entity-framework",
+       "type": "tag",
+       "attributes": {
+        "name": "Entity Framework"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "autoraptor-us",
+      "type": "company",
+      "attributes": {
+       "name": "AutoRaptor",
+       "web": "https://www.autoraptor.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/net-engineer-autoraptor-remote"
+   }
+  },
+  {
+   "id": "full-stack-senior-con-ia-agentes-bc-tecnologia-remote-9cff",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Senior con IA & Agentes",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<h3>Desarrollo de software</h3><ul><li>Experiencia sólida desarrollando y manteniendo software en producción.</li><li>Capacidad para comprender, diagnosticar y modificar sistemas existentes.</li><li>Capacidad para diseñar y desarrollar tanto las piezas de software como los tests asociados.</li><li>Capacidad para desarrollar tanto en front-end como en back-end.</li><li>Dominio de varios lenguajes d",
+    "projects": "<p>Khipu es una empresa que se ha especializado en la simplificación y automatización de procesos utilizando sistemas web preexistentes y somos realmente buenos en eso.</p><p>Nuestros sistemas llevan varios años en producción y son parte fundamental de nuestra operación.</p><p>Buscamos un/a Ingeniero/a de Desarrollo Full-stack Senior que se incorpora al equipo para mantenerlos y evolucionarlos, de",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<p>La persona seleccionada deberá poder desarrollar software desde su diseño hasta su mantención, tanto en front-end como back-end y en los distintos lenguajes y plataformas que tiene Khipu, haciéndose responsable de las piezas de software en las que trabaja.</p><ul><li>Comprender, mantener y evolucionar sistemas existentes que llevan años en producción.</li><li>Investigar, diagnosticar y corregir",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "Conocimientos deseables",
+    "desirable": "<ul><li>Model Context Protocol (MCP)</li><li>RAG, embeddings y recuperación de información</li><li>Frameworks o SDKs para construcción de agentes</li><li>Experiencia trabajando con distintos modelos y proveedores de LLM</li><li>Sistemas multiagente</li><li>Contenedores y microservicios, idealmente Kubernetes</li><li>Arquitecturas cloud AWS, Google Cloud, OCI o IBM Cloud</li><li>Conocimientos de cr",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793367265,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 394,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 1,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "java",
+       "type": "tag",
+       "attributes": {
+        "name": "Java"
+       }
+      },
+      {
+       "id": "kotlin",
+       "type": "tag",
+       "attributes": {
+        "name": "Kotlin"
+       }
+      },
+      {
+       "id": "spring",
+       "type": "tag",
+       "attributes": {
+        "name": "Spring"
+       }
+      },
+      {
+       "id": "ai-agents",
+       "type": "tag",
+       "attributes": {
+        "name": "AI Agents"
+       }
+      },
+      {
+       "id": "api-integration",
+       "type": "tag",
+       "attributes": {
+        "name": "API Integration"
+       }
+      },
+      {
+       "id": "python",
+       "type": "tag",
+       "attributes": {
+        "name": "Python"
+       }
+      },
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      },
+      {
+       "id": "micronaut",
+       "type": "tag",
+       "attributes": {
+        "name": "Micronaut"
+       }
+      },
+      {
+       "id": "neo4j-2e8502fe-f00f-4691-b089-e776c93881c8",
+       "type": "tag",
+       "attributes": {
+        "name": "Grails"
+       }
+      },
+      {
+       "id": "software-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Software Testing"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "web": "http://www.bctecnologia.com",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/full-stack-senior-con-ia-agentes-bc-tecnologia-remote-9cff"
+   }
+  },
+  {
+   "id": "power-platform-microsoft-copilot-studio-specialist-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Power Platform & Microsoft Copilot Studio Specialist",
+    "description_headline": "Requerimientos indispensables",
+    "description": "<ul><li><strong>Experiencia mínima de 3+ años</strong> en automatización de procesos, soluciones low-code/no-code o desarrollo de agentes, con experiencia comprobable publicando agentes en Microsoft Copilot Studio para usuarios reales.</li><li><strong>Nivel de Inglés B2/C1 – Obligatorio.</strong></li><li><strong>Microsoft Copilot Studio:</strong> experiencia diseñando y configurando topics, accion",
+    "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil. </div><div>La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas. Al integrarse, el/l",
+    "functions_headline": "Responsabilidades del rol",
+    "functions": "<p>Buscamos <strong>Especialista en Microsoft Copilot Studio</strong> con experiencia <strong>Semi-Senior </strong>y autonomía, para desarrollar e implementar agentes de IA y automatizaciones con Microsoft Copilot Studio y Power Automate para optimizar procesos, reducir tareas manuales y mejorar la eficiencia de los equipos.</p><p>Participarás en proyectos de optimización de procesos, trabajando c",
+    "benefits_headline": "Beneficios que ofrecemos",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Plus relevante",
+    "desirable": "<ul><li>Experiencia en prompt engineering y grounding para mejorar la precisión y confiabilidad de las respuestas de los agentes.</li><li>Conocimientos de APIs REST e integración con sistemas externos.</li><li>Experiencia en proyectos de gobierno de datos con Microsoft Purview.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793294265,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 104,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "3",
+      "type": "seniority",
+      "attributes": {
+       "name": "Semi Senior",
+       "locale_key": "semi_senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "power-automate",
+       "type": "tag",
+       "attributes": {
+        "name": "Power Automate"
+       }
+      },
+      {
+       "id": "microsoft-365",
+       "type": "tag",
+       "attributes": {
+        "name": "Microsoft 365"
+       }
+      },
+      {
+       "id": "sharepoint",
+       "type": "tag",
+       "attributes": {
+        "name": "SharePoint"
+       }
+      },
+      {
+       "id": "microsoft-teams",
+       "type": "tag",
+       "attributes": {
+        "name": "Microsoft Teams"
+       }
+      },
+      {
+       "id": "requirements-documentation",
+       "type": "tag",
+       "attributes": {
+        "name": "Requirements Documentation"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "web": "https://www.improving.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/power-platform-microsoft-copilot-studio-specialist-improving-remote"
+   }
+  },
+  {
+   "id": "head-of-enterprise-architecture-integration-grupo-mariposa-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Head of Enterprise Architecture & Integration",
+    "description_headline": "Descripción y requisitos",
+    "description": "<p><strong>Descripción:</strong> Buscamos un/a Head of Enterprise Architecture &amp; Integration para convertir la arquitectura en autoridad efectiva del grupo. Trabajarás con los líderes de los pilares y las subsidiarias, y con las áreas de Platform Engineering, Data &amp; Intelligence y Ciberseguridad, para que cada decisión de diseño sea consistente, segura y esté alineada con la estrategia en ",
+    "projects": "<p>Grupo Mariposa es una corporación multinacional de bebidas y alimentos fundada en 1885, con operaciones en más de 14 países y más de 15,000 colaboradores. Contamos con el portafolio de bebidas más grande de la región y partnerships con líderes globales como PepsiCo y AB InBev. En los últimos años nos hemos expandido globalmente y reorganizado en cuatro unidades de negocio: apex (transformación)",
+    "functions_headline": "Funciones y responsabilidades",
+    "functions": "<ul><li>Definir la arquitectura de referencia, los principios, los patrones y los roadmaps del Digital Core, alineados con la estrategia del grupo.</li><li>Aprobar estándares, tecnologías y excepciones en todas las capas mediante el ARB y los ADR.</li><li>Dirigir los diseños de Platforms, Business Solutions y Data &amp; AI dentro del cycle time objetivo.</li><li>Definir las APIs, eventos y patrone",
+    "benefits_headline": "Condiciones",
+    "benefits": "<ul><li>Oportunidad de trabajar de forma remota.</li><li>Ambiente de trabajo colaborativo y dinamico.</li><li>Desarrollo profesional continuo y oportunidades de crecimiento.</li></ul>",
+    "desirable_headline": "Perfil deseable",
+    "desirable": "<ul><li>Maestría y certificación TOGAF (o similar).</li><li>Experiencia en grupos multi-subsidiaria o multi-país.</li><li>Experiencia en la industria CPG o FMCG.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "es",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793200631,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 98,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 27,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "5",
+      "type": "seniority",
+      "attributes": {
+       "name": "Expert",
+       "locale_key": "expert"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "enterprise-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Enterprise Architecture"
+       }
+      },
+      {
+       "id": "sap-integration",
+       "type": "tag",
+       "attributes": {
+        "name": "SAP Integration"
+       }
+      },
+      {
+       "id": "azure",
+       "type": "tag",
+       "attributes": {
+        "name": "Azure"
+       }
+      },
+      {
+       "id": "cloud-gcp",
+       "type": "tag",
+       "attributes": {
+        "name": "Google Cloud Platform"
+       }
+      },
+      {
+       "id": "microservices",
+       "type": "tag",
+       "attributes": {
+        "name": "Microservices"
+       }
+      },
+      {
+       "id": "api-design",
+       "type": "tag",
+       "attributes": {
+        "name": "API Design"
+       }
+      },
+      {
+       "id": "bpmn",
+       "type": "tag",
+       "attributes": {
+        "name": "BPMN"
+       }
+      },
+      {
+       "id": "data-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Data Architecture"
+       }
+      },
+      {
+       "id": "event-driven-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Event-Driven Architecture"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "grupo-mariposa",
+      "type": "company",
+      "attributes": {
+       "name": "Grupo Mariposa",
+       "web": "https://grupomariposa.com/",
+       "country": "GT"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/head-of-enterprise-architecture-integration-grupo-mariposa-remote"
+   }
+  },
+  {
+   "id": "full-stack-engineer-react-net-aws-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Engineer (React / .NET / AWS)",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<ul><li>4+ años de experiencia en ingeniería de software, construyendo y manteniendo aplicaciones full stack.</li><li>Experiencia sólida en React, incluyendo UX moderna, diseños responsivos y diseño de componentes reutilizables.</li><li>Experiencia práctica con Docker y AWS ECS: containerización, despliegues, redes, IAM, secretos y logging. Capacidad para migrar un servicio existente de App Runner",
+    "projects": "<p>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil. </p><p>La empresa promueve una cultura de trabajo excepcional basada en el trabajo en equipo, la excelencia y la diversión, con enfoque en crecimiento personal y recompensas compartidas. Al integrarse, el/la cand",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<ul><li>Consolidarás aplicaciones React existentes en una interfaz responsiva construida con componentes reutilizables.</li><li>Containerizarás y desplegarás servicios con Docker y AWS ECS, incluyendo la migración de un servicio de App Runner, y gestionarás redes, IAM, secretos y logging. </li><li>Diseñarás esquemas en PostgreSQL, escribirás migraciones y optimizarás consultas. </li><li>Integrarás",
+    "benefits_headline": "Condiciones",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Opcionales",
+    "desirable": "<ul><li>Experiencia con flotas de dispositivos IoT, telemetría, comunicación con dispositivos o sistemas de actualización OTA.</li><li>Criterio de diseño UI/UX y experiencia modernizando aplicaciones heredadas.</li><li>Python, AWS CDK, Lambda y Step Functions.</li><li>CI/CD, observabilidad y desarrollo seguro en la nube.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [
+     "internal_talks",
+     "computer_provided",
+     "informal_dresscode"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1793116547,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 233,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "docker",
+       "type": "tag",
+       "attributes": {
+        "name": "Docker"
+       }
+      },
+      {
+       "id": "aws-ecs",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS ECS"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "c-sharp",
+       "type": "tag",
+       "attributes": {
+        "name": "C#"
+       }
+      },
+      {
+       "id": "net",
+       "type": "tag",
+       "attributes": {
+        "name": ".Net"
+       }
+      },
+      {
+       "id": "unit-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Unit Testing"
+       }
+      },
+      {
+       "id": "integration-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Integration Testing"
+       }
+      },
+      {
+       "id": "infrastructure-as-code",
+       "type": "tag",
+       "attributes": {
+        "name": "Infrastructure as Code"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "web": "https://www.improving.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/full-stack-engineer-react-net-aws-improving-remote"
+   }
+  },
+  {
+   "id": "senior-software-engineer-serverless-workflow-hyqoo-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior Software Engineer – Serverless Workflow",
+    "description_headline": "Qualifications:",
+    "description": "<p>Bachelor’s degree in Computer Science, Engineering, or a related field. Advanced degrees are a plus. 6 to 8 years of professional experience in software development, with a strong focus on .NET technologies. Proven experience in building and managing serverless workflows and cloud-native applications.</p><p>Accountable use of AI-assisted tools</p><p>Hands-on experience with AWS services such as",
+    "projects": "<p>We are seeking a highly skilled Senior Software Engineer with 6 to 8+ years of experience to join our dynamic team. This role is pivotal in designing and implementing scalable, serverless workflows that drive innovation and efficiency within our organization. The successful candidate will leverage cutting-edge technologies to build robust backend solutions, significantly impacting our cloud inf",
+    "functions_headline": "Roles and Responsibilities:",
+    "functions": "<p>Design, develop, and maintain scalable serverless workflows using best practices to optimize performance and cost-efficiency. Architect and implement backend services using .NET 8/10 and WebAPI frameworks. Collaborate with cross-functional teams to integrate Document Intelligence solutions that enhance data processing and automation. Develop and deploy cloud-native applications on AWS, ensuring",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "Qualifications:",
+    "desirable": "<p>Relevant certifications in AWS or .NET technologies are advantageous.</p>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "computer_provided"
+    ],
+    "min_salary": 3000,
+    "max_salary": 4500,
+    "published_at": 1793021808,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 96,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      },
+      {
+       "id": 12,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "net",
+       "type": "tag",
+       "attributes": {
+        "name": ".Net"
+       }
+      },
+      {
+       "id": "aws-lambda",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS Lambda"
+       }
+      },
+      {
+       "id": "api-gateway",
+       "type": "tag",
+       "attributes": {
+        "name": "API Gateway"
+       }
+      },
+      {
+       "id": "dynamodb",
+       "type": "tag",
+       "attributes": {
+        "name": "DynamoDB"
+       }
+      },
+      {
+       "id": "rest",
+       "type": "tag",
+       "attributes": {
+        "name": "REST API"
+       }
+      },
+      {
+       "id": "web-api",
+       "type": "tag",
+       "attributes": {
+        "name": "Web API"
+       }
+      },
+      {
+       "id": "serverless-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Serverless Architecture"
+       }
+      },
+      {
+       "id": "cloud-native-development",
+       "type": "tag",
+       "attributes": {
+        "name": "Cloud Native Development"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "hyqoo",
+      "type": "company",
+      "attributes": {
+       "name": "Hyqoo",
+       "web": "https://hyqoo.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-software-engineer-serverless-workflow-hyqoo-remote"
+   }
+  },
+  {
+   "id": "senior-php-developer-laravel-aws-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "PHP Developer/ Laravel (AWS)",
+    "description_headline": "Qualifications and requirements",
+    "description": "<ul><li>Experiencia sólida en PHP y Laravel en aplicaciones productivas, idealmente con Laravel como parte importante de tu trabajo reciente. </li><li>Experiencia en desarrollo de APIs REST y servicios backend escalables. </li><li>Experiencia práctica con AWS en entornos productivos. </li><li>Dominio de SQL y bases de datos relacionales, testing automatizado, Git y prácticas modernas de ingeniería",
+    "projects": "<p>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enfocamos en consultoría de TI, desarrollo de software y formación ágil.</p><p>Estamos buscando un Senior o Principal PHP Developer para fortalecer una plataforma de datos de participación y monetización de audiencias. diseñada principalmente para medios de comunicación, estaciones de",
+    "functions_headline": "Job functions",
+    "functions": "<ul><li>Diseñar, desarrollar y mantener backends y APIs escalables con PHP y Laravel.</li><li>Construir y mejorar servicios e infraestructura en AWS.</li><li>Desarrollar integraciones con APIs y plataformas de datos de terceros.</li><li>Participar en decisiones de arquitectura enfocadas en escalabilidad, rendimiento, confiabilidad y mantenibilidad.</li><li>Resolver incidentes complejos en producci",
+    "benefits_headline": "Conditions",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "<ul><li>Experiencia en plataformas de alto tráfico, datos intensivos o SaaS. </li><li>Experiencia en media, publicidad, datos de audiencia, marketing tecnológico o plataformas de CRM y engagement. </li><li>Experiencia con CI/CD, Docker, observabilidad e infraestructura como código. </li><li>Experiencia mentoreando ingenieros o liderando decisiones de arquitectura. </li><li>Experiencia con segmenta",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [
+     "internal_talks",
+     "computer_provided",
+     "informal_dresscode"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1792701195,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 298,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      },
+      {
+       "id": "php",
+       "type": "tag",
+       "attributes": {
+        "name": "PHP"
+       }
+      },
+      {
+       "id": "laravel",
+       "type": "tag",
+       "attributes": {
+        "name": "Laravel"
+       }
+      },
+      {
+       "id": "aws",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS"
+       }
+      },
+      {
+       "id": "sql",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL"
+       }
+      },
+      {
+       "id": "automated-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Automated Testing"
+       }
+      },
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "web": "https://www.improving.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-php-developer-laravel-aws-improving-remote"
+   }
+  },
+  {
+   "id": "gtm-engineer-niuro-remote-9639",
+   "type": "job",
+   "attributes": {
+    "title": "GTM Engineer",
+    "description_headline": "Experience and Skills",
+    "description": "<ul><li>At least 5 years of experience building and operating GTM, growth, revenue, or commercial automation systems.</li><li>Demonstrated ownership of GTM systems, including measurable commercial results, troubleshooting, and system improvements.</li><li>Hands-on experience with Python or JavaScript, SQL, APIs, and webhooks.</li><li>Experience using Git and automated or repeatable testing practic",
+    "projects": "We are looking for a hands-on GTM Engineer to build and operate the systems that generate qualified hiring opportunities. You will connect market signals, customer data, AI, code, and workflow tools to identify relevant companies, reach them effectively, and create repeatable sources of business. You will work closely with Growth Owners, sales, product, engineering, and talent operations. Your wor",
+    "functions_headline": "Key Responsibilities",
+    "functions": "<ul><li>Identify companies with relevant hiring signals by connecting market data, customer records, and Hiring OS activity.</li><li>Maintain reliable account information and determine whom to contact and when based on signals such as open roles and team expansion.</li><li>Build systems for account research, qualification, relevant outreach, and follow-up.</li><li>Use AI in outreach and research w",
+    "benefits_headline": "Benefits",
+    "benefits": "<p>We provide the opportunity to participate in impactful and technically rigorous industrial data projects that drive innovation and professional growth. Our work environment emphasizes technical excellence, collaboration, and continuous innovation.</p><p>Niuro supports a 100% remote work model, allowing flexibility in work location globally. We invest in career development through ongoing traini",
+    "desirable_headline": "Nice to Have",
+    "desirable": "<ul><li>US Technology Buyers</li><li>Hiring Platforms</li><li>Sales Operations</li><li>Recruiting Technology</li><li>Workflow Automation Tools</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1791983878,
+    "response_time_in_days": {
+     "min": 1,
+     "max": 1
+    },
+    "applications_count": 118,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 7,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "python",
+       "type": "tag",
+       "attributes": {
+        "name": "Python"
+       }
+      },
+      {
+       "id": "javascript",
+       "type": "tag",
+       "attributes": {
+        "name": "JavaScript"
+       }
+      },
+      {
+       "id": "sql",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL"
+       }
+      },
+      {
+       "id": "webhooks",
+       "type": "tag",
+       "attributes": {
+        "name": "Webhooks"
+       }
+      },
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      },
+      {
+       "id": "automated-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Automated Testing"
+       }
+      },
+      {
+       "id": "workflow-automation",
+       "type": "tag",
+       "attributes": {
+        "name": "Workflow Automation"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "niuro",
+      "type": "company",
+      "attributes": {
+       "name": "Niuro",
+       "web": "https://niuro.io/",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/gtm-engineer-niuro-remote-9639"
+   }
+  },
+  {
+   "id": "ai-automation-engineer-contract-blupax-pharmaceuticals-remote",
+   "type": "job",
+   "attributes": {
+    "title": "AI Automation Engineer — Contract",
+    "description_headline": "What we need",
+    "description": "<p>Real experience building agent systems that run unattended</p><p>This is the requirement we cannot flex on. We are not looking for someone who has used AI tools, or built a chat interface over a document set. We are looking for someone who has built harnesses — a model with tools, memory and a task loop, running on a schedule, doing work without a person in the conversation. Tell us about one y",
+    "projects": "<h3>About the role</h3><p>BluPax is a pharmaceutical distributor. A lot of what keeps the business running is still done by hand — people pulling data out of one system every morning, checking it against another, and re-entering the result somewhere else. We are building a development team to change that, and this is the role that does it. You would build the automation layer: agents that run on a",
+    "functions_headline": "What you would do",
+    "functions": "<ul><li>Build scheduled, autonomous pipelines: fetch the data, do the work, produce the output, deliver it — without a human starting it</li><li>Design the exception path. Clean cases should complete silently; the ones that need attention should reach the right person with the context to act</li><li>Connect to the systems we run — our ERP, our data platform, third-party tools, and web interfaces w",
+    "benefits_headline": "The engagement",
+    "benefits": "<ul><li>Six months, with a review at month four and the option to extend</li><li>Full-time for the six months, as an independent contractor</li><li>$50–75 per hour (USD), depending on depth of relevant experience</li><li>Fully remote from Latin America, with at least four hours of daily overlap with US Eastern time. Our compliance and operations people are in New Jersey and the processes you are a",
+    "desirable_headline": "Nice to have",
+    "desirable": "<ul><li>Pharmaceutical, medical or another regulated distribution environment</li><li>Experience automating finance operations — AP matching, payment processing, reconciliation</li><li>Document and data extraction from inconsistent third-party formats</li><li>Having built something that a non-technical team then used every day without you</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1790878636,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 355,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "python",
+       "type": "tag",
+       "attributes": {
+        "name": "Python"
+       }
+      },
+      {
+       "id": "node-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Node.js"
+       }
+      },
+      {
+       "id": "sql",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL"
+       }
+      },
+      {
+       "id": "clickhouse",
+       "type": "tag",
+       "attributes": {
+        "name": "ClickHouse"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "blupax-pharmaceuticals",
+      "type": "company",
+      "attributes": {
+       "name": "Blupax Pharmaceuticals",
+       "web": "https://www.blupaxpharma.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/ai-automation-engineer-contract-blupax-pharmaceuticals-remote"
+   }
+  },
+  {
+   "id": "forward-deployed-engineer-niuro-remote-87ec",
+   "type": "job",
+   "attributes": {
+    "title": "Senior Forward Deployed Engineer",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<div>- 5+ years of software engineering or integration engineering experience.<br>- C1 English level or higher.<br>- Demonstrated experience building or deploying agentic AI systems that select tools, plan and execute multi-step tasks.<br>- Working knowledge of Model Context Protocol (MCP) or equivalent production tool-orchestration frameworks.<br>- Solid experience with enterprise integration pat",
+    "projects": "<p>Niuro connects elite LATAM engineers with top-tier U.S. companies, handling all administrative tasks so engineers can focus on high-impact work. For this role, you'll join a fast-growing U.S. startup that builds an operating platform for self-storage operators. As it lands larger enterprise accounts, it needs its first Forward Deployed Engineer: the technical bridge between the platform and eac",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<p>As a Senior Forward Deployed Engineer, you will lead the technical integration of the platform directly into customer environments. You will:<br>- Lead integration projects inside customer environments, connecting the platform to the systems the operator already runs.<br>- Map customer operational workflows and translate them into platform configurations, data models and automated integrations.",
+    "benefits_headline": "Condiciones",
+    "benefits": "<p>Remote from LATAM (full-time contracting), with required periodic travel to customer sites in the U.S. (up to 2 weeks per trip).</p><div>Niuro supports a 100% remote work model, allowing flexibility in work location globally. We invest in career development through ongoing training programs and leadership opportunities, ensuring continuous growth and success.</div><div>Upon successful completio",
+    "desirable_headline": "Opcionales",
+    "desirable": "<div>- Enterprise ERP or property management system (PMS) integration experience.<br>- Prior customer-facing engineering role (Solutions Architect, Implementation Engineer, Technical Account Manager).<br>- Background in real estate operations, self-storage or PropTech.<br>- Experience in small, empowered teams (1–4 people) owning the full development lifecycle with AI agents.</div>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 3500,
+    "max_salary": 4000,
+    "published_at": 1790625359,
+    "response_time_in_days": {
+     "min": 12,
+     "max": 18
+    },
+    "applications_count": 123,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 7,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "agentic-ai",
+       "type": "tag",
+       "attributes": {
+        "name": "Agentic AI"
+       }
+      },
+      {
+       "id": "event-driven-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Event-Driven Architecture"
+       }
+      },
+      {
+       "id": "data-governance",
+       "type": "tag",
+       "attributes": {
+        "name": "Data governance"
+       }
+      },
+      {
+       "id": "ai-assisted-development",
+       "type": "tag",
+       "attributes": {
+        "name": "AI-assisted development"
+       }
+      },
+      {
+       "id": "information-security",
+       "type": "tag",
+       "attributes": {
+        "name": "Information Security"
+       }
+      },
+      {
+       "id": "customer-onboarding",
+       "type": "tag",
+       "attributes": {
+        "name": "Customer Onboarding"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "niuro",
+      "type": "company",
+      "attributes": {
+       "name": "Niuro",
+       "web": "https://niuro.io/",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/forward-deployed-engineer-niuro-remote-87ec"
+   }
+  },
+  {
+   "id": "consultor-a-sap-abap-senior-chile-argentina-bc-tecnologia-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Consultor/a SAP ABAP Senior Argentina",
+    "description_headline": "🔎 Requisitos",
+    "description": "<div>Buscamos un/a profesional con <strong>5 años o más</strong> de experiencia en desarrollo <strong>SAP ABAP</strong> y con experiencia comprobable en desarrollos e integraciones SAP.</div><div>Se requiere manejo de <strong>BAPIs</strong>, <strong>BADIs</strong>, <strong>User Exits</strong>, <strong>RFC</strong> e <strong>IDocs</strong> (o tecnologías equivalentes), así como experiencia en <stro",
+    "projects": "<div>En BC Tecnología nos encontramos en búsqueda de un/a Consultor/a SAP ABAP Senior para participar en un importante proyecto enfocado en el desarrollo, adaptación e integración de soluciones SAP. El objetivo del trabajo es contribuir a soportar procesos de fusión, integración y transformación de procesos de negocio, asegurando la correcta evolución de los componentes ABAP y su alineación con lo",
+    "functions_headline": "💻 Principales responsabilidades",
+    "functions": "<div>Como Consultor/a SAP ABAP Senior, seremos responsables del desarrollo, mantenimiento y adaptación de soluciones utilizando <strong>SAP ABAP</strong>. Realizaremos análisis de especificaciones funcionales y las transformaremos en soluciones técnicas.</div><ul><li>Desarrollar interfaces, reportes, programas, enhancements y conversiones.</li><li>Participar en procesos de integración y migración ",
+    "benefits_headline": "",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad <strong>híbrida</strong> que ofrecemos, ubicada en <strong>Las Condes</strong>, permite combinar la flexibilidad del trabajo ",
+    "desirable_headline": "Deseable",
+    "desirable": "<ul><li>Experiencia con <strong>SAP S/4HANA</strong>.</li><li>Conocimientos de <strong>CDS Views</strong>.</li><li>Experiencia con <strong>ABAP moderno</strong>.</li><li>Participación en proyectos de <strong>migración</strong>, <strong>integración</strong> o <strong>fusión</strong> de compañías.</li></ul>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Argentina"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1790282399,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 37,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 69,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "sap-abap",
+       "type": "tag",
+       "attributes": {
+        "name": "SAP ABAP"
+       }
+      },
+      {
+       "id": "rfc",
+       "type": "tag",
+       "attributes": {
+        "name": "RFC"
+       }
+      },
+      {
+       "id": "idocs",
+       "type": "tag",
+       "attributes": {
+        "name": "IDocs"
+       }
+      },
+      {
+       "id": "sap-integration",
+       "type": "tag",
+       "attributes": {
+        "name": "SAP Integration"
+       }
+      },
+      {
+       "id": "debugging",
+       "type": "tag",
+       "attributes": {
+        "name": "Debugging"
+       }
+      },
+      {
+       "id": "code-optimization",
+       "type": "tag",
+       "attributes": {
+        "name": "Code Optimization"
+       }
+      },
+      {
+       "id": "technical-documentation",
+       "type": "tag",
+       "attributes": {
+        "name": "Technical Documentation"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "web": "http://www.bctecnologia.com",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/consultor-a-sap-abap-senior-chile-argentina-bc-tecnologia-santiago"
+   }
+  },
+  {
+   "id": "fractional-full-stack-engineer-valsnapp-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Fractional Full-Stack Engineer",
+    "description_headline": "Required",
+    "description": "<ul><li>2+ years of professional TypeScript experience</li><li>Strong React 18 and Next.js experience, including App Router, API routes, and server/client component boundaries</li><li>Working knowledge of Postgres and Supabase, including SQL, migrations, Row-Level Security, Auth, and Storage</li><li>Experience deploying and debugging applications on Vercel</li><li>Comfortable with Git, short-lived",
+    "projects": "<div>Valsnapp is looking for an experienced, independent full-stack engineer to help us improve and support a live proptech/fintech application. This is a long-term independent contractor engagement, not an employee position.</div><div>What you’ll do</div><ul><li>Triage and fix bugs across our application and marketing site</li><li>Take well-scoped tickets from investigation through deployment</li",
+    "functions_headline": "What you’ll do",
+    "functions": "<ul><li>Triage and fix bugs across our application and marketing site</li><li>Take well-scoped tickets from investigation through deployment</li><li>Debug production issues, third-party APIs, and failed background jobs</li><li>Maintain dependencies, address security advisories, and keep CI green</li><li>Improve automated test coverage, including end-to-end testing</li><li>Work directly with our te",
+    "benefits_headline": "Additional Info",
+    "benefits": "<div>TypeScript / Next.js / Supabase — Remote, Latin America</div><div>This is a long-term independent contractor engagement, not an employee position. Commitment: Minimum 10 hours/week, with the opportunity to increase to 20 hours/week</div><div>Rate: $30–$40 USD/hour, depending on experience</div><div>Location: Remote — Latin America</div><div>Working style: Mostly asynchronous, with some overla",
+    "desirable_headline": "Strongly preferred",
+    "desirable": "<ul><li>Stripe subscriptions and webhooks</li><li>Resend and/or Twilio</li><li>Playwright or similar end-to-end testing</li><li>PDF generation or document rendering</li><li>Google Cloud Run or other containerized services</li><li>Linear</li></ul><div>Nice to have</div><ul><li>LLM API integration</li><li>SOC 2 awareness, audit logging, least-privilege access, and secure secrets handling</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1790267658,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 599,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      },
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "next-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Next.js"
+       }
+      },
+      {
+       "id": "supabase",
+       "type": "tag",
+       "attributes": {
+        "name": "Supabase"
+       }
+      },
+      {
+       "id": "vercel",
+       "type": "tag",
+       "attributes": {
+        "name": "Vercel"
+       }
+      },
+      {
+       "id": "api-integration",
+       "type": "tag",
+       "attributes": {
+        "name": "API Integration"
+       }
+      },
+      {
+       "id": "automated-testing",
+       "type": "tag",
+       "attributes": {
+        "name": "Automated Testing"
+       }
+      },
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      },
+      {
+       "id": "ai-coding-tools",
+       "type": "tag",
+       "attributes": {
+        "name": "AI Coding Tools"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "valsnapp",
+      "type": "company",
+      "attributes": {
+       "name": "Valsnapp",
+       "web": "https://www.valsnapp.com",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/fractional-full-stack-engineer-valsnapp-remote"
+   }
+  },
+  {
+   "id": "principal-engineer-cocoon-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Principal Engineer",
+    "description_headline": "What We Are Looking For",
+    "description": "<p><strong><em>Exceptional Backend Engineering &amp; Architectural Judgment</em></strong> — 8+ years of professional backend engineering experience at a Senior/Staff/Principal/Architect level, with exceptional hands-on development capability and significant production Java experience. Experience with Spring Boot, Spring Security and Hibernate/JPA strongly preferred.</p><p><strong><em>Deep Relation",
+    "projects": "<p>Cocoon connects property intelligence, homeowner engagement and service fulfillment to help homeowners better maintain and protect their homes while enabling insurance carriers and other partners to move from identifying property risk to addressing and verifying risk mitigation. </p><p>To take the next step in growing our business, we are seeking an exceptional Principal Engineer who will inher",
+    "functions_headline": "Core Responsibilities",
+    "functions": "<p><strong>Technical Architecture &amp; Leadership</strong></p><ul><li>Serve as Cocoon's primary internal authority on backend architecture, data architecture, system design and engineering quality.</li><li>Own technical architecture and engineering decisions.</li><li>Spearhead Cocoon's efforts to integrate AI-driven capabilities into its products, platform and engineering workflows.</li></ul><p><",
+    "benefits_headline": "Why Join Cocoon",
+    "benefits": "<ul><li>Meaningful equity options and participation in the company's long-term success</li><li>Direct working relationship with Cocoon's Founder &amp; CEO</li><li>Genuine ownership of Cocoon's technical architecture and engineering direction</li><li>Opportunity to remain deeply hands-on while operating at the highest technical level in the company</li><li>Small, senior team with substantial indivi",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "equity_offered",
+     "paid_sick_days",
+     "informal_dresscode",
+     "vacation_over_legal"
+    ],
+    "min_salary": 7100,
+    "max_salary": 9600,
+    "published_at": 1790015903,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 285,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "5",
+      "type": "seniority",
+      "attributes": {
+       "name": "Expert",
+       "locale_key": "expert"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "java",
+       "type": "tag",
+       "attributes": {
+        "name": "Java"
+       }
+      },
+      {
+       "id": "spring-boot",
+       "type": "tag",
+       "attributes": {
+        "name": "Spring Boot"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "aws",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "ai-assisted-development",
+       "type": "tag",
+       "attributes": {
+        "name": "AI-assisted development"
+       }
+      },
+      {
+       "id": "spring-security",
+       "type": "tag",
+       "attributes": {
+        "name": "Spring Security"
+       }
+      },
+      {
+       "id": "rest-api-design",
+       "type": "tag",
+       "attributes": {
+        "name": "REST API Design"
+       }
+      },
+      {
+       "id": "data-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Data Architecture"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "cocoon",
+      "type": "company",
+      "attributes": {
+       "name": "Cocoon",
+       "web": "https://https://cocoonhomeservices.com/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/principal-engineer-cocoon-remote"
+   }
+  },
+  {
+   "id": "senior-software-engineer-the-configurations-lab-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior Go Software Engineer",
+    "description_headline": "WHAT WE ARE LOOKING FOR",
+    "description": "<p><strong>Required</strong></p><ul><li>5+ years of professional software engineering experience with strong Go expertise.</li><li>Solid understanding of REST API design, gRPC, and Protocol Buffers.</li><li>Experience integrating third-party APIs, including handling protocol and format translation.</li><li>Familiarity with async and event-driven patterns (message queues, workflow engines, or equiv",
+    "projects": "<p>The Configurations Lab helps companies integrate modern AI capabilities that creates meaningful impact. We work across all industries to bring understanding to how AI agents can become partners and supercharge results.</p><p>We are building a modern connectivity layer between AI-driven channels — conversational agents, chatbots, and partner-facing APIs — and a large-scale insurance platform. Th",
+    "functions_headline": "WHAT YOU WILL WORK ON",
+    "functions": "<ul><li>Build and maintain Go microservices that expose a clean, unified API surface across quote, pricing, policy, and payment operations.</li><li>Design integration adapters that abstract protocol heterogeneity (REST, gRPC, SOAP, XML) behind consistent internal interfaces.</li><li>Implement async and event-driven patterns to replace synchronous polling in payment and policy lifecycle flows.</li>",
+    "benefits_headline": "COMPENSATION",
+    "benefits": "<p>Competitive contractor rate, aligned with senior-level experience, invoiced under an independent services agreement. </p>",
+    "desirable_headline": "Nice to have",
+    "desirable": "<ul><li>OpenAPI contract-first development experience.</li><li>Familiarity with Kafka or event streaming platforms.</li><li>Background in fintech, insurtech, or regulated payment integrations.</li><li>Experience with secrets management in production environments (Vault or equivalent).</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 5000,
+    "max_salary": 7000,
+    "published_at": 1790000259,
+    "response_time_in_days": {
+     "min": 1,
+     "max": 4
+    },
+    "applications_count": 183,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "go",
+       "type": "tag",
+       "attributes": {
+        "name": "Go"
+       }
+      },
+      {
+       "id": "grpc",
+       "type": "tag",
+       "attributes": {
+        "name": "gRPC"
+       }
+      },
+      {
+       "id": "event-driven-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Event-Driven Architecture"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "aws",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS"
+       }
+      },
+      {
+       "id": "rest",
+       "type": "tag",
+       "attributes": {
+        "name": "REST API"
+       }
+      },
+      {
+       "id": "api-integration",
+       "type": "tag",
+       "attributes": {
+        "name": "API Integration"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "the-configurations-lab",
+      "type": "company",
+      "attributes": {
+       "name": "The Configurations Lab",
+       "web": "https://theconfigurationslab.org/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-software-engineer-the-configurations-lab-remote"
+   }
+  },
+  {
+   "id": "forward-deployed-engineer-diverse-programmers-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Forward Deployed Engineer",
+    "description_headline": "Core Requirements",
+    "description": "<ul><li>3+ years of professional software engineering, solutions engineering, technical consulting, or similar experience.</li><li>Strong software development skills with experience building real production applications.</li><li>Strong written and verbal English communication skills.</li><li>Experience working directly with customers, business stakeholders, or non-technical teams.</li><li>Ability ",
+    "projects": "<p>We are seeking a Forward Deployed Engineer (FDE) who can work directly with business stakeholders to understand complex problems, design practical technical solutions, and help take those solutions from concept through production.</p><p>This is a hands-on engineering role that sits between software engineering, solution architecture, and technical consulting. You should be comfortable talking w",
+    "functions_headline": "Key Responsibilities",
+    "functions": "<ul><li>Work directly with business and technical stakeholders to understand workflows, pain points, and business objectives.</li><li>Turn ambiguous business problems into clear technical requirements, architectures, and implementation plans.</li><li>Design and build production software, APIs, integrations, automation, and AI-enabled applications.</li><li>Rapidly build prototypes and proofs of con",
+    "benefits_headline": "Compensation & Perks",
+    "benefits": "<ul><li>Monthly Rate: $2500-$3000 USD (paid via Wise).</li><li>Performance Bonus: Discretionary year-end performance bonus based on results and delivery.</li><li>Direct US Client: No agency middleman taking a large cut of your fees.</li><li>High-Impact Projects: Work directly on real AI, cloud, automation, and enterprise software initiatives.</li><li>Mentorship: Work directly with senior technical",
+    "desirable_headline": "Preferred Skills",
+    "desirable": "<ul><li>Experience with JavaScript or TypeScript, Node.js, React, Next.js, Python, or similar technologies.</li><li>Experience with AWS, Azure, or GCP.</li><li>Experience designing and integrating REST APIs, webhooks, or event-driven systems.</li><li>Experience with SQL, relational databases, NoSQL databases, or vector databases.</li><li>Experience with generative AI, LLMs, RAG, AI agents, documen",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 2500,
+    "max_salary": 3000,
+    "published_at": 1788979529,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 385,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": 12,
+       "type": "location_tenant"
+      },
+      {
+       "id": 2,
+       "type": "location_tenant"
+      },
+      {
+       "id": 3,
+       "type": "location_tenant"
+      },
+      {
+       "id": 7,
+       "type": "location_tenant"
+      },
+      {
+       "id": 1,
+       "type": "location_tenant"
+      },
+      {
+       "id": 6,
+       "type": "location_tenant"
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "3",
+      "type": "seniority",
+      "attributes": {
+       "name": "Semi Senior",
+       "locale_key": "semi_senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "technical-consulting",
+       "type": "tag",
+       "attributes": {
+        "name": "Technical Consulting"
+       }
+      },
+      {
+       "id": "api-design",
+       "type": "tag",
+       "attributes": {
+        "name": "API Design"
+       }
+      },
+      {
+       "id": "solution-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Solution Architecture"
+       }
+      },
+      {
+       "id": "database-systems",
+       "type": "tag",
+       "attributes": {
+        "name": "Database Systems"
+       }
+      },
+      {
+       "id": "cloud-computing",
+       "type": "tag",
+       "attributes": {
+        "name": "Cloud Computing"
+       }
+      },
+      {
+       "id": "application-architecture",
+       "type": "tag",
+       "attributes": {
+        "name": "Application Architecture"
+       }
+      },
+      {
+       "id": "stakeholder-requirements",
+       "type": "tag",
+       "attributes": {
+        "name": "Stakeholder Requirements"
+       }
+      },
+      {
+       "id": "software-development",
+       "type": "tag",
+       "attributes": {
+        "name": "Software Development"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "diverse-programmers",
+      "type": "company",
+      "attributes": {
+       "name": "Diverse Programmers",
+       "web": "https://www.diverseprogrammers.com",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/forward-deployed-engineer-diverse-programmers-remote"
+   }
+  },
+  {
+   "id": "software-engineer-ii-dugu-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Software Engineer II",
+    "description_headline": "Qualifications",
+    "description": "<ul><li>Fluency in English (spoken and written)</li><li>5–10 years of professional software engineering experience in production environments.</li><li>Production-level proficiency in at least two of the following languages or frameworks:<ul><li>Ruby</li><li>JavaScript / TypeScript (Node.js)</li><li>Python</li></ul></li><li>Experience designing and working with relational databases such as MySQL or",
+    "projects": "<p><strong>About Convo Communications LLC</strong></p><p>Founded in March 2009, Convo is the world’s largest Deaf-owned business, with more than 500 employees serving five countries in ten languages. Convo believes conversations are essential to connection, access, and opportunity. By creating technology and services that address the experience deprivation many Deaf people face, Convo works to imp",
+    "functions_headline": "What you'll do",
+    "functions": "<p><strong>System Architecture &amp; Technical Alignment</strong></p><p>Design and implement services and features within established architectural patterns, contributing to technical designs and implementation plans while collaborating with senior engineers on broader system impact. Evaluate approaches and trade-offs to support consistency, scalability, reliability, security, privacy, and complia",
+    "benefits_headline": "",
+    "benefits": "",
+    "desirable_headline": "",
+    "desirable": "",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "computer_provided"
+    ],
+    "min_salary": 3400,
+    "max_salary": 5000,
+    "published_at": 1788591339,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 386,
+    "location_regions": {
+     "data": [
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "ruby",
+       "type": "tag",
+       "attributes": {
+        "name": "Ruby"
+       }
+      },
+      {
+       "id": "python",
+       "type": "tag",
+       "attributes": {
+        "name": "Python"
+       }
+      },
+      {
+       "id": "redis",
+       "type": "tag",
+       "attributes": {
+        "name": "Redis"
+       }
+      },
+      {
+       "id": "rabbitmq",
+       "type": "tag",
+       "attributes": {
+        "name": "RabbitMQ"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "aws",
+       "type": "tag",
+       "attributes": {
+        "name": "AWS"
+       }
+      },
+      {
+       "id": "software-engineering",
+       "type": "tag",
+       "attributes": {
+        "name": "Software Engineering"
+       }
+      },
+      {
+       "id": "javascript",
+       "type": "tag",
+       "attributes": {
+        "name": "JavaScript"
+       }
+      },
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "dugu",
+      "type": "company",
+      "attributes": {
+       "name": "Dugu",
+       "web": "https://dugu.dev",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/software-engineer-ii-dugu-remote"
+   }
+  },
+  {
+   "id": "front-end-developer-react-next-js-seo-bc-tecnologia-buenos-aires",
+   "type": "job",
+   "attributes": {
+    "title": "Front-end Developer React / Next.JS (SEO)",
+    "description_headline": "💻 ¿Qué buscamos?",
+    "description": "<ul><li>4+ años de experiencia en desarrollo Front-End.</li><li>Experiencia sólida con React y Next.js.</li><li>Dominio de SSR, ISR y renderizado híbrido.</li><li>Conocimientos de Node.js, JavaScript y TypeScript.</li><li>Experiencia comprobable en SEO técnico y Web Performance.</li><li>Manejo de Lighthouse, Google Search Console y PageSpeed Insights.</li><li>Experiencia con Google Tag Manager y G",
+    "projects": "<p>En <strong>BC Tecnología</strong> buscamos un/a <strong>Front-End Developer Senior</strong> apasionado/a por crear experiencias digitales rápidas, escalables y optimizadas.<br>Buscamos un perfil con sólida experiencia en <strong>React y Next.js</strong>, con fuerte foco en <strong>SEO técnico, Web Performance y Core Web Vitals</strong>, que quiera asumir el desafío de desarrollar y optimizar pl",
+    "functions_headline": "🎯 ¿Cuál será tu desafío?",
+    "functions": "<div>Diseñar, desarrollar y optimizar experiencias web escalables, rápidas y orientadas a resultados, asegurando buenas prácticas de SEO, performance, analítica y medición digital.</div><div><strong>🔹 Principales responsabilidades</strong></div><ul><li>Desarrollar interfaces escalables utilizando React y Next.js.</li><li>Implementar estrategias de renderizado SSR, ISR e híbrido.</li><li>Optimizar ",
+    "benefits_headline": "📍 Ubicación / 🏢 Modalidad / 💼 Contratación",
+    "benefits": "<div>📍 Ubicación: Buenos Aires, Argentina<br>🏢 Modalidad: Híbrida<br>💼 Contratación: Contractor</div>",
+    "desirable_headline": "⭐ Será un plus:",
+    "desirable": "<div>experiencia trabajando en plataformas de alto tráfico, E-commerce, Retail o Medios Digitales.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Argentina"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1788300657,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 135,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 69,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 3,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "next-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Next.js"
+       }
+      },
+      {
+       "id": "javascript",
+       "type": "tag",
+       "attributes": {
+        "name": "JavaScript"
+       }
+      },
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      },
+      {
+       "id": "technical-seo",
+       "type": "tag",
+       "attributes": {
+        "name": "Technical SEO"
+       }
+      },
+      {
+       "id": "web-performance",
+       "type": "tag",
+       "attributes": {
+        "name": "Web Performance"
+       }
+      },
+      {
+       "id": "core-web-vitals",
+       "type": "tag",
+       "attributes": {
+        "name": "Core Web Vitals"
+       }
+      },
+      {
+       "id": "digital-analytics",
+       "type": "tag",
+       "attributes": {
+        "name": "Digital Analytics"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "web-accessibility",
+       "type": "tag",
+       "attributes": {
+        "name": "Web Accessibility"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "web": "http://www.bctecnologia.com",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/front-end-developer-react-next-js-seo-bc-tecnologia-buenos-aires"
+   }
+  },
+  {
+   "id": "senior-full-stack-engineer-vequity-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior Full-Stack Engineer",
+    "description_headline": "What You Must Bring",
+    "description": "<ul><li>Continuous professional usage of AI development tooling (Claude, Codex, Grok) over the last 2 years</li><li>5+ years building production software, with real production experience in Angular, C#/.NET, and Python — depth in at least two of the three.</li><li>At least one feature or product area you owned from requirements through production, which you can walk through in detail.</li><li>Prod",
+    "projects": "<p> Vequity builds an M&amp;A deal-sourcing platform. We aggregate + resolve data on millions of companies so acquirers can find targets that never make it to a broker. The backend is .NET 10 / EF Core / PostgreSQL, the frontend is Angular, and Python powers our data and LLM-automation pipelines. Temporal is used long-running workflows. LLM-driven agents used for entity resolution, enrichment, etc",
+    "functions_headline": " The Role: Own Your Area End-to-End",
+    "functions": "<p>You will own features end-to-end across the full stack: Angular UI, .NET APIs and data models, and Python automation where your area touches our LLM pipelines.</p><p>One thing is non-negotiable. You must own the business requirements for your area and proactively maintain its product backlog. We will give you acceptance criteria, but you are expected to know your domain well enough to spot the ",
+    "benefits_headline": "Compensation and Benefits",
+    "benefits": "<p>We pay competitively for the LATAM market and we’re transparent about it.</p><ul><li>Time off: Manage your own schedule. We trust you.</li><li>Health: $150/month health and wellness stipend.</li><li>Engagement: B2B contract. 30-day mutual notice.</li></ul><p><strong>How we work</strong></p><ul><li>Fully remote. We are based in Denver, Colorado (MT, UTC-7). You can work from Colombia, Argentina,",
+    "desirable_headline": " Nice to Have",
+    "desirable": "<ul><li>EF Core, Temporal (or similar workflow engines), or Google Cloud.</li><li>Building on LLM APIs: extraction pipelines, agents, or evaluation harnesses.</li><li>Experience in fintech, M&amp;A, or other data-heavy B2B domains.</li><li>Prior startup experience where you were the only owner of an area.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "flexible_hours",
+     "health_coverage"
+    ],
+    "min_salary": 3000,
+    "max_salary": 5000,
+    "published_at": 1788281149,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 322,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "angularjs",
+       "type": "tag",
+       "attributes": {
+        "name": "Angular"
+       }
+      },
+      {
+       "id": "python",
+       "type": "tag",
+       "attributes": {
+        "name": "Python"
+       }
+      },
+      {
+       "id": "postgresql",
+       "type": "tag",
+       "attributes": {
+        "name": "PostgreSQL"
+       }
+      },
+      {
+       "id": "ai-coding-tools",
+       "type": "tag",
+       "attributes": {
+        "name": "AI Coding Tools"
+       }
+      },
+      {
+       "id": "relational-database",
+       "type": "tag",
+       "attributes": {
+        "name": "Relational Database"
+       }
+      },
+      {
+       "id": "query-optimization",
+       "type": "tag",
+       "attributes": {
+        "name": "Query Optimization"
+       }
+      },
+      {
+       "id": "product-backlog-management",
+       "type": "tag",
+       "attributes": {
+        "name": "Product Backlog Management"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "vequity",
+      "type": "company",
+      "attributes": {
+       "name": "Vequity",
+       "web": "https://vequity.ai/",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-full-stack-engineer-vequity-remote"
+   }
+  },
+  {
+   "id": "ingeniero-a-de-software-c-c-atentus-cordoba-buenos-aires-mendoza-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Ingeniero/a de Software C/C++",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<p>Experiencia sólida y dominio avanzado de C y C++, incluyendo gestión de memoria, punteros y multithreading.<br>Experiencia desarrollando y automatizando procesos con Python.<br>Experiencia comprobable creando suites de pruebas automatizadas utilizando Selenium WebDriver.<br>Experiencia trabajando con arquitecturas ARM y x64 (x86_64) a nivel de sistema operativo y/o hardware.<br>Dominio de entor",
+    "projects": "<p>Buscamos un/a Ingeniero/a de Software con sólida experiencia en programación de sistemas con C/C++ y orientación práctica hacia la automatización de pruebas con Python y Selenium.</p><p>El desafío combina desarrollo de software de bajo nivel, trabajo con arquitecturas ARM y x64, automatización de testing y validación de interfaces asociadas a estos sistemas.</p><p>Buscamos una persona con un pe",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<p>Desarrollo y optimización: desarrollar, depurar y mantener código en C y C++, optimizado para arquitecturas ARM —como Raspberry Pi, microcontroladores o procesadores móviles— y x64 —sistemas de escritorio o servidores—.<br>Automatización de pruebas: diseñar, desarrollar y ejecutar scripts utilizando Python para validar el funcionamiento del backend y de los distintos componentes lógicos del sis",
+    "benefits_headline": "Beneficios",
+    "benefits": "<div>👨🏻‍🏫Capacitaciones y desarrollo constantes.</div><div>🧡Tiempo libre y equilibrio, podrás disfrutar de 5 días libres al año, adicionales a tus vacaciones legales, 1 día libre durante el mes de tu cumpleaños, 1 día libre por cambio de casa y mucho más!</div><div>🧑🏻‍⚕️Seguro complementario 100% gratuito para ti una vez que pases a contrato indefinido.</div><p>🧘🏻‍♀️Suscripción gratuita a la app P",
+    "desirable_headline": "Opcionales",
+    "desirable": "<p>Conocimientos de protocolos de comunicación de hardware como SPI, I2C y UART.<br>Experiencia trabajando con RTOS o en desarrollo de drivers para Kernel de Linux.<br>Experiencia con herramientas de CI/CD como Jenkins, GitLab CI o GitHub Actions.<br>Experiencia configurando pipelines para despliegues y pruebas sobre dispositivos físicos o emuladores como QEMU.<br>Familiaridad con herramientas de ",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile",
+     "Argentina"
+    ],
+    "lang": "es",
+    "category_name": "Programming",
+    "perks": [
+     "wellness",
+     "remote_partial",
+     "health_coverage",
+     "dental_insurance",
+     "computer_provided",
+     "fitness_subsidies",
+     "informal_dresscode",
+     "vacation_over_legal",
+     "beverages_and_snacks",
+     "vacation_on_birthday"
+    ],
+    "min_salary": 1500,
+    "max_salary": 2500,
+    "published_at": 1787835807,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 41,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 42,
+       "type": "location_city"
+      },
+      {
+       "id": 69,
+       "type": "location_city"
+      },
+      {
+       "id": 73,
+       "type": "location_city"
+      },
+      {
+       "id": 1,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "c",
+       "type": "tag",
+       "attributes": {
+        "name": "C"
+       }
+      },
+      {
+       "id": "c--2",
+       "type": "tag",
+       "attributes": {
+        "name": "C++"
+       }
+      },
+      {
+       "id": "python",
+       "type": "tag",
+       "attributes": {
+        "name": "Python"
+       }
+      },
+      {
+       "id": "selenium",
+       "type": "tag",
+       "attributes": {
+        "name": "Selenium"
+       }
+      },
+      {
+       "id": "linux",
+       "type": "tag",
+       "attributes": {
+        "name": "Linux"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "bash-scripting",
+       "type": "tag",
+       "attributes": {
+        "name": "Bash Scripting"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "atentus",
+      "type": "company",
+      "attributes": {
+       "name": "ATENTUS",
+       "web": "http://www.atentus.com",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/ingeniero-a-de-software-c-c-atentus-cordoba-buenos-aires-mendoza-santiago"
+   }
+  },
+  {
+   "id": "senior-full-stack-engineer-bavardio-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior Full-Stack Engineer",
+    "description_headline": "What we’re looking for:",
+    "description": "<ul><li>5+ years of professional software engineering experience</li><li>Strong experience building and operating production web applications Comfortable working across frontend, backend, APIs, databases, and cloud infrastructure</li><li>Strong knowledge of SQL and third-party API integrations</li><li>Able to independently investigate complex production problems</li><li>Excellent written and spoke",
+    "projects": "<div>Bavardio is an AI-native operating platform for internet service providers and field-service businesses. Our product brings customer service, network operations, field service, billing, communications, and automation into one system.</div><div>You will work directly with the founder and take ownership of production features from design through deployment.</div>",
+    "functions_headline": "What you’ll do:",
+    "functions": "<ul><li>Build and ship full-stack product features</li><li>Develop backend APIs and third-party integrations</li><li>Build responsive, polished frontend experiences</li><li>Debug production issues across distributed and real-time systems</li><li>Work on communications, networking, billing, AI, and workflow automation</li><li>Speak directly with customers when needed to understand and solve problem",
+    "benefits_headline": "Role details:",
+    "benefits": "<ul><li>Full-time, long-term position</li><li>Remote within Latin America</li><li>Compensation: $4,000–$6,000 USD per month, depending on experience</li><li>Paid in USD</li><li>Initial paid trial period, with the intention of building a long-term working relationship</li></ul>",
+    "desirable_headline": "",
+    "desirable": "<div>Experience with WebRTC, SIP, telecommunications, networking, AI systems, or ISP software is helpful but not required.</div>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": 4000,
+    "max_salary": 6000,
+    "published_at": 1786036925,
+    "response_time_in_days": {
+     "min": 1,
+     "max": 1
+    },
+    "applications_count": 677,
+    "location_regions": {
+     "data": [
+      {
+       "id": 9,
+       "type": "location_region"
+      },
+      {
+       "id": 6,
+       "type": "location_region"
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "ai",
+       "type": "tag",
+       "attributes": {
+        "name": "Artificial Intelligence"
+       }
+      },
+      {
+       "id": "full-stack",
+       "type": "tag",
+       "attributes": {
+        "name": "Full-stack"
+       }
+      },
+      {
+       "id": "frontend-development",
+       "type": "tag",
+       "attributes": {
+        "name": "Frontend Development"
+       }
+      },
+      {
+       "id": "sql",
+       "type": "tag",
+       "attributes": {
+        "name": "SQL"
+       }
+      },
+      {
+       "id": "cloud-infrastructure",
+       "type": "tag",
+       "attributes": {
+        "name": "Cloud Infrastructure"
+       }
+      },
+      {
+       "id": "api-integration",
+       "type": "tag",
+       "attributes": {
+        "name": "API Integration"
+       }
+      },
+      {
+       "id": "backend-development",
+       "type": "tag",
+       "attributes": {
+        "name": "Backend Development"
+       }
+      },
+      {
+       "id": "debugging",
+       "type": "tag",
+       "attributes": {
+        "name": "Debugging"
+       }
+      },
+      {
+       "id": "networking",
+       "type": "tag",
+       "attributes": {
+        "name": "Networking"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bavardio",
+      "type": "company",
+      "attributes": {
+       "name": "Bavardio",
+       "web": "http://bavardio.com",
+       "country": "US"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-full-stack-engineer-bavardio-remote"
+   }
+  },
+  {
+   "id": "front-end-developer-senior-react-next-js-bc-tecnologia-buenos-aires",
+   "type": "job",
+   "attributes": {
+    "title": "Front-end Developer Senior (React & Next.JS)",
+    "description_headline": "Requisitos y perfil buscado",
+    "description": "<div> +4 años de experiencia en desarrollo Front-End con un sólido portfolio en React y Next.js, incluyendo SSR/ISR y manejo del ecosistema JS/TS moderno. </div><div>• Experiencia demostrable en SEO técnico y optimización de web performance, con manejo de herramientas como Lighthouse, Google Search Console y PageSpeed Insights. </div><div>• Sólidos conocimientos en Git, pipelines CI/CD y despliegu",
+    "projects": "<div>BC Tecnología es una consultora de Servicios IT que diseña soluciones para clientes de sectores como servicios financieros, seguros y retail. En este rol, te incorporarás a proyectos de alto impacto enfocados en la construcción de interfaces ricas y optimizadas con React y Next.js, priorizando SSR/ISR y Core Web Vitals para entregar experiencias de usuario de máxima performance. Colaborarás c",
+    "functions_headline": "Responsabilidades principales",
+    "functions": "<ul><li>Diseñar, desarrollar y optimizar experiencias front-end con React y Next.js, con énfasis en SSR/ISR y Core Web Vitals (LCP, INP, CLS).</li><li>Implementar estrategias avanzadas de SEO técnico: metadatos dinámicos, JSON-LD/Schema, Hreflang, Canonical, Robots, Sitemaps y Open Graph.</li><li>Optimizar performance mediante técnicas como lazy loading, bundling, code splitting y caching.</li><li",
+    "benefits_headline": "Beneficios y entorno",
+    "benefits": "<div>En BC Tecnología promovemos un ambiente de trabajo colaborativo que valora el compromiso y el aprendizaje constante. Nuestra cultura se orienta al crecimiento profesional a través de la integración y el intercambio de conocimientos entre equipos.</div><div>La modalidad híbrida que ofrecemos, ubicada en Las Condes, permite combinar la flexibilidad del trabajo remoto con la colaboración presenc",
+    "desirable_headline": "Habilidades deseables",
+    "desirable": "<div>Conocimientos en TypeScript avanzado, pruebas de UI/UX, experiencia con herramientas de analítica y optimización de conversiones, y familiaridad con prácticas de desarrollo orientadas a rendimiento y SEO técnico. </div><div>Capacidad para interpretar métricas clave y traducirlas en mejoras accionables para el frontend y la experiencia de usuario.</div>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Argentina"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1764332260,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 131,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": 69,
+       "type": "location_city"
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": 1,
+      "type": "modality"
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": "react",
+       "type": "tag",
+       "attributes": {
+        "name": "React"
+       }
+      },
+      {
+       "id": "next-js",
+       "type": "tag",
+       "attributes": {
+        "name": "Next.js"
+       }
+      },
+      {
+       "id": "server-side-rendering",
+       "type": "tag",
+       "attributes": {
+        "name": "Server Side Rendering"
+       }
+      },
+      {
+       "id": "technical-seo",
+       "type": "tag",
+       "attributes": {
+        "name": "Technical SEO"
+       }
+      },
+      {
+       "id": "web-performance",
+       "type": "tag",
+       "attributes": {
+        "name": "Web Performance"
+       }
+      },
+      {
+       "id": "javascript",
+       "type": "tag",
+       "attributes": {
+        "name": "JavaScript"
+       }
+      },
+      {
+       "id": "typescript",
+       "type": "tag",
+       "attributes": {
+        "name": "TypeScript"
+       }
+      },
+      {
+       "id": "ci-cd",
+       "type": "tag",
+       "attributes": {
+        "name": "CI/CD"
+       }
+      },
+      {
+       "id": "git",
+       "type": "tag",
+       "attributes": {
+        "name": "Git"
+       }
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "bctecnologia",
+      "type": "company",
+      "attributes": {
+       "name": "BC Tecnología",
+       "web": "http://www.bctecnologia.com",
+       "country": "CL"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/front-end-developer-senior-react-next-js-bc-tecnologia-buenos-aires"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 100,
+  "total_pages": 1
+ }
+}

@@ -1,0 +1,31 @@
+from pathlib import Path
+
+import yaml
+from pydantic import BaseModel, Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    DRY_RUN: bool = True
+    TOP_N: int = 10
+    MAX_AGE_DAYS: int = 7
+    BACKEND_BASE_URL: str = "http://localhost:8000"
+    BACKEND_API_KEY: str = ""
+    PROFILE_PATH: Path = ROOT / "config" / "profile.yaml"
+
+
+class Profile(BaseModel):
+    """Community profile (v0); tune it with the community survey."""
+
+    country_code: str = "AR"
+    getonbrd_categories: list[str]
+    language_quota: dict[str, int] = Field(default_factory=lambda: {"es": 6, "en": 4})
+    exclude_words: list[str] = []
+
+
+def load_profile(path: Path) -> Profile:
+    return Profile.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))

@@ -1,0 +1,110 @@
+import asyncio
+import json
+from typing import Any
+
+import httpx
+import pytest
+import respx
+
+from pipeline.__main__ import run
+from pipeline.http import make_client
+from pipeline.publish import publish
+from pipeline.settings import Settings
+from tests.conftest import GETONBRD_URL, NOW, job
+
+BACKEND = "http://backend.test"
+JOBS_URL = f"{BACKEND}/api/v1/jobs"
+
+
+@pytest.fixture
+def settings(tmp_path):
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("getonbrd_categories: [programming]\n", encoding="utf-8")
+    # _env_file=None: never read a developer's local .env inside tests.
+    options: dict[str, Any] = {"_env_file": None}
+    return Settings(PROFILE_PATH=profile, BACKEND_BASE_URL=BACKEND, BACKEND_API_KEY="k", **options)
+
+
+@respx.mock
+def test_dry_run_prints_the_top_and_never_publishes(settings, getonbrd_page, capsys):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    backend = respx.post(JOBS_URL)
+
+    code = asyncio.run(run(settings, dry_run=True, limit=10, now=NOW))
+
+    out = capsys.readouterr().out
+    printed = json.loads(out[out.index("[") :])
+    assert code == 0
+    assert not backend.called
+    assert [j["external_id"] for j in printed] == [
+        "lead-voip-engineer-asterisk-vicidial-ringvex-llc-remote",
+        "desarrollador-a-full-stack-remote-argentina-lira-development-remote",
+        "tech-lead-grupo-mariposa-remote-ff58",
+    ]
+    assert "# Top 3 job offers" in out
+
+
+@respx.mock
+def test_publishes_with_the_api_key_and_treats_409_as_already_published(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    backend = respx.post(JOBS_URL).mock(
+        side_effect=[httpx.Response(201), httpx.Response(409), httpx.Response(201)]
+    )
+
+    code = asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    assert code == 0
+    assert backend.call_count == 3
+    request = backend.calls.last.request
+    assert request.headers["X-API-Key"] == "k"
+    body = json.loads(request.content)
+    assert body["source"] == "getonbrd"
+    assert set(body) == {
+        "source",
+        "external_id",
+        "title",
+        "company",
+        "location",
+        "modality",
+        "salary",
+        "summary",
+        "language",
+        "url",
+        "published_at",
+    }
+
+
+@respx.mock
+def test_exits_1_when_every_source_fails(settings):
+    respx.get(GETONBRD_URL).respond(500)
+
+    assert asyncio.run(run(settings, dry_run=True, limit=10, now=NOW)) == 1
+
+
+@respx.mock
+def test_exits_1_when_every_publish_fails(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.post(JOBS_URL).respond(500)
+
+    assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 1
+
+
+def test_publishing_requires_an_api_key(settings):
+    settings.BACKEND_API_KEY = ""
+    with respx.mock:
+        respx.get(GETONBRD_URL).respond(json={"data": [], "meta": {"total_pages": 1}})
+        assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 1
+
+
+@respx.mock
+def test_publish_counts_outcomes_and_survives_connection_errors():
+    respx.post(JOBS_URL).mock(
+        side_effect=[httpx.Response(201), httpx.ConnectError("down"), httpx.Response(422)]
+    )
+
+    async def go():
+        async with make_client() as client:
+            jobs = [job(external_id=str(i)) for i in range(3)]
+            return await publish(client, BACKEND, "k", jobs)
+
+    assert asyncio.run(go()) == {"created": 1, "failed": 2}
