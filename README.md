@@ -1,0 +1,89 @@
+# shareit-jobs-pipeline
+
+Weekly curated tech job offers for the [Share IT](https://share-it.tech) community: Spanish and English offers open to Argentina, published on the community website.
+
+Share IT is a non-profit tech community, mostly from Argentina. Members asked for job offers, and not everyone speaks conversational English, so the board mixes Spanish and English offers (by default up to 6 in Spanish and 4 in English out of 10).
+
+## How it works
+
+```mermaid
+flowchart LR
+    A[Get on Board API<br/>country_code=AR] --> B[Normalize<br/>RawJob]
+    B --> C[Filter<br/>last 7 days, exclusions]
+    C --> D[Dedupe<br/>source+id, company+title]
+    D --> E[Rank<br/>newest first, language quota]
+    E -->|DRY_RUN=true| F[stdout<br/>markdown + JSON]
+    E -->|DRY_RUN=false| G[POST /api/v1/jobs<br/>Share IT backend]
+```
+
+The process runs once and exits (Railway cron job). It never keeps a scheduler alive.
+
+- **Source:** [Get on Board](https://www.getonbrd.com), a LatAm tech job board with a public API and no key. `country_code=AR` returns only offers open to Argentina. The website shows "Get on Board" as the source and links every original offer.
+- **Language:** detected from the offer text. Get on Board's `lang` field does not say which language the posting is written in: a recorded offer written in Spanish comes back as `en`.
+- **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
+- **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
+- **Failures:** a failing category is logged and the run continues. The process exits with code 1 when every category fails, or when every publish fails.
+
+## Run it locally
+
+```bash
+uv sync
+uv run python -m pipeline --dry-run          # prints the top 10, publishes nothing
+uv run python -m pipeline --dry-run --limit 5
+```
+
+To publish against a local backend (`share-it-web-backend` with `JOBS_API_KEY` set):
+
+```bash
+DRY_RUN=false BACKEND_BASE_URL=http://localhost:8000 BACKEND_API_KEY=<same as JOBS_API_KEY> uv run python -m pipeline
+```
+
+Checks (no network: tests use recorded fixtures and respx):
+
+```bash
+uv run pytest
+uv run ruff check . && uv run ruff format --check .
+uv run pyright
+```
+
+## Configuration
+
+Environment variables (see `.env.example`):
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DRY_RUN` | `true` | Only `false` publishes. `--dry-run` always forces a dry run. |
+| `TOP_N` | `10` | Offers per run (`--limit` overrides it). |
+| `MAX_AGE_DAYS` | `7` | Only offers published in the last N days. |
+| `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
+| `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
+
+`config/profile.yaml` is the community profile (v0): country, Get on Board categories, language quota and words that exclude an offer. Adjust it with the community survey.
+
+## Deploy on Railway
+
+1. In the Share IT project, add a new service from this repository. It builds from the Dockerfile (next slice; until then use the Python builder with start command `python -m pipeline`).
+2. Cron schedule, in UTC: Monday 9:00 in Argentina is `0 12 * * 1`.
+3. Variables on the Railway service (GitHub secrets are for CI only):
+   - `DRY_RUN=false`
+   - `BACKEND_BASE_URL=http://<backend-service>.railway.internal:<port>` (private network)
+   - `BACKEND_API_KEY`: the same value as the backend's `JOBS_API_KEY`. Keep the key even on the private network, because the backend also has a public domain.
+
+## Roadmap
+
+- **Slice 2:** multi-stage Dockerfile, GitHub Actions (ruff, pyright, pytest), Greenhouse/Lever/Ashby boards from companies hiring in Argentina, verified one by one.
+- **Phase 2, LLM extraction:** structured fields and an original Spanish summary through OpenRouter (`openai` SDK + `instructor`), free models with fallbacks, Langfuse traces. Score against `profile.yaml`, at most one offer per company in the top 10.
+- **Phase 3, evals:** 50 to 100 hand-labelled offers; per-field extraction accuracy, invented-salary rate (salary must be `null` when the text has none), precision@10; compare 2 or 3 models.
+- **Phase 4, production:** automatic publishing, community feedback (clicks or reactions) as a signal.
+- Remotive (remote jobs in English) is parked: its API README asks not to submit its jobs to third-party websites.
+
+## Design decisions
+
+- **No LangChain or LlamaIndex.** The pipeline is fetch, filter and an HTTP POST. In phase 2 a single structured-output call does not need an orchestration framework, and plain code is easier to test and to evaluate.
+- **No database of its own.** The backend already stores the offers, and its unique constraint makes reruns idempotent. A second database would only duplicate that state.
+- **No pgvector.** Ten offers a week are ranked with rules and, later, one LLM score. Similarity search is not needed at this volume.
+- **No scraping.** Only public APIs whose terms allow it; no LinkedIn, Indeed or Glassdoor, and no recruiter personal data.
+
+## License
+
+MIT
