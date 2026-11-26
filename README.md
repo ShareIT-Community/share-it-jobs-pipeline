@@ -82,7 +82,7 @@ To add a company, find its board slug in its careers URL (`job-boards.greenhouse
 
 ## Roadmap
 
-- **Slice 2:** Greenhouse/Lever/Ashby boards from companies hiring in Argentina multi-stage Dockerfile and GitHub Actions (ruff, pyright, pytest) (done).
+- **Slice 2:** Greenhouse/Lever/Ashby boards from companies hiring in Argentina, multi-stage Dockerfile and GitHub Actions (ruff, pyright, pytest). Done.
 - **Phase 2, LLM extraction:** structured fields and an original Spanish summary through OpenRouter (`openai` SDK + `instructor`), free models with fallbacks, Langfuse traces. Score against `profile.yaml`, at most one offer per company in the top 10.
 - **Phase 3, evals:** 50 to 100 hand-labelled offers; per-field extraction accuracy, invented-salary rate (salary must be `null` when the text has none), precision@10; compare 2 or 3 models.
 - **Phase 4, production:** automatic publishing, community feedback (clicks or reactions) as a signal.

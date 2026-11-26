@@ -27,5 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t shareit-jobs-pipeline .
-      # The image must start and print a dry run even when the network is off: exit 1 is "every source failed".
-      - run: docker run --rm --network none -e DRY_RUN=true shareit-jobs-pipeline || test $? -eq 1
+      # Offline, the image must start and fail cleanly (a crash also exits 1, so check the log).
+      - run: |
+          docker run --rm --network none -e DRY_RUN=true shareit-jobs-pipeline 2> err.txt || true
+          grep -q "every source failed" err.txt
