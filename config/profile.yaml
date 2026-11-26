@@ -1,4 +1,4 @@
-# Community profile v0. Initial values: adjust them with the community survey.
+# Community profile v1, informed by the 2026 community survey (125 answers; only aggregate decisions here).
 country_code: AR            # Get on Board returns only offers open to this country
 getonbrd_categories:        # ids from https://www.getonbrd.com/api/v0/categories
   - programming
@@ -11,6 +11,7 @@ getonbrd_categories:        # ids from https://www.getonbrd.com/api/v0/categorie
 language_quota:             # top N: up to this many per language; any shortfall is filled by the rest
   es: 6
   en: 4
+early_career_slots: 3       # top N reserves up to 3 trainee/junior/semi senior offers when they exist (about half the community)
 exclude_words: []           # matched against title and location, e.g. ["sales"]
 ats_boards:                 # company job boards; each one verified to list offers open to Argentina
   - {ats: greenhouse, slug: clara, company: Clara}

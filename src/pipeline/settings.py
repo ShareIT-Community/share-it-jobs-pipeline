@@ -33,6 +33,7 @@ class Profile(BaseModel):
     country_code: str = "AR"
     getonbrd_categories: list[str]
     language_quota: dict[str, int] = Field(default_factory=lambda: {"es": 6, "en": 4})
+    early_career_slots: int = 0
     exclude_words: list[str] = []
     ats_boards: list[Board] = []
     tech_title_keywords: list[str] = []

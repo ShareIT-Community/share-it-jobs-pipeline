@@ -35,7 +35,7 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
         fresh = filters.apply(
             jobs, now or datetime.now(UTC), settings.MAX_AGE_DAYS, profile.exclude_words
         )
-        top = rank(dedupe(fresh), limit, profile.language_quota)
+        top = rank(dedupe(fresh), limit, profile.language_quota, profile.early_career_slots)
         log.info(
             "fetched %d, recent %d, top %d (%d sources failed)",
             len(jobs),
