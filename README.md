@@ -40,7 +40,14 @@ To publish against a local backend (`share-it-web-backend` with `JOBS_API_KEY` s
 DRY_RUN=false BACKEND_BASE_URL=http://localhost:8000 BACKEND_API_KEY=<same as JOBS_API_KEY> uv run python -m pipeline
 ```
 
-Checks (no network: tests use recorded fixtures and respx):
+With Docker (the same image Railway runs):
+
+```bash
+docker build -t shareit-jobs-pipeline .
+docker run --rm -e DRY_RUN=true shareit-jobs-pipeline
+```
+
+Checks (no network: tests use recorded fixtures and respx; CI runs them plus the Docker build on every push and pull request):
 
 ```bash
 uv run pytest
@@ -66,7 +73,7 @@ To add a company, find its board slug in its careers URL (`job-boards.greenhouse
 
 ## Deploy on Railway
 
-1. In the Share IT project, add a new service from this repository. It builds from the Dockerfile (next slice; until then use the Python builder with start command `python -m pipeline`).
+1. In the Share IT project, add a new service from this repository. Railway builds the `Dockerfile` (non-root image, runs `python -m pipeline` once and exits).
 2. Cron schedule, in UTC: Monday 9:00 in Argentina is `0 12 * * 1`.
 3. Variables on the Railway service (GitHub secrets are for CI only):
    - `DRY_RUN=false`
@@ -75,7 +82,7 @@ To add a company, find its board slug in its careers URL (`job-boards.greenhouse
 
 ## Roadmap
 
-- **Slice 2:** Greenhouse/Lever/Ashby boards from companies hiring in Argentina (done), multi-stage Dockerfile, GitHub Actions (ruff, pyright, pytest).
+- **Slice 2:** Greenhouse/Lever/Ashby boards from companies hiring in Argentina multi-stage Dockerfile and GitHub Actions (ruff, pyright, pytest) (done).
 - **Phase 2, LLM extraction:** structured fields and an original Spanish summary through OpenRouter (`openai` SDK + `instructor`), free models with fallbacks, Langfuse traces. Score against `profile.yaml`, at most one offer per company in the top 10.
 - **Phase 3, evals:** 50 to 100 hand-labelled offers; per-field extraction accuracy, invented-salary rate (salary must be `null` when the text has none), precision@10; compare 2 or 3 models.
 - **Phase 4, production:** automatic publishing, community feedback (clicks or reactions) as a signal.
