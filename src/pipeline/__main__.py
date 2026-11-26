@@ -15,17 +15,21 @@ from pipeline.http import make_client
 from pipeline.publish import publish
 from pipeline.rank import rank
 from pipeline.settings import Settings, load_profile
-from pipeline.sources import getonbrd
+from pipeline.sources import ats, getonbrd
 
 log = logging.getLogger("pipeline")
 
 
 async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | None = None) -> int:
     profile = load_profile(settings.PROFILE_PATH)
-    categories = profile.getonbrd_categories
+    categories, boards = profile.getonbrd_categories, profile.ats_boards
     async with make_client() as client:
-        jobs, failed = await getonbrd.fetch(client, categories, profile.country_code)
-        if failed == len(categories):
+        (gob_jobs, gob_failed), (ats_jobs, ats_failed) = await asyncio.gather(
+            getonbrd.fetch(client, categories, profile.country_code),
+            ats.fetch(client, boards, profile.tech_title_keywords),
+        )
+        jobs, failed = gob_jobs + ats_jobs, gob_failed + ats_failed
+        if failed == len(categories) + len(boards):
             log.error("every source failed")
             return 1
         fresh = filters.apply(
@@ -33,7 +37,7 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
         )
         top = rank(dedupe(fresh), limit, profile.language_quota)
         log.info(
-            "fetched %d, recent %d, top %d (%d categories failed)",
+            "fetched %d, recent %d, top %d (%d sources failed)",
             len(jobs),
             len(fresh),
             len(top),

@@ -1,5 +1,6 @@
 import asyncio
 import json
+from datetime import datetime
 from typing import Any
 
 import httpx
@@ -10,7 +11,7 @@ from pipeline.__main__ import run
 from pipeline.http import make_client
 from pipeline.publish import publish
 from pipeline.settings import Settings
-from tests.conftest import GETONBRD_URL, NOW, job
+from tests.conftest import FIXTURES, GETONBRD_URL, NOW, job
 
 BACKEND = "http://backend.test"
 JOBS_URL = f"{BACKEND}/api/v1/jobs"
@@ -79,6 +80,43 @@ def test_exits_1_when_every_source_fails(settings):
     respx.get(GETONBRD_URL).respond(500)
 
     assert asyncio.run(run(settings, dry_run=True, limit=10, now=NOW)) == 1
+
+
+ASHBY_URL = "https://api.ashbyhq.com/posting-api/job-board/mural"
+ASHBY_NOW = datetime.fromisoformat("2026-10-08T00:00:00+00:00")
+
+
+def with_mural(settings):
+    settings.PROFILE_PATH.write_text(
+        "getonbrd_categories: [programming]\n"
+        "ats_boards: [{ats: ashby, slug: mural, company: Mural}]\n"
+        "tech_title_keywords: [engineer]\n",
+        encoding="utf-8",
+    )
+    return settings
+
+
+@respx.mock
+def test_ats_offers_reach_the_top_when_get_on_board_fails(settings, capsys):
+    respx.get(GETONBRD_URL).respond(500)
+    mural = json.loads((FIXTURES / "ashby_mural.json").read_text(encoding="utf-8"))
+    respx.get(ASHBY_URL).respond(json=mural)
+
+    code = asyncio.run(run(with_mural(settings), dry_run=True, limit=10, now=ASHBY_NOW))
+
+    out = capsys.readouterr().out
+    printed = json.loads(out[out.index("[") :])
+    assert code == 0
+    assert [j["external_id"] for j in printed] == ["ab1be58a-fa75-48bd-90c1-8bdfac4336d2"]
+    assert printed[0]["source"] == "ashby"
+
+
+@respx.mock
+def test_exits_1_when_get_on_board_and_every_board_fail(settings):
+    respx.get(GETONBRD_URL).respond(500)
+    respx.get(ASHBY_URL).respond(503)
+
+    assert asyncio.run(run(with_mural(settings), dry_run=True, limit=10, now=NOW)) == 1
 
 
 @respx.mock

@@ -1,0 +1,113 @@
+{
+ "jobs": [
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/clara/jobs/5283288007",
+   "internal_job_id": 4702280007,
+   "location": {
+    "name": "Bogota D.C. / DC / Colombia; Buenos Aires / C / Argentina; Mexico City / CDMX / Mexico; Sao Paulo / SP / Brazil"
+   },
+   "metadata": null,
+   "id": 5283288007,
+   "updated_at": "2026-11-03T13:58:52-05:00",
+   "requisition_id": "767",
+   "title": "AI CRM Analyst - Hybrid",
+   "company_name": "Clara ",
+   "first_published": "2026-11-03T13:58:52-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Clara is the leading platform in Latin America for companies to execute and manage every payment operation.&lt;/strong&gt; More than 50,000 leading and fast-growing businesses run on our corporate cards, bill pay, financing and B2B payments, and in 2025 the Financial Times named Clara the region’s fastest-growing company. We’re pass",
+   "departments": [
+    {
+     "id": 4009686007,
+     "name": "Marketing/ GTM",
+     "child_ids": [],
+     "parent_id": 4012239007
+    }
+   ],
+   "offices": [
+    {
+     "id": 4008694007,
+     "name": "Argentina",
+     "location": "Buenos Aires, Buenos Aires, Argentina",
+     "child_ids": [
+      4059999007
+     ],
+     "parent_id": null
+    },
+    {
+     "id": 4008690007,
+     "name": "Brasil ",
+     "location": null,
+     "child_ids": [
+      4046197007
+     ],
+     "parent_id": null
+    },
+    {
+     "id": 4008692007,
+     "name": "Colombia",
+     "location": null,
+     "child_ids": [
+      4059998007,
+      4059550007
+     ],
+     "parent_id": null
+    },
+    {
+     "id": 4008693007,
+     "name": "Mexico",
+     "location": null,
+     "child_ids": [
+      4046196007,
+      4059996007,
+      4059997007
+     ],
+     "parent_id": null
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  },
+  {
+   "absolute_url": "https://job-boards.greenhouse.io/clara/jobs/5295539007",
+   "internal_job_id": 4708178007,
+   "location": {
+    "name": "Mexico City / CDMX / Mexico"
+   },
+   "metadata": null,
+   "id": 5295539007,
+   "updated_at": "2026-11-14T08:02:41-05:00",
+   "requisition_id": "780",
+   "title": "Accountant (Contador/a) – Mexico City (Hybrid)",
+   "company_name": "Clara ",
+   "first_published": "2026-11-14T08:02:41-05:00",
+   "language": "en",
+   "application_deadline": null,
+   "content": "&lt;div class=&quot;content-intro&quot;&gt;&lt;p&gt;&lt;strong&gt;Clara is the leading platform in Latin America for companies to execute and manage every payment operation.&lt;/strong&gt; More than 50,000 leading and fast-growing businesses run on our corporate cards, bill pay, financing and B2B payments, and in 2025 the Financial Times named Clara the region’s fastest-growing company. We’re pass",
+   "departments": [
+    {
+     "id": 4009712007,
+     "name": "Finance",
+     "child_ids": [],
+     "parent_id": 4012239007
+    }
+   ],
+   "offices": [
+    {
+     "id": 4046196007,
+     "name": "CDMX",
+     "location": "Mexico City, Mexico City, Mexico",
+     "child_ids": [],
+     "parent_id": 4008693007
+    }
+   ],
+   "ai_disclaimer": null,
+   "include_ai_disclaimer": null,
+   "ai_opt_out_request_url": null
+  }
+ ],
+ "meta": {
+  "total": 2
+ }
+}

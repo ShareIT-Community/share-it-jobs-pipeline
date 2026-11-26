@@ -27,6 +27,14 @@ def test_excludes_location_restricted_and_profile_words():
     assert filters.apply([us_only, sales, ok], NOW, 7, ["sales"]) == [ok]
 
 
+def test_excludes_us_remote_and_open_applications():
+    us_remote = job(external_id="a", title="Senior Software Engineer - (US Remote)")
+    evergreen = job(external_id="b", title="Senior Back-end Engineer - Open Application")
+    ok = job(external_id="c")
+
+    assert filters.apply([us_remote, evergreen, ok], NOW, 7, []) == [ok]
+
+
 def test_dedupes_by_id_and_by_normalized_company_and_title():
     first = job(external_id="a", title="Desarrollador Backend")
     same_id = job(external_id="a", title="Otro")

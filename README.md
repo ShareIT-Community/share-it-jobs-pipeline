@@ -9,6 +9,7 @@ Share IT is a non-profit tech community, mostly from Argentina. Members asked fo
 ```mermaid
 flowchart LR
     A[Get on Board API<br/>country_code=AR] --> B[Normalize<br/>RawJob]
+    H[Greenhouse, Lever, Ashby<br/>company boards] -->|open to AR, tech title| B
     B --> C[Filter<br/>last 7 days, exclusions]
     C --> D[Dedupe<br/>source+id, company+title]
     D --> E[Rank<br/>newest first, language quota]
@@ -19,10 +20,11 @@ flowchart LR
 The process runs once and exits (Railway cron job). It never keeps a scheduler alive.
 
 - **Source:** [Get on Board](https://www.getonbrd.com), a LatAm tech job board with a public API and no key. `country_code=AR` returns only offers open to Argentina. The website shows "Get on Board" as the source and links every original offer.
+- **Company boards:** the public Greenhouse, Lever and Ashby job boards of companies listed in `config/profile.yaml` (no key). A board lists a company's offers worldwide, so the pipeline keeps an offer only when one of its locations mentions Argentina, LatAm, or worldwide/Americas remote, and its title contains a word from `tech_title_keywords`. The website shows the ATS as the source and links the company's posting.
 - **Language:** detected from the offer text. Get on Board's `lang` field does not say which language the posting is written in: a recorded offer written in Spanish comes back as `en`.
 - **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
 - **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
-- **Failures:** a failing category is logged and the run continues. The process exits with code 1 when every category fails, or when every publish fails.
+- **Failures:** a failing category or board is logged and the run continues. The process exits with code 1 when every source fails, or when every publish fails.
 
 ## Run it locally
 
@@ -58,7 +60,9 @@ Environment variables (see `.env.example`):
 | `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
 | `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
 
-`config/profile.yaml` is the community profile (v0): country, Get on Board categories, language quota and words that exclude an offer. Adjust it with the community survey.
+`config/profile.yaml` is the community profile (v0): country, Get on Board categories, language quota, words that exclude an offer, company boards (`ats_boards`) and the tech title keywords for them. Adjust it with the community survey.
+
+To add a company, find its board slug in its careers URL (`job-boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>`), check that it lists offers open to Argentina, and add `{ats, slug, company}` to `ats_boards`.
 
 ## Deploy on Railway
 
@@ -71,7 +75,7 @@ Environment variables (see `.env.example`):
 
 ## Roadmap
 
-- **Slice 2:** multi-stage Dockerfile, GitHub Actions (ruff, pyright, pytest), Greenhouse/Lever/Ashby boards from companies hiring in Argentina, verified one by one.
+- **Slice 2:** Greenhouse/Lever/Ashby boards from companies hiring in Argentina (done), multi-stage Dockerfile, GitHub Actions (ruff, pyright, pytest).
 - **Phase 2, LLM extraction:** structured fields and an original Spanish summary through OpenRouter (`openai` SDK + `instructor`), free models with fallbacks, Langfuse traces. Score against `profile.yaml`, at most one offer per company in the top 10.
 - **Phase 3, evals:** 50 to 100 hand-labelled offers; per-field extraction accuracy, invented-salary rate (salary must be `null` when the text has none), precision@10; compare 2 or 3 models.
 - **Phase 4, production:** automatic publishing, community feedback (clicks or reactions) as a signal.

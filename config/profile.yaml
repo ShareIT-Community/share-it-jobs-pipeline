@@ -12,3 +12,48 @@ language_quota:             # top N: up to this many per language; any shortfall
   es: 6
   en: 4
 exclude_words: []           # matched against title and location, e.g. ["sales"]
+ats_boards:                 # company job boards; each one verified to list offers open to Argentina
+  - {ats: greenhouse, slug: clara, company: Clara}
+  - {ats: greenhouse, slug: quintoandar, company: QuintoAndar}
+  - {ats: greenhouse, slug: ebanx, company: EBANX}
+  - {ats: lever, slug: despegar, company: Despegar}
+  - {ats: lever, slug: kavak, company: Kavak}
+  - {ats: ashby, slug: truelogic, company: Truelogic}
+  - {ats: ashby, slug: clickhouse, company: ClickHouse}
+  - {ats: ashby, slug: nubank, company: Nubank}
+  - {ats: ashby, slug: mural, company: Mural}
+  - {ats: ashby, slug: supabase, company: Supabase}
+tech_title_keywords:        # ATS offers are kept only when the title starts a word with one of these
+  - engineer
+  - ingenier
+  - developer
+  - desarroll
+  - programad
+  - software
+  - data
+  - datos
+  - devops
+  - sre
+  - qa
+  - tester
+  - frontend
+  - front-end
+  - backend
+  - back-end
+  - full stack
+  - fullstack
+  - mobile
+  - android
+  - ios
+  - cloud
+  - security
+  - seguridad
+  - ux
+  - ui
+  - designer
+  - diseñad
+  - machine learning
+  - architect
+  - arquitect
+  - tech lead
+  - scientist

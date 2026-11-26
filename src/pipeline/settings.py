@@ -1,4 +1,5 @@
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -18,6 +19,14 @@ class Settings(BaseSettings):
     PROFILE_PATH: Path = ROOT / "config" / "profile.yaml"
 
 
+class Board(BaseModel):
+    """A company's public job board on an applicant tracking system."""
+
+    ats: Literal["greenhouse", "lever", "ashby"]
+    slug: str
+    company: str
+
+
 class Profile(BaseModel):
     """Community profile (v0); tune it with the community survey."""
 
@@ -25,6 +34,8 @@ class Profile(BaseModel):
     getonbrd_categories: list[str]
     language_quota: dict[str, int] = Field(default_factory=lambda: {"es": 6, "en": 4})
     exclude_words: list[str] = []
+    ats_boards: list[Board] = []
+    tech_title_keywords: list[str] = []
 
 
 def load_profile(path: Path) -> Profile:

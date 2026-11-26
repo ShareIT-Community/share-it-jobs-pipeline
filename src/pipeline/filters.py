@@ -5,7 +5,10 @@ from pipeline.models import RawJob
 
 # Get on Board's country_code=AR already returns only offers open to Argentina;
 # this is the second line of defense for wording that still restricts the location.
-_EXCLUDE = re.compile(r"\b(us only|usa only|remote - us|must be located in|solo chile)\b", re.I)
+_EXCLUDE = re.compile(
+    r"\b(us only|usa only|remote - us|us remote|must be located in|solo chile|open application)\b",
+    re.I,
+)
 
 
 def is_recent(job: RawJob, now: datetime, max_age_days: int) -> bool:

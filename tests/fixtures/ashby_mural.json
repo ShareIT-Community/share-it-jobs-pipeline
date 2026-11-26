@@ -1,0 +1,82 @@
+{
+ "apiVersion": "1",
+ "jobs": [
+  {
+   "id": "3493ea21-5b96-4383-964a-996249db3a14",
+   "title": "Senior Software Engineer, Growth ",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "Argentina Remote",
+   "shouldDisplayCompensationOnJobPostings": true,
+   "secondaryLocations": [],
+   "publishedAt": "2026-07-15T16:49:24.616+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": null,
+   "jobUrl": "https://jobs.ashbyhq.com/mural/3493ea21-5b96-4383-964a-996249db3a14",
+   "applyUrl": "https://jobs.ashbyhq.com/mural/3493ea21-5b96-4383-964a-996249db3a14/application",
+   "descriptionPlain": "ABOUT THE TEAM\n\nAt Mural, we're changing how teams collaborate, think, and make decisions together. The Growth & Engagement team helps customers discover value through intuitive product experiences, rapid experimentation, and emerging AI capabilities that make collaboration more effective. We own key parts of the customer journey - from acquisition and onboarding to activation, engagement, retenti",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "ab1be58a-fa75-48bd-90c1-8bdfac4336d2",
+   "title": "Senior Software Engineer, Admin & IAM",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "Argentina Remote",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [],
+   "publishedAt": "2026-10-07T19:35:54.395+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": null,
+   "jobUrl": "https://jobs.ashbyhq.com/mural/ab1be58a-fa75-48bd-90c1-8bdfac4336d2",
+   "applyUrl": "https://jobs.ashbyhq.com/mural/ab1be58a-fa75-48bd-90c1-8bdfac4336d2/application",
+   "descriptionPlain": "ABOUT THE TEAM\n\n The Admin & Identity and Access Management (Admin & IAM) team at Mural defines how users sign in, manage their identities, and access Mural's products, as well as how administrators configure and govern their organizations. We own authentication & authorization, Single Sign-On (SSO), Multi-Factor Authentication (MFA), user provisioning (SCIM), session management, and the core perm",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  },
+  {
+   "id": "a279544b-33e8-4dc7-91f9-75fb0310917e",
+   "title": "Senior Software Engineer, Integrated Workflows",
+   "department": "Engineering",
+   "team": "Engineering",
+   "employmentType": "FullTime",
+   "location": "Canada Remote",
+   "shouldDisplayCompensationOnJobPostings": false,
+   "secondaryLocations": [
+    {
+     "location": "Argentina Remote",
+     "address": null
+    }
+   ],
+   "publishedAt": "2026-09-15T19:54:37.277+00:00",
+   "isListed": true,
+   "isRemote": true,
+   "workplaceType": "Remote",
+   "address": null,
+   "jobUrl": "https://jobs.ashbyhq.com/mural/a279544b-33e8-4dc7-91f9-75fb0310917e",
+   "applyUrl": "https://jobs.ashbyhq.com/mural/a279544b-33e8-4dc7-91f9-75fb0310917e/application",
+   "descriptionPlain": "ABOUT THE TEAM\n\nTeams do their best work when they’re aligned, and alignment depends on shared context. Today, the context that matters most to a team is scattered across a dozen tools: tickets in Jira and Linear, specs in Confluence and Google Docs, decisions buried in meeting notes, threads in Slack and Teams. Every new conversation starts with someone hunting it down.\n\nWe’re changing that. The ",
+   "compensation": {
+    "compensationTierSummary": null,
+    "scrapeableCompensationSalarySummary": null,
+    "compensationTiers": [],
+    "summaryComponents": []
+   }
+  }
+ ]
+}
