@@ -89,7 +89,8 @@ def parse(item: dict[str, Any]) -> RawJob | None:
 
 async def fetch_category(
     client: httpx.AsyncClient, category: str, country_code: str
-) -> list[RawJob]:
+) -> tuple[list[RawJob], bool]:
+    """The category's offers, and whether every page was read (MAX_PAGES caps it)."""
     jobs: list[RawJob] = []
     for page in range(1, MAX_PAGES + 1):
         data = await get_json(
@@ -111,23 +112,30 @@ async def fetch_category(
             if job:
                 jobs.append(job)
         if page >= (data.get("meta") or {}).get("total_pages", 1):
-            break
-    return jobs
+            return jobs, True
+    return jobs, False
 
 
 async def fetch(
     client: httpx.AsyncClient, categories: list[str], country_code: str, concurrency: int = 2
 ) -> tuple[list[RawJob], int]:
-    """Every category's offers plus how many categories failed (logged, never raised)."""
+    """Every category's offers plus how many categories failed (logged, never raised).
+
+    A category with more than MAX_PAGES pages keeps the offers read but counts as failed,
+    so closed-offer pruning never treats the unread pages as closed.
+    """
     semaphore = asyncio.Semaphore(concurrency)
 
-    async def one(category: str) -> list[RawJob] | None:
+    async def one(category: str) -> tuple[list[RawJob], bool]:
         async with semaphore:
             try:
-                return await fetch_category(client, category, country_code)
+                jobs, complete = await fetch_category(client, category, country_code)
             except httpx.HTTPError as exc:
                 log.error("getonbrd: category %s failed: %s", category, exc)
-                return None
+                return [], False
+            if not complete:
+                log.warning("getonbrd: category %s has more than %d pages", category, MAX_PAGES)
+            return jobs, complete
 
     results = await asyncio.gather(*(one(c) for c in categories))
-    return [j for r in results if r for j in r], sum(r is None for r in results)
+    return [j for jobs, _ in results for j in jobs], sum(not ok for _, ok in results)

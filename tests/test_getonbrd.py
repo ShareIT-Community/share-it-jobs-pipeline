@@ -90,3 +90,15 @@ def test_skips_malformed_offers(getonbrd_page):
     jobs, _ = fetch(["programming"])
 
     assert [j.external_id for j in jobs] == [i["id"] for i in getonbrd_page["data"][:2]]
+
+
+@respx.mock
+def test_a_category_past_the_page_limit_counts_as_failed_but_keeps_its_offers(getonbrd_page):
+    # Offers past the last page read are unknown: closed-offer pruning must skip this source.
+    page = {**getonbrd_page, "meta": {"page": 1, "per_page": 100, "total_pages": 99}}
+    respx.get(GETONBRD_URL).respond(json=page)
+
+    jobs, failed = fetch(["programming"])
+
+    assert failed == 1
+    assert len(jobs) == len(getonbrd_page["data"]) * getonbrd.MAX_PAGES

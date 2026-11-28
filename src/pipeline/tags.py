@@ -96,11 +96,14 @@ _STACK: list[tuple[str, re.Pattern[str], bool]] = [
 ]
 
 
+MAX_STACK = 20  # the backend rejects a longer stack
+
+
 def stack_of(title: str, text: str, tags: list[str]) -> list[str]:
-    """Known technologies named in the offer, in a fixed order."""
+    """Known technologies named in the offer, in a fixed order, at most MAX_STACK."""
     short = " | ".join([title, *tags])
     return [
         name
         for name, pattern, title_and_tags_only in _STACK
         if pattern.search(short if title_and_tags_only else f"{short} | {text}")
-    ]
+    ][:MAX_STACK]

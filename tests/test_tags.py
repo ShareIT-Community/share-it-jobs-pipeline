@@ -53,3 +53,10 @@ def test_stack_matches_whole_names_only():
 def test_go_and_c_count_only_in_title_or_tags():
     assert stack_of(title="Senior Go Engineer", text="", tags=["C", "C++"]) == ["Go", "C", "C++"]
     assert stack_of(title="Backend", text="Go beyond. Plan C.", tags=[]) == []
+
+
+def test_stack_keeps_at_most_20_technologies():
+    # The backend accepts at most 20; a longer list would make the offer fail with 422.
+    text = "Python JavaScript TypeScript Node.js Angular Java Kotlin PHP Laravel Ruby Rails Django "
+    text += "FastAPI Flutter SQL MySQL Redis AWS Azure Docker Kafka Linux Figma"
+    assert len(stack_of("Developer", text, [])) == 20
