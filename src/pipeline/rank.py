@@ -1,19 +1,11 @@
-import re
 from collections import Counter
 
 from pipeline.models import RawJob
 
-# Get on Board puts its seniority first in the summary ("Junior · ..."); ATS boards only in titles.
-_EARLY_CAREER = re.compile(
-    r"trainee|intern|pasant|junior|\bjr\b|semi.?senior|\bssr\b"
-    r"|sin experiencia|entry.level|graduate",
-    re.I,
-)
-
 
 def is_early_career(job: RawJob) -> bool:
     """Trainee, junior or semi senior: about half of the community (2026 survey)."""
-    return bool(_EARLY_CAREER.search(f"{job.title} {job.summary}"))
+    return job.seniority in {"trainee", "junior", "semi_senior"}
 
 
 def _cap_per_company(jobs: list[RawJob], limit: int) -> list[RawJob]:

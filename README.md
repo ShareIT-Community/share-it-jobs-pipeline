@@ -23,6 +23,7 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 - **Company boards:** the public Greenhouse, Lever and Ashby job boards of companies listed in `config/profile.yaml` (no key). A board lists a company's offers worldwide, so the pipeline keeps an offer only when one of its locations mentions Argentina, LatAm, or worldwide/Americas remote, and its title contains a word from `tech_title_keywords`. The website shows the ATS as the source and links the company's posting.
 - **Language:** detected from the offer text. Get on Board's `lang` field does not say which language the posting is written in: a recorded offer written in Spanish comes back as `en`.
 - **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
+- **Seniority and stack:** `seniority` (trainee, junior, semi_senior, senior) comes from Get on Board's own field, else from the title; the lowest level named wins. `stack` lists the known technologies named in the title, description or tags (`src/pipeline/tags.py`); words that are also English, like React or Spark, match only with their capital letter, and Go and C only in the title or tags. The website shows both and filters by them.
 - **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
 - **Failures:** a failing category or board is logged and the run continues. The process exits with code 1 when every source fails, or when every publish fails.
 

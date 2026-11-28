@@ -72,7 +72,11 @@ def test_publishes_with_the_api_key_and_treats_409_as_already_published(settings
         "language",
         "url",
         "published_at",
+        "seniority",
+        "stack",
     }
+    assert body["seniority"] in {"trainee", "junior", "semi_senior", "senior", None}
+    assert isinstance(body["stack"], list)
 
 
 @respx.mock

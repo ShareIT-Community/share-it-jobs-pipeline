@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from pipeline.tags import Seniority
+
 Language = Literal["es", "en"]
 Modality = Literal["remote", "hybrid", "onsite"]
 
@@ -21,3 +23,5 @@ class RawJob(BaseModel):
     language: Language
     url: str
     published_at: datetime
+    seniority: Seniority | None = None
+    stack: list[str] = []

@@ -38,6 +38,8 @@ def test_normalizes_the_recorded_response(getonbrd_page):
     assert first.salary == "USD 5000-7000/mes"
     assert first.language == "en"
     assert first.url.startswith("https://www.getonbrd.com/jobs/")
+    assert first.seniority == "senior"  # Get on Board's own seniority field
+    assert first.stack == ["PHP", "MySQL", "Linux"]  # tags Asterisk, VoIP, SIP are not in the list
     assert first.published_at == datetime.fromtimestamp(1795680197, UTC)
     assert first.summary.startswith("Senior · Remoto · Asterisk")
 

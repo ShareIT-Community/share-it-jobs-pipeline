@@ -14,6 +14,7 @@ import httpx
 from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import Modality, RawJob
+from pipeline.tags import seniority_of, stack_of
 
 log = logging.getLogger(__name__)
 
@@ -64,7 +65,10 @@ def parse(item: dict[str, Any]) -> RawJob | None:
     company = (((attrs.get("company") or {}).get("data") or {}).get("attributes") or {}).get("name")
     if modality is None or not company:
         return None
-    text = f"{attrs['title']} {_TAG.sub(' ', attrs.get('description') or '')}"
+    description = _TAG.sub(" ", attrs.get("description") or "")
+    text = f"{attrs['title']} {description}"
+    level = ((attrs.get("seniority") or {}).get("data") or {}).get("attributes") or {}
+    tags = [t["attributes"]["name"] for t in (attrs.get("tags") or {}).get("data", [])]
     return RawJob(
         source=SOURCE,
         external_id=item["id"],
@@ -77,6 +81,9 @@ def parse(item: dict[str, Any]) -> RawJob | None:
         language=detect_language(text),  # type: ignore[arg-type]  # 'lang' in the API is unreliable
         url=item["links"]["public_url"],
         published_at=datetime.fromtimestamp(attrs["published_at"], UTC),
+        # Get on Board's own seniority first: titles often say "Senior" for a Semi Senior offer.
+        seniority=seniority_of(level.get("name") or "", attrs["title"]),
+        stack=stack_of(attrs["title"], description, tags),
     )
 
 

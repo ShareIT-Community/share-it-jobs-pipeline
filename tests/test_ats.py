@@ -82,6 +82,7 @@ def test_lever_keeps_only_tech_titles_open_to_argentina():
     assert job.language == "es"
     assert job.url == "https://jobs.lever.co/despegar/bbca5db4-84c1-49d9-b22f-1869a630c7a7"
     assert job.summary == "Híbrido · Marketing Performance"
+    assert job.seniority == "senior"  # "Sr" in the title
 
 
 @respx.mock

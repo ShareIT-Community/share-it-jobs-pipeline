@@ -71,18 +71,9 @@ def test_rank_fills_a_short_language_with_the_other():
     assert len(top) == 10
 
 
-def test_early_career_is_detected_from_title_or_seniority():
-    early = [
-        job(title="Junior/Semi-Senior Back-End Engineer (.NET)"),
-        job(title="Desarrollador Jr. Python"),
-        job(title="Trainee Data Analyst"),
-        job(title="Backend Developer", summary="Semi Senior · Remoto · Python"),
-        job(title="Backend Developer", summary="Sin experiencia · Remoto"),
-    ]
-    later = [job(title="Senior Data Engineer"), job(title="Tech Lead", summary="Senior · Remoto")]
-
-    assert all(is_early_career(j) for j in early)
-    assert not any(is_early_career(j) for j in later)
+def test_early_career_is_trainee_junior_or_semi_senior():
+    assert all(is_early_career(job(seniority=s)) for s in ["trainee", "junior", "semi_senior"])
+    assert not any(is_early_career(job(seniority=s)) for s in ["senior", None])
 
 
 def early_career(count: int):
@@ -90,6 +81,7 @@ def early_career(count: int):
         job(
             external_id=f"jr{i}",
             title=f"Junior Developer {i}",
+            seniority="junior",
             language="es",
             published_at=NOW - timedelta(days=5, hours=i),  # older than every senior offer
         )

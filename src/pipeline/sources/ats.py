@@ -18,6 +18,7 @@ from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import Modality, RawJob
 from pipeline.settings import Board
+from pipeline.tags import seniority_of, stack_of
 
 log = logging.getLogger(__name__)
 
@@ -84,6 +85,8 @@ def _job(
         language=detect_language(f"{title} {text}"),  # type: ignore[arg-type]
         url=url,
         published_at=published_at,
+        seniority=seniority_of(title),
+        stack=stack_of(title, text, []),
     )
 
 
