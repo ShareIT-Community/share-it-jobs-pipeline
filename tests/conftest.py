@@ -1,22 +1,35 @@
 import json
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from tenacity import wait_none
 
 from pipeline.http import get_json
 from pipeline.models import RawJob
+from pipeline.settings import Settings
 
 FIXTURES = Path(__file__).parent / "fixtures"
 GETONBRD_URL = "https://www.getonbrd.com/api/v0/categories/programming/jobs"
 # One hour after the newest offer in the recorded fixture.
 NOW = datetime.fromtimestamp(1795680197 + 3600, UTC)
+BACKEND = "http://backend.test"
+JOBS_URL = f"{BACKEND}/api/v1/jobs"
 
 
 @pytest.fixture(autouse=True)
 def no_retry_wait():
     get_json.retry.wait = wait_none()  # type: ignore[attr-defined]
+
+
+@pytest.fixture
+def settings(tmp_path) -> Settings:
+    profile = tmp_path / "profile.yaml"
+    profile.write_text("getonbrd_categories: [programming]\n", encoding="utf-8")
+    # _env_file=None: never read a developer's local .env inside tests.
+    options: dict[str, Any] = {"_env_file": None}
+    return Settings(PROFILE_PATH=profile, BACKEND_BASE_URL=BACKEND, BACKEND_API_KEY="k", **options)
 
 
 @pytest.fixture

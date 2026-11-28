@@ -1,5 +1,6 @@
 import logging
 from collections import Counter
+from typing import Any
 
 import httpx
 
@@ -30,5 +31,44 @@ async def publish(
             outcome["duplicate"] += 1
         else:
             log.error("publish %s: HTTP %s %s", job.external_id, res.status_code, res.text[:200])
+            outcome["failed"] += 1
+    return outcome
+
+
+async def prune(
+    client: httpx.AsyncClient, base_url: str, api_key: str, open_ids: dict[str, set[str]]
+) -> Counter[str]:
+    """DELETE published offers that their source no longer lists (closed).
+
+    `open_ids` holds every offer id per source, only for sources fetched completely this run;
+    other sources and manual offers are never touched.
+    """
+    url = f"{base_url.rstrip('/')}/api/v1/jobs"
+    published: list[dict[str, Any]] = []
+    page = 1
+    while True:
+        res = await client.get(url, params={"page": page, "per_page": 100})
+        res.raise_for_status()
+        data = res.json()
+        published += data["items"]
+        if page >= data["pages"]:
+            break
+        page += 1
+
+    outcome: Counter[str] = Counter()
+    for offer in published:
+        ids = open_ids.get(offer["source"])
+        if ids is None or offer["external_id"] in ids:
+            continue
+        try:
+            res = await client.delete(f"{url}/{offer['id']}", headers={"X-API-Key": api_key})
+        except httpx.HTTPError as exc:
+            log.error("delete %s failed: %s", offer["id"], exc)
+            outcome["failed"] += 1
+            continue
+        if res.status_code in (204, 404):  # 404: already gone
+            outcome["deleted"] += 1
+        else:
+            log.error("delete %s: HTTP %s %s", offer["id"], res.status_code, res.text[:200])
             outcome["failed"] += 1
     return outcome

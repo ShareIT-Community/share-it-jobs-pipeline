@@ -1,29 +1,14 @@
 import asyncio
 import json
 from datetime import datetime
-from typing import Any
 
 import httpx
-import pytest
 import respx
 
 from pipeline.__main__ import run
 from pipeline.http import make_client
 from pipeline.publish import publish
-from pipeline.settings import Settings
-from tests.conftest import FIXTURES, GETONBRD_URL, NOW, job
-
-BACKEND = "http://backend.test"
-JOBS_URL = f"{BACKEND}/api/v1/jobs"
-
-
-@pytest.fixture
-def settings(tmp_path):
-    profile = tmp_path / "profile.yaml"
-    profile.write_text("getonbrd_categories: [programming]\n", encoding="utf-8")
-    # _env_file=None: never read a developer's local .env inside tests.
-    options: dict[str, Any] = {"_env_file": None}
-    return Settings(PROFILE_PATH=profile, BACKEND_BASE_URL=BACKEND, BACKEND_API_KEY="k", **options)
+from tests.conftest import BACKEND, FIXTURES, GETONBRD_URL, JOBS_URL, NOW, job
 
 
 @respx.mock
@@ -51,6 +36,7 @@ def test_publishes_with_the_api_key_and_treats_409_as_already_published(settings
     backend = respx.post(JOBS_URL).mock(
         side_effect=[httpx.Response(201), httpx.Response(409), httpx.Response(201)]
     )
+    respx.get(JOBS_URL).respond(json={"items": [], "page": 1, "pages": 0, "total": 0})
 
     code = asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
 
@@ -127,6 +113,7 @@ def test_exits_1_when_get_on_board_and_every_board_fail(settings):
 def test_exits_1_when_every_publish_fails(settings, getonbrd_page):
     respx.get(GETONBRD_URL).respond(json=getonbrd_page)
     respx.post(JOBS_URL).respond(500)
+    respx.get(JOBS_URL).respond(500)
 
     assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 1
 

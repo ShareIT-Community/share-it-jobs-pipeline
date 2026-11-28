@@ -15,6 +15,7 @@ flowchart LR
     D --> E[Rank<br/>early-career slots, language quota,<br/>max per company]
     E -->|DRY_RUN=true| F[stdout<br/>markdown + JSON]
     E -->|DRY_RUN=false| G[POST /api/v1/jobs<br/>Share IT backend]
+    G --> P[Prune<br/>DELETE offers their source closed]
 ```
 
 The process runs once and exits (Railway cron job). It never keeps a scheduler alive.
@@ -25,7 +26,8 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 - **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
 - **Seniority and stack:** `seniority` (trainee, junior, semi_senior, senior) comes from Get on Board's own field, else from the title; the lowest level named wins. `stack` lists the known technologies named in the title, description or tags (`src/pipeline/tags.py`); words that are also English, like React or Spark, match only with their capital letter, and Go and C only in the title or tags. The website shows both and filters by them.
 - **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
-- **Failures:** a failing category or board is logged and the run continues. The process exits with code 1 when every source fails, or when every publish fails.
+- **Closed offers:** after publishing, the run reads every offer on the backend and deletes the pipeline offers that their source no longer lists, whatever their age: an offer from two months ago that is still open stays. Only sources whose every category or board was fetched in this run are checked, and a source that listed nothing is skipped, so an outage never deletes offers. Manual offers are never touched, and the backend refuses to let the API key delete them. Removing a board or category from the profile removes its offers on the next run. Dry runs never read or delete.
+- **Failures:** a failing category or board is logged and the run continues; a failing prune is logged and never fails the run. The process exits with code 1 when every source fails, or when every publish fails.
 
 ## Run it locally
 
@@ -75,7 +77,7 @@ To add a company, find its board slug in its careers URL (`job-boards.greenhouse
 ## Deploy on Railway
 
 1. In the Share IT project, add a new service from this repository. Railway builds the `Dockerfile` (non-root image, runs `python -m pipeline` once and exits).
-2. Cron schedule, in UTC: Monday 9:00 in Argentina is `0 12 * * 1`.
+2. Cron schedule, in UTC: every day at 9:00 in Argentina is `0 12 * * *`. Each daily run publishes the new offers of the last 7 days (reruns get 409) and deletes the closed ones.
 3. Variables on the Railway service (GitHub secrets are for CI only):
    - `DRY_RUN=false`
    - `BACKEND_BASE_URL=http://<backend-service>.railway.internal:<port>` (private network)

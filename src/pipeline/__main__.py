@@ -9,10 +9,13 @@ import logging
 import sys
 from datetime import UTC, datetime
 
+import httpx
+
 from pipeline import filters, render
 from pipeline.dedupe import dedupe
 from pipeline.http import make_client
-from pipeline.publish import publish
+from pipeline.models import RawJob
+from pipeline.publish import prune, publish
 from pipeline.rank import rank
 from pipeline.settings import Settings, load_profile
 from pipeline.sources import ats, getonbrd
@@ -60,7 +63,31 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
             return 1
         outcome = await publish(client, settings.BACKEND_BASE_URL, settings.BACKEND_API_KEY, top)
         log.info("published: %s", dict(outcome))
+        try:
+            pruned = await prune(
+                client,
+                settings.BACKEND_BASE_URL,
+                settings.BACKEND_API_KEY,
+                open_ids(
+                    jobs, gob_failed == 0, {b.ats for b in boards} if not ats_failed else set()
+                ),
+            )
+            log.info("closed offers: %s", dict(pruned))
+        except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+            log.error("pruning closed offers failed: %s", exc)
         return 1 if top and outcome["failed"] == len(top) else 0
+
+
+def open_ids(
+    jobs: list[RawJob], getonbrd_complete: bool, complete_ats: set[str]
+) -> dict[str, set[str]]:
+    """Offer ids per source, for sources whose every listing was fetched this run.
+
+    An empty listing looks like an outage, not like every offer closed, so it is left out too.
+    """
+    sources = complete_ats | ({getonbrd.SOURCE} if getonbrd_complete else set())
+    ids = {s: {j.external_id for j in jobs if j.source == s} for s in sources}
+    return {s: found for s, found in ids.items() if found}
 
 
 def main(argv: list[str] | None = None) -> int:
