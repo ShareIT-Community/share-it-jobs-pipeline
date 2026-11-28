@@ -28,7 +28,12 @@ def make_client() -> httpx.AsyncClient:
     wait=wait_exponential(multiplier=1, max=10),
     reraise=True,
 )
-async def get_json(client: httpx.AsyncClient, url: str, params: dict[str, Any]) -> Any:
-    res = await client.get(url, params=params)
+async def get_json(
+    client: httpx.AsyncClient,
+    url: str,
+    params: dict[str, Any],
+    headers: dict[str, str] | None = None,
+) -> Any:
+    res = await client.get(url, params=params, headers=headers)
     res.raise_for_status()
     return res.json()

@@ -1,0 +1,170 @@
+{
+ "comments": "Search results come 20 to a page. Pass ?page=2, ?page=3 and so on for more; there is no cursor on search. Cursor pagination (nextCursor) is only on /jobs/api, the browse feed. 13/03/2026: The API has been updated to include the companySlug field in the response.",
+ "updatedAt": 1795894752,
+ "offset": 0,
+ "limit": 20,
+ "totalCount": 4,
+ "jobs": [
+  {
+   "title": "Chat Support Specialist — Digital Media Brands",
+   "excerpt": "We’re hiring Chat Support Specialists to cover live chat and inboxes for independent digital media brands.",
+   "companyName": "VBuzz Marketing",
+   "companySlug": "vbuzz-marketing",
+   "companyLogo": "https://cdn-images.himalayas.app/m9limnnqqmc8uweye82i8u6yztwu",
+   "employmentType": "Full Time",
+   "minSalary": 1200,
+   "maxSalary": 5000,
+   "salaryPeriod": "monthly",
+   "seniority": [
+    "Mid-level",
+    "Entry-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Chat-Support-Specialist",
+    "Chat-Support-Agent",
+    "Chat-Support-Associate",
+    "Chat-and-Text-Support-Specialist",
+    "Chat-Support-Representative",
+    "Live-Chat-Support-Agent",
+    "Live-Chat-Specialist",
+    "Digital-Support-Specialist",
+    "Social-Media-Customer-Support-Specialist",
+    "Customer-Service",
+    "Customer-Support-Specialist",
+    "Customer-Support-Agent"
+   ],
+   "parentCategories": [
+    "Customer Service"
+   ],
+   "description": "<p>We’re hiring Chat Support Specialists to cover live chat and inboxes for independent digital media brands.</p><p>Responsibilities</p><p>Cover live chat and inboxes during your shift</p><p>Welcome new members and keep conversations useful and engaging</p><p>Answer questions and follow up so members stay subscribed</p><p>Hit quality and performance targets set by the team</p><p>Compensation</p><p",
+   "pubDate": 1795503360,
+   "expiryDate": 1798095360,
+   "applicationLink": "https://himalayas.app/companies/vbuzz-marketing/jobs/chat-support-specialist-digital-media-brands?utm_source=api",
+   "guid": "https://himalayas.app/companies/vbuzz-marketing/jobs/chat-support-specialist-digital-media-brands"
+  },
+  {
+   "title": "Junior Product Illustrator",
+   "excerpt": "🚨 Urgent Hiring.  Applications are reviewed on a rolling basis.",
+   "companyName": "Hadley Designs",
+   "companySlug": "hadley-designs",
+   "companyLogo": "https://cdn-images.himalayas.app/udlb6k7djs8yylheq2psbuu1u752",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Argentina",
+    "Chile",
+    "Colombia",
+    "El Salvador",
+    "Mexico",
+    "Philippines"
+   ],
+   "timezoneRestrictions": [
+    -8,
+    -7,
+    -6
+   ],
+   "categories": [
+    "Product-Illustration",
+    "Illustrator",
+    "Graphic-Designer"
+   ],
+   "parentCategories": [
+    "Design"
+   ],
+   "description": "<p>🚨 Urgent Hiring. Applications are reviewed on a rolling basis. The selection process may take up to 4 weeks, but early applicants are strongly encouraged. </p><p><strong>Do You Turn Great Creative Direction Into Finished, On-Style Product Art?</strong></p><p>At <a href=\"https://himalayas.app/companies/hadley-designs\">Hadley Designs</a>, we believe that learning should be enjoyable, engaging, an",
+   "pubDate": 1795877387,
+   "expiryDate": 1801061386,
+   "applicationLink": "https://himalayas.app/companies/hadley-designs/jobs/junior-product-illustrator-3546084088?utm_source=api",
+   "guid": "https://himalayas.app/companies/hadley-designs/jobs/junior-product-illustrator-3546084088"
+  },
+  {
+   "title": "Associate GTM AI Engineer, Sales & Marketing (remote work, LATAM)",
+   "excerpt": "We are looking for people who build with AI by default.",
+   "companyName": "TuxCare Inc.",
+   "companySlug": "tuxcare-inc",
+   "companyLogo": "https://cdn-images.himalayas.app/27toiql5vkvzc0eh3pmwxngn6gfm",
+   "employmentType": "Full Time",
+   "minSalary": null,
+   "maxSalary": null,
+   "salaryPeriod": "annual",
+   "seniority": [
+    "Entry-level"
+   ],
+   "currency": null,
+   "locationRestrictions": [
+    "Argentina"
+   ],
+   "timezoneRestrictions": [
+    -3
+   ],
+   "categories": [
+    "AI-Engineer",
+    "Automation-Engineer",
+    "Sales-Engineer",
+    "Marketing-Automation-Specialist"
+   ],
+   "parentCategories": [
+    "Data Science",
+    "Developer",
+    "Sales",
+    "Marketing"
+   ],
+   "description": "<p>We are looking for people who build with AI by default. As an Associate GTM AI Engineer, you will work directly with our Sales or Marketing leadership to find where AI changes how work gets done, then build it, ship it and get the team using it. You will report directly to the Chief Revenue Officer. About 70% of the role is building and 30% is helping colleagues adopt what you build.</p><p>We a",
+   "pubDate": 1795845348,
+   "expiryDate": 1801029347,
+   "applicationLink": "https://himalayas.app/companies/tuxcare-inc/jobs/associate-gtm-ai-engineer-sales-marketing-remote-work-latam?utm_source=api",
+   "guid": "https://himalayas.app/companies/tuxcare-inc/jobs/associate-gtm-ai-engineer-sales-marketing-remote-work-latam"
+  },
+  {
+   "title": "Data Operations Associate, Expert Talent Pool",
+   "excerpt": "About the Role Join an expert network supporting human-data projects for AI research.",
+   "companyName": "Clera",
+   "companySlug": "clera",
+   "companyLogo": "",
+   "employmentType": "Full Time",
+   "minSalary": 20,
+   "maxSalary": 40,
+   "salaryPeriod": "hourly",
+   "seniority": [
+    "Entry-level",
+    "Mid-level"
+   ],
+   "currency": "USD",
+   "locationRestrictions": [],
+   "timezoneRestrictions": [
+    -11,
+    -10,
+    -9.5
+   ],
+   "categories": [
+    "Data-Operations-Associate",
+    "Data-Operations-Specialist",
+    "Data-Operations-Analyst",
+    "Data-Labeling-Specialist",
+    "Data-Quality-Analyst",
+    "Data-Governance-Analyst"
+   ],
+   "parentCategories": [
+    "Data Science"
+   ],
+   "description": "<h3>About the Role</h3><p>Join an expert network supporting human-data projects for AI research. You will source, curate, and validate data used to train and evaluate AI systems, with project assignments based on your experience.</p><h3>What You'll Do</h3><ul>\n<li><p>Source and collect documents, images, audio, or video according to project specifications, including capturing new media when reques",
+   "pubDate": 1795835728,
+   "expiryDate": 1801019727,
+   "applicationLink": "https://himalayas.app/companies/clera/jobs/data-operations-associate-expert-talent-pool-431320612?utm_source=api",
+   "guid": "https://himalayas.app/companies/clera/jobs/data-operations-associate-expert-talent-pool-431320612"
+  }
+ ]
+}

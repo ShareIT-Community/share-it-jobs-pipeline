@@ -7,7 +7,8 @@ import argparse
 import asyncio
 import logging
 import sys
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from functools import partial
 
 import httpx
 
@@ -18,7 +19,7 @@ from pipeline.models import RawJob
 from pipeline.publish import prune, publish
 from pipeline.rank import rank
 from pipeline.settings import Settings, load_profile
-from pipeline.sources import ats, getonbrd
+from pipeline.sources import ats, getonbrd, himalayas
 
 log = logging.getLogger("pipeline")
 
@@ -26,18 +27,30 @@ log = logging.getLogger("pipeline")
 async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | None = None) -> int:
     profile = load_profile(settings.PROFILE_PATH)
     categories, boards = profile.getonbrd_categories, profile.ats_boards
+    now = now or datetime.now(UTC)
     async with make_client() as client:
-        (gob_jobs, gob_failed), (ats_jobs, ats_failed) = await asyncio.gather(
+        (
+            (gob_jobs, gob_failed),
+            (ats_jobs, ats_failed),
+            (hima_jobs, hima_failed),
+        ) = await asyncio.gather(
             getonbrd.fetch(client, categories, profile.country_code),
             ats.fetch(client, boards, profile.tech_title_keywords),
+            himalayas.fetch(
+                client,
+                profile.himalayas_seniority,
+                profile.country_code,
+                profile.tech_title_keywords,
+                now - timedelta(days=settings.MAX_AGE_DAYS),
+                settings.HIMALAYAS_API_KEY,
+            ),
         )
-        jobs, failed = gob_jobs + ats_jobs, gob_failed + ats_failed
-        if failed == len(categories) + len(boards):
+        jobs = gob_jobs + ats_jobs + hima_jobs
+        failed = gob_failed + ats_failed + hima_failed
+        if failed == len(categories) + len(boards) + bool(profile.himalayas_seniority):
             log.error("every source failed")
             return 1
-        fresh = filters.apply(
-            jobs, now or datetime.now(UTC), settings.MAX_AGE_DAYS, profile.exclude_words
-        )
+        fresh = filters.apply(jobs, now, settings.MAX_AGE_DAYS, profile.exclude_words)
         top = rank(
             dedupe(fresh),
             limit,
@@ -71,6 +84,12 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
                 open_ids(
                     jobs, gob_failed == 0, {b.ats for b in boards} if not ats_failed else set()
                 ),
+                # Himalayas pages are not stable enough to prove absence: ask per offer.
+                {
+                    himalayas.SOURCE: partial(
+                        himalayas.is_closed, client, api_key=settings.HIMALAYAS_API_KEY
+                    )
+                },
             )
             log.info("closed offers: %s", dict(pruned))
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:

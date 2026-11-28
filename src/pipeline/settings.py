@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     MAX_AGE_DAYS: int = 7
     BACKEND_BASE_URL: str = "http://localhost:8000"
     BACKEND_API_KEY: str = ""
+    HIMALAYAS_API_KEY: str = ""  # optional: Himalayas works without it, with lower limits
     PROFILE_PATH: Path = ROOT / "config" / "profile.yaml"
 
 
@@ -38,6 +39,7 @@ class Profile(BaseModel):
     exclude_words: list[str] = []
     ats_boards: list[Board] = []
     tech_title_keywords: list[str] = []
+    himalayas_seniority: list[str] = []  # Himalayas levels to fetch; empty turns the source off
 
 
 def load_profile(path: Path) -> Profile:

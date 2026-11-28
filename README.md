@@ -10,6 +10,7 @@ Share IT is a non-profit tech community, mostly from Argentina. Members asked fo
 flowchart LR
     A[Get on Board API<br/>country_code=AR] --> B[Normalize<br/>RawJob]
     H[Greenhouse, Lever, Ashby<br/>company boards] -->|open to AR, tech title| B
+    M[Himalayas API<br/>country=AR, Entry-level] -->|tech title| B
     B --> C[Filter<br/>last 7 days, exclusions]
     C --> D[Dedupe<br/>source+id, company+title]
     D --> E[Rank<br/>early-career slots, language quota,<br/>max per company]
@@ -22,11 +23,12 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 
 - **Source:** [Get on Board](https://www.getonbrd.com), a LatAm tech job board with a public API and no key. `country_code=AR` returns only offers open to Argentina. The website shows "Get on Board" as the source and links every original offer.
 - **Company boards:** the public Greenhouse, Lever and Ashby job boards of companies listed in `config/profile.yaml` (no key). A board lists a company's offers worldwide, so the pipeline keeps an offer only when one of its locations mentions Argentina, LatAm, or worldwide/Americas remote, and its title contains a word from `tech_title_keywords`. The website shows the ATS as the source and links the company's posting.
+- **Himalayas:** the [Himalayas](https://himalayas.app/api) remote jobs API, for the junior offers the other sources lack: offers open to `country_code` at the levels in `himalayas_seniority` (`Entry-level` by default; `[]` turns it off), newest first, until the first page older than `MAX_AGE_DAYS`, keeping tech titles only. The key is optional (`HIMALAYAS_API_KEY`, sent as `Authorization: Bearer`); it raises the limits to 60 requests a minute. Its terms: the website shows "Himalayas" as the source, Apply links use `applicationLink` unchanged, the offers are shown only on Share IT and never passed to other boards, and they are removed once they close.
 - **Language:** detected from the offer text. Get on Board's `lang` field does not say which language the posting is written in: a recorded offer written in Spanish comes back as `en`.
 - **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
 - **Seniority and stack:** `seniority` (trainee, junior, semi_senior, senior) comes from Get on Board's own field, else from the title; the lowest level named wins. `stack` lists the known technologies named in the title, description or tags (`src/pipeline/tags.py`); words that are also English, like React or Spark, match only with their capital letter, and Go and C only in the title or tags. The website shows both and filters by them.
 - **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
-- **Closed offers:** after publishing, the run reads every offer on the backend and deletes the pipeline offers that their source no longer lists, whatever their age: an offer from two months ago that is still open stays. Only sources whose every category or board was fetched in this run are checked, and a source that listed nothing is skipped, so an outage never deletes offers. Manual offers are never touched, and the backend refuses to let the API key delete them. Removing a board or category from the profile removes its offers on the next run. Dry runs never read or delete.
+- **Closed offers:** after publishing, the run reads every offer on the backend and deletes the pipeline offers that their source no longer lists, whatever their age: an offer from two months ago that is still open stays. Only sources whose every category or board was fetched in this run are checked, and a source that listed nothing is skipped, so an outage never deletes offers. Himalayas pages are not stable enough to prove an offer is gone, so each published Himalayas offer is asked for instead: only a 410 (closed) deletes it, and any other error keeps it until the next run. Manual offers are never touched, and the backend refuses to let the API key delete them. Removing a board or category from the profile removes its offers on the next run. Dry runs never read or delete.
 - **Failures:** a failing category or board is logged and the run continues; a failing prune is logged and never fails the run. The process exits with code 1 when every source fails, or when every publish fails.
 
 ## Run it locally
@@ -69,8 +71,9 @@ Environment variables (see `.env.example`):
 | `MAX_AGE_DAYS` | `7` | Only offers published in the last N days. |
 | `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
 | `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
+| `HIMALAYAS_API_KEY` | empty | Optional free key from https://himalayas.app/signup/developer; without it Himalayas has lower limits. |
 
-`config/profile.yaml` is the community profile (v1, informed by the 2026 community survey): country, Get on Board categories, language quota, reserved slots for trainee, junior and semi senior offers (`early_career_slots`), the maximum offers per company (`max_per_company`), words that exclude an offer, company boards (`ats_boards`) and the tech title keywords for them. Adjust it with the community survey.
+`config/profile.yaml` is the community profile (v1, informed by the 2026 community survey): country, Get on Board categories, language quota, reserved slots for trainee, junior and semi senior offers (`early_career_slots`), the maximum offers per company (`max_per_company`), words that exclude an offer, company boards (`ats_boards`), Himalayas levels (`himalayas_seniority`) and the tech title keywords for boards and Himalayas. Adjust it with the community survey.
 
 To add a company, find its board slug in its careers URL (`job-boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>`), check that it lists offers open to Argentina, and add `{ats, slug, company}` to `ats_boards`.
 
@@ -82,6 +85,7 @@ To add a company, find its board slug in its careers URL (`job-boards.greenhouse
    - `DRY_RUN=false`
    - `BACKEND_BASE_URL=http://<backend-service>.railway.internal:<port>` (private network)
    - `BACKEND_API_KEY`: the same value as the backend's `JOBS_API_KEY`. Keep the key even on the private network, because the backend also has a public domain.
+   - `HIMALAYAS_API_KEY` (optional): a free key from https://himalayas.app/signup/developer.
 
 ## Roadmap
 

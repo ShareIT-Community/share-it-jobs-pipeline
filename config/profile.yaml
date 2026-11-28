@@ -25,7 +25,9 @@ ats_boards:                 # company job boards; each one verified to list offe
   - {ats: ashby, slug: nubank, company: Nubank}
   - {ats: ashby, slug: mural, company: Mural}
   - {ats: ashby, slug: supabase, company: Supabase}
-tech_title_keywords:        # ATS offers are kept only when the title starts a word with one of these
+himalayas_seniority:        # Himalayas offers open to country_code at these levels (Entry-level, Mid-level, Senior...); [] turns it off
+  - Entry-level
+tech_title_keywords:        # ATS and Himalayas offers are kept only when the title starts a word with one of these
   - engineer
   - ingenier
   - developer

@@ -1,5 +1,6 @@
 import logging
 from collections import Counter
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
 import httpx
@@ -36,12 +37,17 @@ async def publish(
 
 
 async def prune(
-    client: httpx.AsyncClient, base_url: str, api_key: str, open_ids: dict[str, set[str]]
+    client: httpx.AsyncClient,
+    base_url: str,
+    api_key: str,
+    open_ids: dict[str, set[str]],
+    closed_checks: Mapping[str, Callable[[str], Awaitable[bool]]] | None = None,
 ) -> Counter[str]:
-    """DELETE published offers that their source no longer lists (closed).
+    """DELETE published offers whose source closed them.
 
-    `open_ids` holds every offer id per source, only for sources fetched completely this run;
-    other sources and manual offers are never touched.
+    `open_ids` holds every offer id per source, only for sources fetched completely this run:
+    an offer missing there is closed. `closed_checks` asks the source per offer instead; an
+    offer it cannot check is kept. Other sources and manual offers are never touched.
     """
     url = f"{base_url.rstrip('/')}/api/v1/jobs"
     published: list[dict[str, Any]] = []
@@ -57,9 +63,19 @@ async def prune(
 
     outcome: Counter[str] = Counter()
     for offer in published:
-        ids = open_ids.get(offer["source"])
-        if ids is None or offer["external_id"] in ids:
-            continue
+        check = (closed_checks or {}).get(offer["source"])
+        if check:
+            try:
+                if not await check(offer["external_id"]):
+                    continue
+            except httpx.HTTPError as exc:
+                log.warning("check %s failed, kept: %s", offer["external_id"], exc)
+                outcome["unchecked"] += 1
+                continue
+        else:
+            ids = open_ids.get(offer["source"])
+            if ids is None or offer["external_id"] in ids:
+                continue
         try:
             res = await client.delete(f"{url}/{offer['id']}", headers={"X-API-Key": api_key})
         except httpx.HTTPError as exc:
