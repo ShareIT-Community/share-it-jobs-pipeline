@@ -12,7 +12,7 @@ flowchart LR
     H[Greenhouse, Lever, Ashby<br/>company boards] -->|open to AR, tech title| B
     B --> C[Filter<br/>last 7 days, exclusions]
     C --> D[Dedupe<br/>source+id, company+title]
-    D --> E[Rank<br/>early-career slots, language quota]
+    D --> E[Rank<br/>early-career slots, language quota,<br/>max per company]
     E -->|DRY_RUN=true| F[stdout<br/>markdown + JSON]
     E -->|DRY_RUN=false| G[POST /api/v1/jobs<br/>Share IT backend]
 ```
@@ -67,7 +67,7 @@ Environment variables (see `.env.example`):
 | `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
 | `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
 
-`config/profile.yaml` is the community profile (v1, informed by the 2026 community survey): country, Get on Board categories, language quota, reserved slots for trainee, junior and semi senior offers (`early_career_slots`), words that exclude an offer, company boards (`ats_boards`) and the tech title keywords for them. Adjust it with the community survey.
+`config/profile.yaml` is the community profile (v1, informed by the 2026 community survey): country, Get on Board categories, language quota, reserved slots for trainee, junior and semi senior offers (`early_career_slots`), the maximum offers per company (`max_per_company`), words that exclude an offer, company boards (`ats_boards`) and the tech title keywords for them. Adjust it with the community survey.
 
 To add a company, find its board slug in its careers URL (`job-boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>`), check that it lists offers open to Argentina, and add `{ats, slug, company}` to `ats_boards`.
 

@@ -11,6 +11,7 @@ getonbrd_categories:        # ids from https://www.getonbrd.com/api/v0/categorie
 language_quota:             # top N: up to this many per language; any shortfall is filled by the rest
   es: 6
   en: 4
+max_per_company: 2          # top N: at most 2 offers per company unless the rest cannot fill it
 early_career_slots: 3       # top N reserves up to 3 trainee/junior/semi senior offers when they exist (about half the community)
 exclude_words: []           # matched against title and location, e.g. ["sales"]
 ats_boards:                 # company job boards; each one verified to list offers open to Argentina

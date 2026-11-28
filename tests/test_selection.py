@@ -111,3 +111,33 @@ def test_rank_uses_fewer_reserved_slots_when_there_are_fewer_offers():
 
     assert len(top) == 10
     assert sum(is_early_career(j) for j in top) == 1
+
+
+def from_company(company: str, count: int, hours: int = 0):
+    return [
+        job(
+            external_id=f"{company}{i}",
+            title=f"Developer {i}",
+            company=company,
+            published_at=NOW - timedelta(hours=hours + i),
+        )
+        for i in range(count)
+    ]
+
+
+def test_rank_caps_offers_per_company():
+    jobs = (
+        from_company("Truelogic", 9)
+        + from_company("Clara", 3, hours=20)
+        + from_company("Nubank", 3, hours=30)
+    )
+
+    top = rank(jobs, 6, {"es": 6}, max_per_company=2)
+
+    assert [j.company for j in top] == ["Truelogic"] * 2 + ["Clara"] * 2 + ["Nubank"] * 2
+
+
+def test_rank_fills_with_capped_offers_when_there_are_not_enough_companies():
+    top = rank(from_company("Truelogic", 9), 5, {"es": 6}, max_per_company=2)
+
+    assert len(top) == 5
