@@ -136,7 +136,7 @@ async def fetch(
                     jobs.append(job)
             if not items or min(i.get("pubDate") or 0 for i in items) < since.timestamp():
                 break
-    except (httpx.HTTPError, ValueError, AttributeError) as exc:
+    except (httpx.HTTPError, ValueError, AttributeError, TypeError) as exc:
         log.error("himalayas: search failed: %s", exc)
         return [], 1
     return jobs, 0

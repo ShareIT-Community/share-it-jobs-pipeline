@@ -172,3 +172,27 @@ def test_exits_1_when_get_on_board_and_himalayas_fail(settings):
     respx.get(SEARCH).respond(503)
 
     assert asyncio.run(run(with_himalayas(settings), dry_run=True, limit=10, now=NOW)) == 1
+
+
+@respx.mock
+def test_a_check_that_is_not_json_keeps_that_offer_and_prunes_the_rest(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.get(SEARCH).respond(json={"jobs": []})
+    respx.post(JOBS_URL).respond(201)
+    respx.get(JOBS_URL).respond(
+        json={
+            "items": [
+                {"id": 1, "source": "himalayas", "external_id": "companies/a/jobs/challenge"},
+                {"id": 2, "source": "getonbrd", "external_id": "closed-offer"},
+            ],
+            "page": 1,
+            "pages": 1,
+            "total": 2,
+        }
+    )
+    respx.get(job_url("companies/a/jobs/challenge")).respond(200, text="<html>challenge</html>")
+    deleted = respx.delete(url__startswith=f"{JOBS_URL}/").respond(204)
+
+    asyncio.run(run(with_himalayas(settings), dry_run=False, limit=10, now=NOW))
+
+    assert [c.request.url.path for c in deleted.calls] == ["/api/v1/jobs/2"]

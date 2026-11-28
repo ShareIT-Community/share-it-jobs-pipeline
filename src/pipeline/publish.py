@@ -68,7 +68,7 @@ async def prune(
             try:
                 if not await check(offer["external_id"]):
                     continue
-            except httpx.HTTPError as exc:
+            except (httpx.HTTPError, ValueError) as exc:  # ValueError: a 200 that is not JSON
                 log.warning("check %s failed, kept: %s", offer["external_id"], exc)
                 outcome["unchecked"] += 1
                 continue
