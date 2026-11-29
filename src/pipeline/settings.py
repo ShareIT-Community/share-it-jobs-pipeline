@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     BACKEND_BASE_URL: str = "http://localhost:8000"
     BACKEND_API_KEY: str = ""
     HIMALAYAS_API_KEY: str = ""  # optional: Himalayas works without it, with lower limits
+    OPENROUTER_API_KEY: str = ""  # set: the top offers get Spanish summaries from a free model
+    OPENROUTER_MODEL: str = "openrouter/free"  # a random free model per request
     PROFILE_PATH: Path = ROOT / "config" / "profile.yaml"
 
 

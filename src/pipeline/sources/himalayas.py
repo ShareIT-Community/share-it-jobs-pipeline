@@ -93,6 +93,7 @@ def parse(item: dict[str, Any]) -> RawJob | None:
         published_at=datetime.fromtimestamp(item["pubDate"], UTC),
         seniority=_seniority(item),
         stack=stack_of(title, description, []),
+        description=description,
     )
 
 

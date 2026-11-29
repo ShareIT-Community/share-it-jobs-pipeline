@@ -20,6 +20,7 @@ from pipeline.publish import prune, publish
 from pipeline.rank import rank
 from pipeline.settings import Settings, load_profile
 from pipeline.sources import ats, getonbrd, himalayas
+from pipeline.summarize import summarize
 
 log = logging.getLogger("pipeline")
 
@@ -58,6 +59,10 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
             profile.early_career_slots,
             profile.max_per_company,
         )
+        if settings.OPENROUTER_API_KEY:
+            top = await summarize(
+                client, top, settings.OPENROUTER_API_KEY, settings.OPENROUTER_MODEL
+            )
         log.info(
             "fetched %d, recent %d, top %d (%d sources failed)",
             len(jobs),

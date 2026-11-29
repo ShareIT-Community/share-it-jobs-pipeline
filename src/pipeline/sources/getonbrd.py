@@ -84,6 +84,7 @@ def parse(item: dict[str, Any]) -> RawJob | None:
         # Get on Board's own seniority first: titles often say "Senior" for a Semi Senior offer.
         seniority=seniority_of(level.get("name") or "", attrs["title"]),
         stack=stack_of(attrs["title"], description, tags),
+        description=description,
     )
 
 

@@ -87,6 +87,7 @@ def _job(
         published_at=published_at,
         seniority=seniority_of(title),
         stack=stack_of(title, text, []),
+        description=text,
     )
 
 

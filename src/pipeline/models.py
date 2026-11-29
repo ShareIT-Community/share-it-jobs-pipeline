@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from pipeline.tags import Seniority
 
@@ -25,3 +25,5 @@ class RawJob(BaseModel):
     published_at: datetime
     seniority: Seniority | None = None
     stack: list[str] = []
+    # Plain-text description, only for the summarizer; never published.
+    description: str = Field(default="", exclude=True)
