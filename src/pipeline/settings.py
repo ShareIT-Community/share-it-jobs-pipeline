@@ -18,7 +18,8 @@ class Settings(BaseSettings):
     BACKEND_API_KEY: str = ""
     HIMALAYAS_API_KEY: str = ""  # optional: Himalayas works without it, with lower limits
     OPENROUTER_API_KEY: str = ""  # set: the top offers get Spanish summaries from a free model
-    OPENROUTER_MODEL: str = "openrouter/free"  # a random free model per request
+    LLM_MODEL: str = "openrouter/free"  # a random free model per request
+    LLM_FALLBACK_MODELS: str = ""  # comma-separated OpenRouter ids tried when LLM_MODEL fails
     PROFILE_PATH: Path = ROOT / "config" / "profile.yaml"
 
 

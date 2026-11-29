@@ -60,9 +60,8 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
             profile.max_per_company,
         )
         if settings.OPENROUTER_API_KEY:
-            top = await summarize(
-                client, top, settings.OPENROUTER_API_KEY, settings.OPENROUTER_MODEL
-            )
+            fallbacks = [m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",") if m.strip()]
+            top = await summarize(top, settings.OPENROUTER_API_KEY, settings.LLM_MODEL, fallbacks)
         log.info(
             "fetched %d, recent %d, top %d (%d sources failed)",
             len(jobs),
