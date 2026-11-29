@@ -15,6 +15,16 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 - [x] **Phase 2, observability:** Langfuse traces, off when either credential is empty.
 
+## Waiting on the owner
+
+These need a person; everything else in this file can be done without one.
+
+1. **Review the eval labels** in `evals/dataset.jsonl` (80 draft rows). For each row: fix `seniority`, `stack` and `salario` (pre-filled by rules), set `remoto_latam` (`si`, `no`, `desconocido`) and `ingles` (`basico`, `intermedio`, `avanzado`, `desconocido`), which all start as `desconocido`, set `relevant` to `true` or `false` (would this offer belong in the community's top 10?), then set `reviewed: true`. Metrics count only reviewed rows; rebuilding the dataset keeps them.
+2. **Langfuse keys:** create a free project at cloud.langfuse.com and put `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` in `.env`; then run `uv run python -m pipeline --dry-run --limit 3` and check the trace (`pipeline-run`, `extract` spans, `llm_score`).
+3. **Model comparison** (after step 1): pick 2 or 3 free OpenRouter models and run `uv run python -m evals.run_evals --model <id>` for each; the free plan's daily request limit may need several days for 80 rows. The numbers go in the README.
+4. **Decide the default ranking** with those numbers: keep `RANK_BY=date` or switch to `score` (one LLM call per candidate, up to `LLM_MAX_CANDIDATES`).
+5. **Phase 4, when you decide to publish:** push the three repositories, open the pull requests, and set on Railway `JOBS_API_KEY` (backend) and, for this cron service, `DRY_RUN=false`, `BACKEND_API_KEY`, `HIMALAYAS_API_KEY`, `OPENROUTER_API_KEY`, `LANGFUSE_*` and `RANK_BY`.
+
 ## Next
 
 ### Phase 4, staging and production (blocks everything else being seen)
@@ -43,6 +53,7 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 ## Known limits
 
+- The LLM score is generous with senior roles (a senior SAP offer got 7/10 in a live run); the evals should show whether the prompt needs the seniority focus spelled out.
 - A single company board or Get on Board category that answers 200 with an empty or partial list still prunes that company's offers; only a source with no offers at all is skipped.
 - Removing a board or category from `profile.yaml` deletes its published offers on the next run.
 - Himalayas sometimes tags roles like "Founding Engineer" as Entry-level, so they show as junior.
