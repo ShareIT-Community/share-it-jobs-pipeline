@@ -29,7 +29,13 @@ def settings(tmp_path) -> Settings:
     profile.write_text("getonbrd_categories: [programming]\n", encoding="utf-8")
     # _env_file=None: never read a developer's local .env inside tests.
     options: dict[str, Any] = {"_env_file": None}
-    return Settings(PROFILE_PATH=profile, BACKEND_BASE_URL=BACKEND, BACKEND_API_KEY="k", **options)
+    return Settings(
+        PROFILE_PATH=profile,
+        BACKEND_BASE_URL=BACKEND,
+        BACKEND_API_KEY="k",
+        OPENROUTER_API_KEY="",
+        **options,
+    )
 
 
 @pytest.fixture

@@ -31,10 +31,10 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 ### Phase 3, evaluation
 
-- [ ] 50 to 100 hand-labelled offers in `evals/dataset.jsonl`.
-- [ ] Metrics: extraction accuracy per field, invented-salary rate, precision@10 of the ranking.
+- [ ] 50 to 100 hand-labelled offers in `evals/dataset.jsonl` (harness done, labels pending review).
+- [x] Metrics: extraction accuracy per field, invented-salary rate, precision@10 of the ranking.
 - [ ] Compare 2 or 3 free models and put the numbers in the README.
-- [ ] No real LLM calls in CI.
+- [x] No real LLM calls in CI.
 
 ### v2
 

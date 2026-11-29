@@ -123,6 +123,13 @@ async def extraction_of(
         return None
 
 
+def build_prompt(profile: Profile) -> str:
+    scoring_profile = profile.model_dump_json(
+        include={"country_code", "language_quota", "early_career_slots"}
+    )
+    return f"{PROMPT}\nPerfil de la comunidad: {scoring_profile}"
+
+
 async def extract(
     jobs: list[RawJob],
     api_key: str,
@@ -134,10 +141,7 @@ async def extract(
 ) -> list[RawJob]:
     """Enrich the selected jobs without changing their order or rule-based fields."""
     client = make_client(api_key, tracer=tracer) if tracer is not None else make_client(api_key)
-    scoring_profile = profile.model_dump_json(
-        include={"country_code", "language_quota", "early_career_slots"}
-    )
-    prompt = f"{PROMPT}\nPerfil de la comunidad: {scoring_profile}"
+    prompt = build_prompt(profile)
     out: list[RawJob] = []
     limited = False
     for job in jobs:

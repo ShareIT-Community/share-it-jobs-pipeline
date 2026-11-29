@@ -95,6 +95,42 @@ offer has an extraction span with its result or failure reason and, on success, 
 model, token usage (when returned), and latency. Tracing sends prompts and offer data to
 the configured Langfuse instance, including during dry runs.
 
+## Evaluation
+
+1. **Build a draft snapshot** from the repository root with
+   `MAX_AGE_DAYS=30 uv run python -m evals.build_dataset --limit 80` (the default 7-day window yields only about 27 offers). This fetches real offers, applies the
+   pipeline's filters and dedupe, and spreads the sample across sources and languages. It
+   writes `evals/dataset.jsonl` with the original descriptions, without calling an LLM.
+   Rebuilding refreshes drafts but keeps every reviewed row, even if it is no longer sampled.
+2. **Review the labels by hand.** Read each `job.description` and correct the draft labels
+   below. Set `reviewed` to `true` only when all labels are checked; leave the job and ID unchanged.
+3. **Run an evaluation** with `uv run python -m evals.run_evals --model provider/model:free`
+   and an `OPENROUTER_API_KEY`. Omit `--model` to use `LLM_MODEL`; no fallback is used, so
+   results belong to the requested model ID.
+
+| Label | What to record |
+| --- | --- |
+| `seniority` | `junior` (including trainee), `semi-senior`, `senior`, `lead`, or `desconocido`. |
+| `stack` | Technologies named in the offer, or an empty list. |
+| `remoto_latam` | `si` if remote from Latin America is allowed, `no` if not, or `desconocido` if unclear. |
+| `salario` | The explicit amount or range as written in the description, or `null` if absent. |
+| `ingles` | Required level: `basico`, `intermedio`, `avanzado`, or `desconocido`. |
+| `relevant` | `true` if this offer belongs in the community top 10; otherwise `false`. Leave `null` until decided. |
+
+Predictions and the printed metrics are saved under `evals/results/`. Rerun the same command
+after a rate limit to skip saved predictions and retry the rest. `--limit N` selects the first
+N eligible rows, including saved predictions. `--include-unreviewed` allows draft predictions
+for a smoke run but never includes them in metrics. Move the model's cached predictions aside
+before measuring after changes to job inputs, the prompt, or the scoring profile.
+
+Metrics use only reviewed rows. Accuracy uses exact field matches (including salary strings
+and `null`); stack precision, recall and F1 use case-insensitive tag sets pooled across offers.
+Invented-salary rate is the share of predicted non-null salaries among rows labeled `null`.
+Both rankings use the same reviewed rows with successful predictions: model score (ties by
+date) versus the current date ranking. Precision@10 divides by the number returned, up to 10.
+The report shows coverage and reviewed extraction failures from the current run, so a partial
+run is visible. CI uses mocked responses; the real snapshot and model comparison run manually.
+
 ## Deploy on Railway
 
 1. In the Share IT project, add a new service from this repository. Railway builds the `Dockerfile` (non-root image, runs `python -m pipeline` once and exits).
