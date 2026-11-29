@@ -1,7 +1,10 @@
 import asyncio
 import json
+from contextlib import nullcontext
+from unittest.mock import Mock
 
 import httpx2
+import langfuse
 import openai
 import pytest
 import respx
@@ -52,6 +55,7 @@ def answer(resumen, model="some/free-model", **overrides) -> httpx2.Response:
             "object": "chat.completion",
             "created": 0,
             "model": model,
+            "usage": {"prompt_tokens": 12, "completion_tokens": 7, "total_tokens": 19},
             "choices": [
                 {
                     "index": 0,
@@ -84,9 +88,9 @@ def llm(monkeypatch) -> FakeLLM:
     fake = FakeLLM()
     real = extract_module.make_client
 
-    def mocked(api_key, http_client=None):
+    def mocked(api_key, http_client=None, **options):
         transport = httpx2.MockTransport(fake.handler)
-        return real(api_key, openai.DefaultAsyncHttpxClient(transport=transport))
+        return real(api_key, openai.DefaultAsyncHttpxClient(transport=transport), **options)
 
     monkeypatch.setattr(extract_module, "make_client", mocked)
     return fake
@@ -102,6 +106,140 @@ def described(**overrides):
         "description", "We build APIs in Python. You will own the billing service."
     )
     return job(**overrides)
+
+
+@pytest.fixture
+def trace_client(monkeypatch):
+    client = Mock()
+    run_span, offer_span, generation = Mock(), Mock(), Mock()
+
+    def observation(*, name, **kwargs):
+        span = {
+            "pipeline-run": run_span,
+            "extract": offer_span,
+            "openrouter-completion": generation,
+        }[name]
+        return nullcontext(span)
+
+    client.start_as_current_observation.side_effect = observation
+    constructor = Mock(return_value=client)
+    monkeypatch.setattr(langfuse, "Langfuse", constructor)
+    return constructor, client, run_span, offer_span, generation
+
+
+@pytest.mark.parametrize("public_key,secret_key", [("", ""), ("public", ""), ("", "secret")])
+@respx.mock
+def test_tracing_off_without_both_keys(
+    settings, getonbrd_page, llm, trace_client, public_key, secret_key
+):
+    constructor, *_ = trace_client
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    llm.responses = [answer(GOOD)]
+    settings.OPENROUTER_API_KEY = "or-key"
+    settings = settings.model_copy(
+        update={"LANGFUSE_PUBLIC_KEY": public_key, "LANGFUSE_SECRET_KEY": secret_key}
+    )
+
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+    constructor.assert_not_called()
+    assert len(llm.requests) == 1
+
+
+@respx.mock
+def test_tracing_records_each_attempt_and_the_score(
+    settings, getonbrd_page, llm, trace_client, capsys
+):
+    constructor, client, run_span, offer_span, generation = trace_client
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    llm.responses = [answer("Too short."), answer(GOOD)]
+    settings.OPENROUTER_API_KEY = "or-key"
+    settings = settings.model_copy(
+        update={
+            "LANGFUSE_PUBLIC_KEY": "public",
+            "LANGFUSE_SECRET_KEY": "secret",
+            "LANGFUSE_HOST": "https://tracing.example",
+        }
+    )
+
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+    constructor.assert_called_once_with(
+        public_key="public", secret_key="secret", base_url="https://tracing.example"
+    )
+    assert [call.kwargs["name"] for call in client.start_as_current_observation.call_args_list] == [
+        "pipeline-run",
+        "extract",
+        "openrouter-completion",
+        "openrouter-completion",
+    ]
+    assert len(llm.requests) == 2
+    assert generation.update.call_args.kwargs["model"] == "some/free-model"
+    assert generation.update.call_args.kwargs["usage_details"] == {
+        "input": 12,
+        "output": 7,
+        "total": 19,
+    }
+    offer_span.score.assert_called_once_with(name="llm_score", value=8)
+    assert offer_span.update.call_args.kwargs["output"]["score"] == 8
+    assert run_span.update.call_args.kwargs["metadata"]["top"] == 1
+    client.flush.assert_called_once_with()
+
+    settings.LANGFUSE_PUBLIC_KEY = ""
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+    assert len(llm.requests) == 3
+    assert client.start_as_current_observation.call_count == 4
+    client.flush.assert_called_once_with()
+
+
+@respx.mock
+def test_tracing_failure_does_not_change_extraction_or_repeat_request(
+    settings, getonbrd_page, llm, trace_client, caplog, capsys
+):
+    _, client, _, _, generation = trace_client
+    generation.update.side_effect = RuntimeError("telemetry unavailable")
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    llm.responses = [answer(GOOD)]
+    settings.OPENROUTER_API_KEY = "or-key"
+    settings = settings.model_copy(
+        update={"LANGFUSE_PUBLIC_KEY": "public", "LANGFUSE_SECRET_KEY": "secret"}
+    )
+
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+    assert GOOD in capsys.readouterr().out
+    assert len(llm.requests) == 1
+    assert "Langfuse" in caplog.text
+    client.flush.assert_called_once_with()
+
+
+@respx.mock
+def test_tracing_preserves_rate_limit_handling(settings, getonbrd_page, llm, trace_client, caplog):
+    _, client, _, offer_span, generation = trace_client
+    generation.update.side_effect = RuntimeError("telemetry unavailable")
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    llm.responses = [httpx2.Response(429)]
+    settings.OPENROUTER_API_KEY = "or-key"
+    settings = settings.model_copy(
+        update={"LANGFUSE_PUBLIC_KEY": "public", "LANGFUSE_SECRET_KEY": "secret"}
+    )
+
+    assert asyncio.run(run(settings, dry_run=True, limit=2, now=NOW)) == 0
+    assert len(llm.requests) == 1
+    assert "OpenRouter rate limit reached" in caplog.text
+    assert generation.update.call_args.kwargs["status_message"] == "RateLimitError"
+    assert offer_span.update.call_args_list[0].kwargs["output"]["reason"] == "OpenRouter rate limit"
+    client.flush.assert_called_once_with()
+
+
+def test_flushes_tracing_when_run_raises(settings, trace_client, monkeypatch):
+    _, client, *_ = trace_client
+    settings = settings.model_copy(
+        update={"LANGFUSE_PUBLIC_KEY": "public", "LANGFUSE_SECRET_KEY": "secret"}
+    )
+    monkeypatch.setattr("pipeline.__main__.load_profile", Mock(side_effect=OSError("bad profile")))
+
+    with pytest.raises(OSError, match="bad profile"):
+        asyncio.run(run(settings, dry_run=True, limit=1, now=NOW))
+
+    client.flush.assert_called_once_with()
 
 
 @pytest.mark.parametrize(

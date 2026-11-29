@@ -7,14 +7,21 @@ fails validation is asked again with the error; an offer that never gets a good 
 summary built from structured fields.
 """
 
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import instructor
 import openai
 from instructor.core.exceptions import InstructorRetryException
 
+from pipeline import tracing
 from pipeline.models import Extraction, RawJob
 from pipeline.settings import Profile
+
+if TYPE_CHECKING:
+    from langfuse import Langfuse, LangfuseSpan
 
 log = logging.getLogger(__name__)
 
@@ -44,7 +51,10 @@ PROMPT = (
 
 
 def make_client(
-    api_key: str, http_client: openai.DefaultAsyncHttpxClient | None = None
+    api_key: str,
+    http_client: openai.DefaultAsyncHttpxClient | None = None,
+    *,
+    tracer: Langfuse | None = None,
 ) -> instructor.AsyncInstructor:
     """`http_client` lets tests mock the transport: the openai SDK runs on httpx2, which respx
     does not patch."""
@@ -52,6 +62,9 @@ def make_client(
     llm = openai.AsyncOpenAI(
         base_url=BASE_URL, api_key=api_key, timeout=TIMEOUT, max_retries=0, http_client=http_client
     )
+    if tracer is not None:
+        with tracing.best_effort("instrument OpenAI"):
+            tracing.trace_completions(llm, tracer)
     return instructor.from_openai(llm, mode=instructor.Mode.TOOLS)
 
 
@@ -59,8 +72,19 @@ class RateLimited(Exception):
     """429: the free daily quota is used up."""
 
 
+def _record_failure(span: LangfuseSpan | None, reason: str) -> None:
+    if span is not None:
+        with tracing.best_effort("record an extraction failure"):
+            span.update(output={"reason": reason})
+
+
 async def extraction_of(
-    client: instructor.AsyncInstructor, job: RawJob, model: str, fallbacks: list[str], prompt: str
+    client: instructor.AsyncInstructor,
+    job: RawJob,
+    model: str,
+    fallbacks: list[str],
+    prompt: str,
+    span: LangfuseSpan | None = None,
 ) -> Extraction | None:
     """A validated extraction, or None when every attempt failed."""
     description = job.description[:MAX_INPUT_CHARS]
@@ -89,19 +113,27 @@ async def extraction_of(
         log.warning(
             "extraction for %s failed after %s attempts: %s", job.external_id, exc.n_attempts, exc
         )
+        _record_failure(span, f"Extraction failed after {exc.n_attempts} attempts")
         return None
     except openai.RateLimitError as exc:
         raise RateLimited from exc
     except openai.OpenAIError as exc:
         log.warning("extraction for %s failed: %s", job.external_id, exc)
+        _record_failure(span, type(exc).__name__)
         return None
 
 
 async def extract(
-    jobs: list[RawJob], api_key: str, model: str, fallbacks: list[str], profile: Profile
+    jobs: list[RawJob],
+    api_key: str,
+    model: str,
+    fallbacks: list[str],
+    profile: Profile,
+    *,
+    tracer: Langfuse | None = None,
 ) -> list[RawJob]:
     """Enrich the selected jobs without changing their order or rule-based fields."""
-    client = make_client(api_key)
+    client = make_client(api_key, tracer=tracer) if tracer is not None else make_client(api_key)
     scoring_profile = profile.model_dump_json(
         include={"country_code", "language_quota", "early_career_slots"}
     )
@@ -110,12 +142,35 @@ async def extract(
     limited = False
     for job in jobs:
         extraction = None
-        if not limited and job.description.strip():
-            try:
-                extraction = await extraction_of(client, job, model, fallbacks, prompt)
-            except RateLimited:
-                log.warning("OpenRouter rate limit reached: the rest keep their summaries")
-                limited = True
+        with tracing.observation(
+            (
+                lambda job=job: tracer.start_as_current_observation(
+                    name="extract",
+                    input={
+                        "source": job.source,
+                        "external_id": job.external_id,
+                        "title": job.title,
+                    },
+                )
+            )
+            if tracer is not None
+            else None,
+        ) as span:
+            if limited:
+                _record_failure(span, "Skipped after OpenRouter rate limit")
+            elif not job.description.strip():
+                _record_failure(span, "Offer has no description")
+            else:
+                try:
+                    extraction = await extraction_of(client, job, model, fallbacks, prompt, span)
+                except RateLimited:
+                    log.warning("OpenRouter rate limit reached: the rest keep their summaries")
+                    _record_failure(span, "OpenRouter rate limit")
+                    limited = True
+            if extraction is not None and span is not None:
+                with tracing.best_effort("record the extraction"):
+                    span.update(output=extraction.model_dump(mode="json"))
+                    span.score(name="llm_score", value=extraction.score)
         if extraction is not None:
             summary = extraction.resumen_es
             if job.language == "en":

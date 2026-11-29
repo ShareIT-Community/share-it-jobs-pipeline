@@ -3,16 +3,19 @@
 Fetch, filter, dedupe and rank job offers, then print them or publish them.
 """
 
+from __future__ import annotations
+
 import argparse
 import asyncio
 import logging
 import sys
 from datetime import UTC, datetime, timedelta
 from functools import partial
+from typing import TYPE_CHECKING
 
 import httpx
 
-from pipeline import filters, render
+from pipeline import filters, render, tracing
 from pipeline.dedupe import dedupe
 from pipeline.extract import extract
 from pipeline.http import make_client
@@ -22,10 +25,47 @@ from pipeline.rank import rank
 from pipeline.settings import Settings, load_profile
 from pipeline.sources import ats, getonbrd, himalayas
 
+if TYPE_CHECKING:
+    from langfuse import Langfuse
+
 log = logging.getLogger("pipeline")
 
 
 async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | None = None) -> int:
+    tracer = tracing.make_tracer(settings)
+    metadata: dict[str, int | bool] = {
+        "dry_run": dry_run,
+        "fetched": 0,
+        "recent": 0,
+        "top": 0,
+        "sources_failed": 0,
+    }
+    try:
+        with tracing.observation(
+            (lambda: tracer.start_as_current_observation(name="pipeline-run"))
+            if tracer is not None
+            else None,
+        ) as span:
+            try:
+                return await _run(settings, dry_run, limit, now, tracer if span else None, metadata)
+            finally:
+                if span is not None:
+                    with tracing.best_effort("record run metadata"):
+                        span.update(metadata=metadata)
+    finally:
+        if tracer is not None:
+            with tracing.best_effort("flush tracing"):
+                tracer.flush()
+
+
+async def _run(
+    settings: Settings,
+    dry_run: bool,
+    limit: int,
+    now: datetime | None,
+    tracer: Langfuse | None,
+    metadata: dict[str, int | bool],
+) -> int:
     profile = load_profile(settings.PROFILE_PATH)
     categories, boards = profile.getonbrd_categories, profile.ats_boards
     now = now or datetime.now(UTC)
@@ -48,10 +88,12 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
         )
         jobs = gob_jobs + ats_jobs + hima_jobs
         failed = gob_failed + ats_failed + hima_failed
+        metadata.update(fetched=len(jobs), sources_failed=failed)
         if failed == len(categories) + len(boards) + bool(profile.himalayas_seniority):
             log.error("every source failed")
             return 1
         fresh = filters.apply(jobs, now, settings.MAX_AGE_DAYS, profile.exclude_words)
+        metadata["recent"] = len(fresh)
         top = rank(
             dedupe(fresh),
             limit,
@@ -59,10 +101,16 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
             profile.early_career_slots,
             profile.max_per_company,
         )
+        metadata["top"] = len(top)
         if settings.OPENROUTER_API_KEY:
             fallbacks = [m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",") if m.strip()]
             top = await extract(
-                top, settings.OPENROUTER_API_KEY, settings.LLM_MODEL, fallbacks, profile
+                top,
+                settings.OPENROUTER_API_KEY,
+                settings.LLM_MODEL,
+                fallbacks,
+                profile,
+                tracer=tracer,
             )
         log.info(
             "fetched %d, recent %d, top %d (%d sources failed)",

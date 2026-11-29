@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_LANGFUSE_HOST = "https://cloud.langfuse.com"
 
 
 class Settings(BaseSettings):
@@ -20,6 +21,9 @@ class Settings(BaseSettings):
     OPENROUTER_API_KEY: str = ""  # set: the top offers get Spanish summaries from a free model
     LLM_MODEL: str = "openrouter/free"  # a random free model per request
     LLM_FALLBACK_MODELS: str = ""  # comma-separated OpenRouter ids tried when LLM_MODEL fails
+    LANGFUSE_PUBLIC_KEY: str = ""
+    LANGFUSE_SECRET_KEY: str = ""
+    LANGFUSE_HOST: str = DEFAULT_LANGFUSE_HOST
     PROFILE_PATH: Path = ROOT / "config" / "profile.yaml"
 
 

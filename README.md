@@ -83,6 +83,18 @@ Environment variables (see `.env.example`):
 
 To add a company, find its board slug in its careers URL (`job-boards.greenhouse.io/<slug>`, `jobs.lever.co/<slug>`, `jobs.ashbyhq.com/<slug>`), check that it lists offers open to Argentina, and add `{ats, slug, company}` to `ats_boards`.
 
+## Observability
+
+Set both `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` to enable tracing. Leave either
+key empty to disable it. `LANGFUSE_HOST` defaults to `https://cloud.langfuse.com`; set it
+to the URL of your Langfuse instance if different.
+
+Each run records its counts and whether it was a dry run. When LLM extraction runs, each
+offer has an extraction span with its result or failure reason and, on success, an
+`llm_score`. Each OpenRouter attempt, including validation retries, records its prompt,
+model, token usage (when returned), and latency. Tracing sends prompts and offer data to
+the configured Langfuse instance, including during dry runs.
+
 ## Deploy on Railway
 
 1. In the Share IT project, add a new service from this repository. Railway builds the `Dockerfile` (non-root image, runs `python -m pipeline` once and exits).

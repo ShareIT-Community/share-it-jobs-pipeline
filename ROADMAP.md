@@ -13,6 +13,8 @@ What is done, what comes next, and what is parked. The original plan is the hand
 - **Phase 2, first step:** a Spanish summary per top offer through OpenRouter's free router, with the `openai` SDK and `instructor` (validated answer, asked again on error, fallback models, structured summary when it fails).
 - [x] **Phase 2, full schema:** `extract.py` extracts `seniority`, `stack`, `remoto_latam`, `salario`, `ingles`, `resumen_es`, `score` (0–10 against `profile.yaml`), and `motivo_score` in one request per top offer. The extracted fields appear in dry-run Markdown; only the summary changes in the published offer.
 
+- [x] **Phase 2, observability:** Langfuse traces, off when either credential is empty.
+
 ## Next
 
 ### Phase 4, staging and production (blocks everything else being seen)
@@ -25,7 +27,6 @@ What is done, what comes next, and what is parked. The original plan is the hand
 ### Phase 2, the rest of the LLM extraction
 
 - [ ] Ranking by the LLM score plus diversity, instead of only by date.
-- [ ] Langfuse traces, off when its environment variables are empty.
 - [ ] Decide which LLM fields replace the rule-based ones (seniority, stack) once phase 3 measures both.
 
 ### Phase 3, evaluation
