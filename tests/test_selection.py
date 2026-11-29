@@ -3,8 +3,10 @@ from datetime import timedelta
 from pipeline import filters
 from pipeline.dedupe import dedupe
 from pipeline.language import detect_language
+from pipeline.models import Extraction, RawJob
 from pipeline.rank import is_early_career, rank
 from tests.conftest import NOW, job
+from tests.test_extract import fields
 
 
 def test_detect_language():
@@ -133,3 +135,46 @@ def test_rank_fills_with_capped_offers_when_there_are_not_enough_companies():
     top = rank(from_company("Truelogic", 9), 5, {"es": 6}, max_per_company=2)
 
     assert len(top) == 5
+
+
+def scored(score: int, **overrides) -> RawJob:
+    return job(extraction=Extraction.model_validate(fields(score=score)), **overrides)
+
+
+def test_rank_by_score_breaks_ties_by_date():
+    low = scored(2)
+    older = scored(8, published_at=NOW - timedelta(days=2))
+    newer = scored(8, published_at=NOW - timedelta(days=1))
+
+    assert rank([low, older, newer], 3, {}, by_score=True) == [newer, older, low]
+
+
+def test_rank_by_score_puts_unscored_offers_last_by_date():
+    unscored_new = job()
+    unscored_old = job(published_at=NOW - timedelta(days=1))
+    zero = scored(0, published_at=NOW - timedelta(days=2))
+
+    assert rank([unscored_old, unscored_new, zero], 3, {}, by_score=True) == [
+        zero,
+        unscored_new,
+        unscored_old,
+    ]
+
+
+def test_rank_by_score_keeps_early_career_slots_language_quota_and_company_cap():
+    acme_new = scored(8)
+    acme_best = scored(10, published_at=NOW - timedelta(days=1))
+    english = scored(9, company="English", language="en")
+    spanish = scored(5, company="Spanish")
+    junior = scored(2, company="Junior", language="en", seniority="junior")
+
+    top = rank(
+        [acme_new, acme_best, english, spanish, junior],
+        3,
+        {"es": 2, "en": 1},
+        early_career_slots=1,
+        max_per_company=1,
+        by_score=True,
+    )
+
+    assert top == [acme_best, spanish, junior]

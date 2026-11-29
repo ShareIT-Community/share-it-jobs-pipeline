@@ -272,3 +272,36 @@ def test_unreviewed_rows_are_skipped_by_default(settings, llm, tmp_path):
 
     assert report["reviewed_rows"] == report["predicted_reviewed_rows"] == 0
     assert not llm.requests
+
+
+def test_model_ranking_applies_the_company_cap():
+    rows = [
+        DatasetRow(
+            id=f"getonbrd:{i}",
+            job=job(external_id=str(i), company="Acme" if i < 2 else f"Company {i}"),
+            labels=Labels(relevant=i < 2),
+            reviewed=True,
+        )
+        for i in range(11)
+    ]
+    predictions = {
+        row.id: Prediction(
+            id=row.id,
+            extraction={
+                "score": 10 if i < 2 else 1,
+                "stack": [],
+                "salario": None,
+                "seniority": "desconocido",
+                "remoto_latam": "desconocido",
+                "ingles": "desconocido",
+                "resumen_es": "",
+                "motivo_score": "",
+            },
+        )
+        for i, row in enumerate(rows)
+    }
+
+    report = evaluate(rows, predictions, Profile(getonbrd_categories=[], max_per_company=1))
+
+    # Acme's second top-scored offer gives way to another company, as in production.
+    assert report["precision_at_10"]["model"] == 0.1

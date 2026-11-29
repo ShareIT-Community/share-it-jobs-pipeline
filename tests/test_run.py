@@ -1,15 +1,20 @@
 import asyncio
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
+from unittest.mock import AsyncMock
 
 import httpx
+import pytest
 import respx
 
 from pipeline.__main__ import run
 from pipeline.http import make_client
 from pipeline.models import Extraction
 from pipeline.publish import publish
+from pipeline.sources import getonbrd
 from tests.conftest import BACKEND, FIXTURES, GETONBRD_URL, JOBS_URL, NOW, job
+from tests.test_extract import GOOD, FakeLLM, answer
+from tests.test_extract import llm as llm
 
 
 @respx.mock
@@ -29,6 +34,106 @@ def test_dry_run_prints_the_top_and_never_publishes(settings, getonbrd_page, cap
         "tech-lead-grupo-mariposa-remote-ff58",
     ]
     assert "# Top 3 job offers" in out
+
+
+@pytest.fixture
+def ranking_offers(monkeypatch):
+    newest = job(title="Newest Developer", description="Newest job description.")
+    second = job(
+        external_id="second",
+        title="Second Developer",
+        description="Second job description.",
+        published_at=NOW - timedelta(days=1),
+    )
+    older = job(
+        external_id="older",
+        title="Older Developer",
+        description="Older job description.",
+        published_at=NOW - timedelta(days=2),
+    )
+    duplicate = newest.model_copy(update={"external_id": "duplicate"})
+    stale = older.model_copy(update={"published_at": NOW - timedelta(days=8)})
+    monkeypatch.setattr(
+        getonbrd, "fetch", AsyncMock(return_value=([stale, older, newest, duplicate, second], 0))
+    )
+    monkeypatch.delenv("RANK_BY", raising=False)
+
+
+def test_default_date_rank_prints_unchanged_bytes_and_extracts_only_top(
+    ranking_offers, settings, llm: FakeLLM, capsys
+):
+    settings.OPENROUTER_API_KEY = "test-key"
+    llm.responses = [answer(GOOD)]
+
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+
+    assert len(llm.requests) == 1
+    assert "Newest Developer" in llm.bodies()[0]["messages"][1]["content"]
+    expected = (
+        "# Top 1 job offers\n\n"
+        "1. **Newest Developer** · Acme · Remoto · remote · es\n"
+        f"   {NOW:%Y-%m-%d} · {GOOD} · https://www.getonbrd.com/jobs/x\n"
+        "   LLM score: 8/10 · motivo_score: Accessible to early-career candidates. · "
+        "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi-senior · "
+        "stack: Python, PostgreSQL\n\n"
+        "[\n"
+        "  {\n"
+        '    "source": "getonbrd",\n'
+        '    "external_id": "x",\n'
+        '    "title": "Newest Developer",\n'
+        '    "company": "Acme",\n'
+        '    "location": "Remoto",\n'
+        '    "modality": "remote",\n'
+        '    "salary": null,\n'
+        f'    "summary": "{GOOD}",\n'
+        '    "language": "es",\n'
+        '    "url": "https://www.getonbrd.com/jobs/x",\n'
+        f'    "published_at": "{NOW:%Y-%m-%dT%H:%M:%S}Z",\n'
+        '    "seniority": null,\n'
+        '    "stack": []\n'
+        "  }\n"
+        "]\n"
+    )
+    assert capsys.readouterr().out.encode() == expected.encode()
+
+
+def test_score_rank_extracts_only_the_newest_candidates_once_and_selects_by_score(
+    settings, ranking_offers, llm: FakeLLM, capsys, monkeypatch
+):
+    monkeypatch.setenv("RANK_BY", "score")
+    monkeypatch.setenv("LLM_MAX_CANDIDATES", "2")
+    settings = type(settings)(
+        _env_file=None, PROFILE_PATH=settings.PROFILE_PATH, OPENROUTER_API_KEY="test-key"
+    )
+    llm.responses = [answer(GOOD, score=1), answer(GOOD, score=9)]
+
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+
+    messages = [body["messages"][1]["content"] for body in llm.bodies()]
+    assert len(messages) == 2
+    assert "Newest Developer" in messages[0]
+    assert "Second Developer" in messages[1]
+    out = capsys.readouterr().out
+    assert [j["external_id"] for j in json.loads(out[out.index("[") :])] == ["second"]
+    assert "LLM score: 9/10" in out
+
+
+def test_score_rank_without_a_key_warns_and_uses_date_ranking(
+    settings, ranking_offers, llm: FakeLLM, capsys, caplog, monkeypatch
+):
+    monkeypatch.setenv("RANK_BY", "score")
+    monkeypatch.setenv("LLM_MAX_CANDIDATES", "1")
+    settings = type(settings)(
+        _env_file=None, PROFILE_PATH=settings.PROFILE_PATH, OPENROUTER_API_KEY=""
+    )
+
+    assert asyncio.run(run(settings, dry_run=True, limit=2, now=NOW)) == 0
+
+    out = capsys.readouterr().out
+    assert [j["external_id"] for j in json.loads(out[out.index("[") :])] == ["x", "second"]
+    assert not llm.requests
+    assert "OPENROUTER_API_KEY" in caplog.text
+    assert "date ranking" in caplog.text
 
 
 @respx.mock

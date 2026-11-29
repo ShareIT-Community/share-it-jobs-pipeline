@@ -26,7 +26,7 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 ### Phase 2, the rest of the LLM extraction
 
-- [ ] Ranking by the LLM score plus diversity, instead of only by date.
+- [ ] Ranking by the LLM score plus diversity, instead of only by date (implemented behind `RANK_BY=score`; default switch pending evals).
 - [ ] Decide which LLM fields replace the rule-based ones (seniority, stack) once phase 3 measures both.
 
 ### Phase 3, evaluation

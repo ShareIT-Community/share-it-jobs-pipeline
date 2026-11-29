@@ -94,24 +94,38 @@ async def _run(
             return 1
         fresh = filters.apply(jobs, now, settings.MAX_AGE_DAYS, profile.exclude_words)
         metadata["recent"] = len(fresh)
-        top = rank(
-            dedupe(fresh),
-            limit,
-            profile.language_quota,
-            profile.early_career_slots,
-            profile.max_per_company,
-        )
-        metadata["top"] = len(top)
-        if settings.OPENROUTER_API_KEY:
+        candidates = dedupe(fresh)
+        by_score = settings.RANK_BY == "score" and bool(settings.OPENROUTER_API_KEY)
+        if settings.RANK_BY == "score" and not by_score:
+            log.warning("RANK_BY=score requires OPENROUTER_API_KEY; falling back to date ranking")
+
+        async def enrich(jobs: list[RawJob]) -> list[RawJob]:
             fallbacks = [m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",") if m.strip()]
-            top = await extract(
-                top,
+            return await extract(
+                jobs,
                 settings.OPENROUTER_API_KEY,
                 settings.LLM_MODEL,
                 fallbacks,
                 profile,
                 tracer=tracer,
             )
+
+        if by_score:
+            candidates = sorted(candidates, key=lambda j: j.published_at, reverse=True)[
+                : max(0, settings.LLM_MAX_CANDIDATES)
+            ]
+            candidates = await enrich(candidates)
+        top = rank(
+            candidates,
+            limit,
+            profile.language_quota,
+            profile.early_career_slots,
+            profile.max_per_company,
+            by_score=by_score,
+        )
+        metadata["top"] = len(top)
+        if settings.OPENROUTER_API_KEY and not by_score:
+            top = await enrich(top)
         log.info(
             "fetched %d, recent %d, top %d (%d sources failed)",
             len(jobs),

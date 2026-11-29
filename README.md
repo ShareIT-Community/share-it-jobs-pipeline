@@ -27,7 +27,7 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 - **Himalayas:** the [Himalayas](https://himalayas.app/api) remote jobs API, for the junior offers the other sources lack: offers open to `country_code` at the levels in `himalayas_seniority` (`Entry-level` by default; `[]` turns it off), newest first, until the first page older than `MAX_AGE_DAYS`, keeping tech titles only. The key is optional (`HIMALAYAS_API_KEY`, sent as `Authorization: Bearer`); it raises the limits to 60 requests a minute. Its terms: the website shows "Himalayas" as the source, Apply links use `applicationLink` unchanged, the offers are shown only on Share IT and never passed to other boards, and they are removed once they close.
 - **Language:** detected from the offer text. Get on Board's `lang` field does not say which language the posting is written in: a recorded offer written in Spanish comes back as `en`.
 - **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
-- **LLM extraction:** with `OPENROUTER_API_KEY` set, one structured request per top offer returns a Spanish summary, seniority, stack, remote eligibility from Latin America, salary, required English level, and a 0–10 fit score with a reason based on `config/profile.yaml`. The score does not change ranking. The extra fields appear in dry-run Markdown; only the summary is published in place of its existing value. The original description, extracted metadata, and score are never published; rule-based seniority and stack stay in the backend payload.
+- **LLM extraction:** with `OPENROUTER_API_KEY` set, a structured request returns a Spanish summary, seniority, stack, remote eligibility from Latin America, salary, required English level, and a 0–10 fit score with a reason based on `config/profile.yaml`. The extra fields appear in dry-run Markdown; only the summary is published in place of its existing value. The original description, extracted metadata, and score are never published; rule-based seniority and stack stay in the backend payload.
 - **Model and fallback:** the OpenAI SDK, pointed at OpenRouter, and instructor send a tool schema so `openrouter/free` selects only free models that support tool calls. OpenRouter can try `LLM_FALLBACK_MODELS` if `LLM_MODEL` fails. Validation re-asks for an invalid result up to three attempts total, including if the summary is unusable, the score is out of range, or salary numbers are missing from the submitted description. Use `null` for an unstated salary. An offer without a valid result keeps its structured summary; a 429 stops extraction for the rest of the run. Model-written summaries for English offers end with "La postulación es en inglés."
 - **Seniority and stack:** `seniority` (trainee, junior, semi_senior, senior) comes from Get on Board's own field, else from the title; the lowest level named wins. `stack` lists the known technologies named in the title, description or tags (`src/pipeline/tags.py`); words that are also English, like React or Spark, match only with their capital letter, and Go and C only in the title or tags. The website shows both and filters by them.
 - **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
@@ -72,12 +72,19 @@ Environment variables (see `.env.example`):
 | `DRY_RUN` | `true` | Only `false` publishes. `--dry-run` always forces a dry run. |
 | `TOP_N` | `10` | Offers per run (`--limit` overrides it). |
 | `MAX_AGE_DAYS` | `7` | Only offers published in the last N days. |
+| `RANK_BY` | `date` | Set to `score` to rank by LLM score, then date, with the same diversity rules. Requires an OpenRouter key; otherwise logs a warning and uses date. |
 | `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
 | `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
-| `OPENROUTER_API_KEY` | empty | Set to extract and summarize top offers with a free model (https://openrouter.ai/keys). |
+| `OPENROUTER_API_KEY` | empty | Enables extraction and Spanish summaries with a free model (https://openrouter.ai/keys). |
+| `LLM_MAX_CANDIDATES` | `40` | In score mode, only the newest N fresh, deduplicated offers are scored and considered for the top. |
 | `LLM_MODEL` | `openrouter/free` | Any OpenRouter model id; keep a `:free` one to stay free. |
 | `LLM_FALLBACK_MODELS` | empty | Comma-separated OpenRouter ids tried in order when `LLM_MODEL` fails. |
 | `HIMALAYAS_API_KEY` | empty | Optional free key from https://himalayas.app/signup/developer; without it Himalayas has lower limits. |
+
+The diagram shows the default date mode: select the top offers first, then extract only those.
+Score mode extracts before ranking, using one LLM call per candidate before any validation
+retries, and does not extract the winners again. Offers without a score sort after scored
+ones by date. The default stays `date` until evaluations show score ranking is better.
 
 `config/profile.yaml` is the community profile (v1, informed by the 2026 community survey): country, Get on Board categories, language quota, reserved slots for trainee, junior and semi senior offers (`early_career_slots`), the maximum offers per company (`max_per_company`), words that exclude an offer, company boards (`ats_boards`), Himalayas levels (`himalayas_seniority`) and the tech title keywords for boards and Himalayas. Adjust it with the community survey.
 

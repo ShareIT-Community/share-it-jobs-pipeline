@@ -3,6 +3,7 @@
 from typing import TypedDict
 
 from evals.dataset import DatasetRow, Prediction, job_id
+from pipeline.models import Extraction
 from pipeline.rank import rank
 from pipeline.settings import Profile
 
@@ -48,18 +49,16 @@ def evaluate(
         labelled_tags += len(expected)
 
     relevant_ids = {row.id for row in scored if row.labels.relevant is True}
-    model_top = sorted(
-        scored,
-        key=lambda row: (predictions[row.id].extraction["score"], row.job.published_at),
-        reverse=True,
-    )[:K]
-    date_top = rank(
-        [row.job for row in scored],
-        K,
-        profile.language_quota,
-        profile.early_career_slots,
-        profile.max_per_company,
-    )
+    # Both rankings are the production `rank`, so slots, quotas and the company cap apply.
+    scored_jobs = [
+        row.job.model_copy(
+            update={"extraction": Extraction.model_construct(**predictions[row.id].extraction)}
+        )
+        for row in scored
+    ]
+    quota, slots, cap = profile.language_quota, profile.early_career_slots, profile.max_per_company
+    model_top = rank(scored_jobs, K, quota, slots, cap, by_score=True)
+    date_top = rank([row.job for row in scored], K, quota, slots, cap)
     return {
         "reviewed_rows": len(reviewed),
         "predicted_reviewed_rows": len(scored),
@@ -76,7 +75,7 @@ def evaluate(
             sum(salary is not None for salary in salaries), len(salaries)
         ),
         "precision_at_10": {
-            "model": ratio(sum(row.id in relevant_ids for row in model_top), len(model_top)),
+            "model": ratio(sum(job_id(job) in relevant_ids for job in model_top), len(model_top)),
             "date": ratio(sum(job_id(job) in relevant_ids for job in date_top), len(date_top)),
         },
     }

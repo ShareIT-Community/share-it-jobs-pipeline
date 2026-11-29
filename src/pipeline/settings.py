@@ -15,10 +15,12 @@ class Settings(BaseSettings):
     DRY_RUN: bool = True
     TOP_N: int = 10
     MAX_AGE_DAYS: int = 7
+    RANK_BY: Literal["date", "score"] = "date"
     BACKEND_BASE_URL: str = "http://localhost:8000"
     BACKEND_API_KEY: str = ""
     HIMALAYAS_API_KEY: str = ""  # optional: Himalayas works without it, with lower limits
-    OPENROUTER_API_KEY: str = ""  # set: the top offers get Spanish summaries from a free model
+    OPENROUTER_API_KEY: str = ""  # optional: enables LLM extraction
+    LLM_MAX_CANDIDATES: int = 40
     LLM_MODEL: str = "openrouter/free"  # a random free model per request
     LLM_FALLBACK_MODELS: str = ""  # comma-separated OpenRouter ids tried when LLM_MODEL fails
     LANGFUSE_PUBLIC_KEY: str = ""
