@@ -7,9 +7,11 @@ import pytest
 import respx
 from pydantic import ValidationError
 
-from pipeline import summarize as summarize_module
+from pipeline import extract as extract_module
 from pipeline.__main__ import run
-from pipeline.summarize import ENGLISH_NOTE, Summary, summarize
+from pipeline.extract import ENGLISH_NOTE, extract
+from pipeline.models import Extraction
+from pipeline.settings import Profile
 from tests.conftest import GETONBRD_URL, JOBS_URL, NOW, job
 
 GOOD = (
@@ -20,12 +22,28 @@ GOOD = (
 ORIGINAL = "Senior · Remoto · Python"
 
 
-def answer(resumen, model="some/free-model") -> httpx2.Response:
-    """An OpenAI-style completion whose tool call carries `Summary`, as in instructor TOOLS mode."""
+def fields(**overrides):
+    return {
+        "seniority": "semi-senior",
+        "stack": [" Python ", "", "PYTHON", " PostgreSQL "],
+        "remoto_latam": "si",
+        "salario": None,
+        "ingles": "intermedio",
+        "resumen_es": GOOD,
+        "score": 8,
+        "motivo_score": "Accessible to early-career candidates.",
+    } | overrides
+
+
+def answer(resumen, model="some/free-model", **overrides) -> httpx2.Response:
+    """An OpenAI-style completion with a tool call, as in instructor TOOLS mode."""
     call = {
         "id": "call_1",
         "type": "function",
-        "function": {"name": "Summary", "arguments": json.dumps({"resumen_es": resumen})},
+        "function": {
+            "name": "Extraction",
+            "arguments": json.dumps(fields(resumen_es=resumen, **overrides)),
+        },
     }
     return httpx2.Response(
         200,
@@ -64,24 +82,26 @@ class FakeLLM:
 @pytest.fixture
 def llm(monkeypatch) -> FakeLLM:
     fake = FakeLLM()
-    real = summarize_module.make_client
+    real = extract_module.make_client
 
     def mocked(api_key, http_client=None):
         transport = httpx2.MockTransport(fake.handler)
         return real(api_key, openai.DefaultAsyncHttpxClient(transport=transport))
 
-    monkeypatch.setattr(summarize_module, "make_client", mocked)
+    monkeypatch.setattr(extract_module, "make_client", mocked)
     return fake
 
 
 def go(jobs, fallbacks=()):
-    return asyncio.run(summarize(jobs, "or-key", "openrouter/free", list(fallbacks)))
+    profile = Profile(getonbrd_categories=["programming"])
+    return asyncio.run(extract(jobs, "or-key", "openrouter/free", list(fallbacks), profile))
 
 
 def described(**overrides):
-    return job(
-        description="We build APIs in Python. You will own the billing service.", **overrides
+    overrides.setdefault(
+        "description", "We build APIs in Python. You will own the billing service."
     )
+    return job(**overrides)
 
 
 @pytest.mark.parametrize(
@@ -97,7 +117,7 @@ def described(**overrides):
 )
 def test_rejects_safety_verdicts_short_long_or_english_answers(text):
     with pytest.raises(ValidationError):
-        Summary.model_validate({"resumen_es": text}, context={"title": "Backend Developer"})
+        Extraction.model_validate(fields(resumen_es=text), context={"title": "Backend Developer"})
 
 
 def test_rejects_the_bare_title_and_drops_reasoning():
@@ -105,9 +125,9 @@ def test_rejects_the_bare_title_and_drops_reasoning():
         "Desarrollador backend con experiencia en Python y bases de datos para el equipo de pagos"
     )
     with pytest.raises(ValidationError):
-        Summary.model_validate({"resumen_es": title}, context={"title": title})
+        Extraction.model_validate(fields(resumen_es=title), context={"title": title})
 
-    thought = Summary.model_validate({"resumen_es": f"<think>plan</think> {GOOD}"})
+    thought = Extraction.model_validate(fields(resumen_es=f"<think>plan</think> {GOOD}"))
     assert thought.resumen_es == GOOD
 
 
@@ -122,7 +142,7 @@ def test_asks_again_with_the_error_until_the_summary_is_valid(llm):
     assert llm.requests[0].headers["Authorization"] == "Bearer or-key"
     assert first["model"] == "openrouter/free"
     assert first["models"] == ["some/model:free"]
-    assert first["tools"][0]["function"]["name"] == "Summary"  # only tool-capable models
+    assert first["tools"][0]["function"]["name"] == "Extraction"  # only tool-capable models
     assert "We build APIs in Python" in first["messages"][1]["content"]
     assert len(retry["messages"]) > len(first["messages"])  # the error goes back to the model
 
@@ -160,6 +180,7 @@ def test_english_offers_say_the_application_is_in_english(llm):
     [summarized] = go([described(language="en")])
 
     assert summarized.summary == f"{GOOD} {ENGLISH_NOTE}"
+    assert summarized.extraction is not None and summarized.extraction.resumen_es == GOOD
 
 
 def test_an_offer_without_description_is_not_sent(llm):
@@ -169,6 +190,50 @@ def test_an_offer_without_description_is_not_sent(llm):
 
     assert kept.summary == ORIGINAL
     assert not llm.requests
+
+
+def test_full_extraction_is_attached_without_replacing_rule_based_fields(llm):
+    llm.responses = [answer(GOOD, salario="USD 3,000–4,500")]
+    original = described(
+        description="Salary: USD 3,000–4,500. We build APIs in Python.",
+        seniority="junior",
+        stack=["Docker"],
+    )
+    [result] = go([original])
+
+    assert result.extraction is not None
+    assert result.extraction.model_dump() == fields(
+        stack=["Python", "PostgreSQL"], salario="USD 3,000–4,500"
+    )
+    assert result.summary == GOOD
+    assert result.seniority == "junior"
+    assert result.stack == ["Docker"]
+    assert len(llm.requests) == 1
+
+
+@pytest.mark.parametrize("score", [-1, 11, 3.5, 8.0, "8", True])
+def test_asks_again_when_score_is_not_an_integer_between_zero_and_ten(llm, score):
+    llm.responses = [answer(GOOD, score=score), answer(GOOD, score=10)]
+    [result] = go([described()])
+
+    assert len(llm.requests) == 2
+    assert result.extraction is not None and result.extraction.score == 10
+
+
+def test_asks_again_for_invented_salary_and_accepts_null(llm):
+    llm.responses = [answer(GOOD, salario="USD 5000"), answer(GOOD)]
+    [result] = go([described(description="Requires 5 years of experience and 1000 commits.")])
+
+    assert len(llm.requests) == 2
+    assert result.extraction is not None and result.extraction.salario is None
+
+
+def test_keeps_original_offer_if_invented_salary_is_never_corrected(llm):
+    llm.responses = [answer(GOOD, salario="USD 5000")]
+    original = described()
+
+    assert go([original]) == [original]
+    assert len(llm.requests) == 3
 
 
 @respx.mock
@@ -183,4 +248,33 @@ def test_published_offers_carry_the_summary_but_never_the_description(settings, 
 
     bodies = [json.loads(c.request.content) for c in backend.calls]
     assert bodies and all(b["summary"].startswith(GOOD) for b in bodies)
-    assert all("description" not in b for b in bodies)
+    assert all("description" not in b and "extraction" not in b for b in bodies)
+
+
+@respx.mock
+def test_dry_run_prints_extraction_and_only_calls_llm_for_top_offers(
+    settings, getonbrd_page, llm, capsys
+):
+    settings.OPENROUTER_API_KEY = "or-key"
+    settings.PROFILE_PATH.write_text(
+        "getonbrd_categories: [programming]\ncountry_code: AR\n"
+        "language_quota: {es: 2, en: 1}\nearly_career_slots: 2\n",
+        encoding="utf-8",
+    )
+    llm.responses = [answer(GOOD)]
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    backend = respx.post(JOBS_URL)
+
+    assert asyncio.run(run(settings, dry_run=True, limit=1, now=NOW)) == 0
+
+    assert not backend.called
+    assert len(llm.requests) == 1
+    prompt = llm.bodies()[0]["messages"][0]["content"]
+    for setting in ('"country_code":"AR"', '"early_career_slots":2', '"es":2', '"en":1'):
+        assert setting in prompt
+    output = capsys.readouterr().out.split("\n\n[", 1)[0]
+    assert (
+        "   LLM score: 8/10 · motivo_score: Accessible to early-career candidates. · "
+        "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi-senior · "
+        "stack: Python, PostgreSQL"
+    ) in output.splitlines()

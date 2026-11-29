@@ -11,6 +11,7 @@ What is done, what comes next, and what is parked. The original plan is the hand
 - **Closed offers** deleted every run (daily cron): by absence for sources listed completely, per offer for Himalayas (410).
 - **Himalayas** as a source of entry-level offers.
 - **Phase 2, first step:** a Spanish summary per top offer through OpenRouter's free router, with the `openai` SDK and `instructor` (validated answer, asked again on error, fallback models, structured summary when it fails).
+- [x] **Phase 2, full schema:** `extract.py` extracts `seniority`, `stack`, `remoto_latam`, `salario`, `ingles`, `resumen_es`, `score` (0–10 against `profile.yaml`), and `motivo_score` in one request per top offer. The extracted fields appear in dry-run Markdown; only the summary changes in the published offer.
 
 ## Next
 
@@ -23,7 +24,6 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 ### Phase 2, the rest of the LLM extraction
 
-- [ ] Extract the handoff's full schema in the same call as the summary (`extract.py`): `seniority` (`junior`, `semi-senior`, `senior`, `lead`, `desconocido`), `stack`, `remoto_latam` (`si`, `no`, `desconocido`; the ambiguous location cases the rules leave out), `salario` (`null` when the text has none), `ingles` (`basico`, `intermedio`, `avanzado`, `desconocido`), `resumen_es`, `score` (0 to 10 against `profile.yaml`) and `motivo_score`.
 - [ ] Ranking by the LLM score plus diversity, instead of only by date.
 - [ ] Langfuse traces, off when its environment variables are empty.
 - [ ] Decide which LLM fields replace the rule-based ones (seniority, stack) once phase 3 measures both.

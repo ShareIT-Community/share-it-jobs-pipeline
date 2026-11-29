@@ -14,7 +14,7 @@ flowchart LR
     B --> C[Filter<br/>last 7 days, exclusions]
     C --> D[Dedupe<br/>source+id, company+title]
     D --> E[Rank<br/>early-career slots, language quota,<br/>max per company]
-    E --> S[Summarize<br/>Spanish, free model on OpenRouter]
+    E --> S[Extract and summarize<br/>OpenRouter]
     S -->|DRY_RUN=true| F[stdout<br/>markdown + JSON]
     S -->|DRY_RUN=false| G[POST /api/v1/jobs<br/>Share IT backend]
     G --> P[Prune<br/>DELETE offers their source closed]
@@ -27,7 +27,8 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 - **Himalayas:** the [Himalayas](https://himalayas.app/api) remote jobs API, for the junior offers the other sources lack: offers open to `country_code` at the levels in `himalayas_seniority` (`Entry-level` by default; `[]` turns it off), newest first, until the first page older than `MAX_AGE_DAYS`, keeping tech titles only. The key is optional (`HIMALAYAS_API_KEY`, sent as `Authorization: Bearer`); it raises the limits to 60 requests a minute. Its terms: the website shows "Himalayas" as the source, Apply links use `applicationLink` unchanged, the offers are shown only on Share IT and never passed to other boards, and they are removed once they close.
 - **Language:** detected from the offer text. Get on Board's `lang` field does not say which language the posting is written in: a recorded offer written in Spanish comes back as `en`.
 - **Summary:** phase 1 builds it from structured fields (seniority, modality, tags), so it never copies the posting.
-- **Summaries:** when `OPENROUTER_API_KEY` is set, each top offer gets a two- or three-sentence summary in Spanish (role, key requirements, a highlight) written from its description by `LLM_MODEL` (default `openrouter/free`, a random free model per request, so it costs nothing), through the openai SDK pointed at OpenRouter and instructor. The request carries a tool schema, so the router only picks free models that support tool calls; `LLM_FALLBACK_MODELS` are tried when the model fails. English offers end with "La postulación es en inglés." Every answer is validated by a Pydantic model: a safety verdict such as `safe`, shorter than 80 or longer than 600 characters, the bare title, or not Spanish is asked again with the error, up to 3 attempts. An offer that never gets a good one keeps the summary built from structured fields, and a 429 stops asking for the rest of the run. The description is sent to OpenRouter but never published.
+- **LLM extraction:** with `OPENROUTER_API_KEY` set, one structured request per top offer returns a Spanish summary, seniority, stack, remote eligibility from Latin America, salary, required English level, and a 0–10 fit score with a reason based on `config/profile.yaml`. The score does not change ranking. The extra fields appear in dry-run Markdown; only the summary is published in place of its existing value. The original description, extracted metadata, and score are never published; rule-based seniority and stack stay in the backend payload.
+- **Model and fallback:** the OpenAI SDK, pointed at OpenRouter, and instructor send a tool schema so `openrouter/free` selects only free models that support tool calls. OpenRouter can try `LLM_FALLBACK_MODELS` if `LLM_MODEL` fails. Validation re-asks for an invalid result up to three attempts total, including if the summary is unusable, the score is out of range, or salary numbers are missing from the submitted description. Use `null` for an unstated salary. An offer without a valid result keeps its structured summary; a 429 stops extraction for the rest of the run. Model-written summaries for English offers end with "La postulación es en inglés."
 - **Seniority and stack:** `seniority` (trainee, junior, semi_senior, senior) comes from Get on Board's own field, else from the title; the lowest level named wins. `stack` lists the known technologies named in the title, description or tags (`src/pipeline/tags.py`); words that are also English, like React or Spark, match only with their capital letter, and Go and C only in the title or tags. The website shows both and filters by them.
 - **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
 - **Closed offers:** after publishing, the run reads every offer on the backend and deletes the pipeline offers that their source no longer lists, whatever their age: an offer from two months ago that is still open stays. Only sources whose every category or board was fetched in this run are checked, and a source that listed nothing is skipped, so an outage never deletes offers. Himalayas pages are not stable enough to prove an offer is gone, so each published Himalayas offer is asked for instead: only a 410 (closed) deletes it, and any other error keeps it until the next run. Manual offers are never touched, and the backend refuses to let the API key delete them. Removing a board or category from the profile removes its offers on the next run. Dry runs never read or delete.
@@ -73,7 +74,7 @@ Environment variables (see `.env.example`):
 | `MAX_AGE_DAYS` | `7` | Only offers published in the last N days. |
 | `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
 | `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
-| `OPENROUTER_API_KEY` | empty | Set to write Spanish summaries with a free model (https://openrouter.ai/keys). |
+| `OPENROUTER_API_KEY` | empty | Set to extract and summarize top offers with a free model (https://openrouter.ai/keys). |
 | `LLM_MODEL` | `openrouter/free` | Any OpenRouter model id; keep a `:free` one to stay free. |
 | `LLM_FALLBACK_MODELS` | empty | Comma-separated OpenRouter ids tried in order when `LLM_MODEL` fails. |
 | `HIMALAYAS_API_KEY` | empty | Optional free key from https://himalayas.app/signup/developer; without it Himalayas has lower limits. |
@@ -90,7 +91,7 @@ To add a company, find its board slug in its careers URL (`job-boards.greenhouse
    - `DRY_RUN=false`
    - `BACKEND_BASE_URL=http://<backend-service>.railway.internal:<port>` (private network)
    - `BACKEND_API_KEY`: the same value as the backend's `JOBS_API_KEY`. Keep the key even on the private network, because the backend also has a public domain.
-   - `OPENROUTER_API_KEY` (optional): turns on the Spanish summaries.
+   - `OPENROUTER_API_KEY` (optional): turns on LLM extraction and Spanish summaries.
    - `HIMALAYAS_API_KEY` (optional): a free key from https://himalayas.app/signup/developer.
 
 ## Roadmap

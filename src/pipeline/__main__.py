@@ -14,13 +14,13 @@ import httpx
 
 from pipeline import filters, render
 from pipeline.dedupe import dedupe
+from pipeline.extract import extract
 from pipeline.http import make_client
 from pipeline.models import RawJob
 from pipeline.publish import prune, publish
 from pipeline.rank import rank
 from pipeline.settings import Settings, load_profile
 from pipeline.sources import ats, getonbrd, himalayas
-from pipeline.summarize import summarize
 
 log = logging.getLogger("pipeline")
 
@@ -61,7 +61,9 @@ async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | Non
         )
         if settings.OPENROUTER_API_KEY:
             fallbacks = [m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",") if m.strip()]
-            top = await summarize(top, settings.OPENROUTER_API_KEY, settings.LLM_MODEL, fallbacks)
+            top = await extract(
+                top, settings.OPENROUTER_API_KEY, settings.LLM_MODEL, fallbacks, profile
+            )
         log.info(
             "fetched %d, recent %d, top %d (%d sources failed)",
             len(jobs),

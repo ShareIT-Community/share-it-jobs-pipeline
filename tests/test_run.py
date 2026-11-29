@@ -7,6 +7,7 @@ import respx
 
 from pipeline.__main__ import run
 from pipeline.http import make_client
+from pipeline.models import Extraction
 from pipeline.publish import publish
 from tests.conftest import BACKEND, FIXTURES, GETONBRD_URL, JOBS_URL, NOW, job
 
@@ -137,3 +138,49 @@ def test_publish_counts_outcomes_and_survives_connection_errors():
             return await publish(client, BACKEND, "k", jobs)
 
     assert asyncio.run(go()) == {"created": 1, "failed": 2}
+
+
+@respx.mock
+def test_publish_payload_bytes_are_unchanged_except_for_the_extracted_summary():
+    backend = respx.post(JOBS_URL).respond(201)
+    extraction = Extraction(
+        seniority="lead",
+        stack=["Python"],
+        remoto_latam="si",
+        salario=None,
+        ingles="avanzado",
+        resumen_es=(
+            "El equipo busca una persona para mantener las interfaces del servicio y mejorar "
+            "su cobertura de pruebas. Se requiere experiencia con Python."
+        ),
+        score=8,
+        motivo_score="The role is open to applicants in Latin America.",
+    )
+    enriched = job(description="Private description", seniority="junior", stack=["Docker"])
+    enriched = enriched.model_copy(
+        update={"summary": extraction.resumen_es, "extraction": extraction}
+    )
+
+    async def go():
+        async with make_client() as client:
+            return await publish(client, BACKEND, "k", [enriched])
+
+    assert asyncio.run(go()) == {"created": 1}
+    expected = {
+        "source": "getonbrd",
+        "external_id": "x",
+        "title": "Backend Developer",
+        "company": "Acme",
+        "location": "Remoto",
+        "modality": "remote",
+        "salary": None,
+        "summary": extraction.resumen_es,
+        "language": "es",
+        "url": "https://www.getonbrd.com/jobs/x",
+        "published_at": NOW.isoformat().replace("+00:00", "Z"),
+        "seniority": "junior",
+        "stack": ["Docker"],
+    }
+    assert (
+        backend.calls.last.request.content == httpx.Request("POST", JOBS_URL, json=expected).content
+    )
