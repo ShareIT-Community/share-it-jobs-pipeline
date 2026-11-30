@@ -20,7 +20,7 @@ _NUMBERS = re.compile(r"\d+(?:[.,]\d+)*")
 class Extraction(BaseModel):
     """Validated fields extracted and scored by the LLM."""
 
-    seniority: Literal["junior", "semi-senior", "senior", "lead", "desconocido"]
+    seniority: Literal["junior", "semi_senior", "senior", "lead", "desconocido"]
     stack: list[str]
     remoto_latam: Literal["si", "no", "desconocido"]
     salario: str | None

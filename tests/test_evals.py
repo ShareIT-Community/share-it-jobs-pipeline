@@ -157,7 +157,7 @@ def test_no_scored_rows_produce_no_metrics(reviewed):
     [
         ("trainee", "junior"),
         ("junior", "junior"),
-        ("semi_senior", "semi-senior"),
+        ("semi_senior", "semi_senior"),
         ("senior", "senior"),
         (None, "desconocido"),
     ],
@@ -351,3 +351,16 @@ def test_model_ranking_applies_the_company_cap():
 
     # Acme's second top-scored offer gives way to another company, as in production.
     assert report["precision_at_10"]["model"] == 0.1
+
+
+def test_committed_dataset_and_proposals_match_the_label_schema():
+    from evals.dataset import DATASET
+    from evals.review import PROPOSALS
+
+    rows = read_jsonl(DATASET, DatasetRow)
+    with PROPOSALS.open(encoding="utf-8") as stream:
+        proposals = [json.loads(line) for line in stream if line.strip()]
+
+    assert {p["id"] for p in proposals} == {row.id for row in rows}
+    for proposal in proposals:
+        Labels.model_validate(proposal["labels"])

@@ -20,10 +20,8 @@ def draft(job: RawJob) -> DatasetRow:
     match job.seniority:
         case "trainee" | "junior":
             seniority = "junior"
-        case "semi_senior":
-            seniority = "semi-senior"
-        case "senior":
-            seniority = "senior"
+        case "semi_senior" | "senior":
+            seniority = job.seniority
         case _:
             seniority = "desconocido"
     labels = Labels(seniority=seniority, stack=job.stack, salario=job.salary)

@@ -27,7 +27,7 @@ ORIGINAL = "Senior · Remoto · Python"
 
 def fields(**overrides):
     return {
-        "seniority": "semi-senior",
+        "seniority": "semi_senior",
         "stack": [" Python ", "", "PYTHON", " PostgreSQL "],
         "remoto_latam": "si",
         "salario": None,
@@ -413,7 +413,7 @@ def test_dry_run_prints_extraction_and_only_calls_llm_for_top_offers(
     output = capsys.readouterr().out.split("\n\n[", 1)[0]
     assert (
         "   LLM score: 8/10 · motivo_score: Accessible to early-career candidates. · "
-        "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi-senior · "
+        "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi_senior · "
         "stack: Python, PostgreSQL"
     ) in output.splitlines()
 

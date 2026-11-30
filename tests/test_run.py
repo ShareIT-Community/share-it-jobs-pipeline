@@ -75,7 +75,7 @@ def test_default_date_rank_prints_unchanged_bytes_and_extracts_only_top(
         "1. **Newest Developer** · Acme · Remoto · remote · es\n"
         f"   {NOW:%Y-%m-%d} · {GOOD} · https://www.getonbrd.com/jobs/x\n"
         "   LLM score: 8/10 · motivo_score: Accessible to early-career candidates. · "
-        "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi-senior · "
+        "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi_senior · "
         "stack: Python, PostgreSQL\n\n"
         "[\n"
         "  {\n"

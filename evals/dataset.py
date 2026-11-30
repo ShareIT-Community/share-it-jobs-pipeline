@@ -13,7 +13,7 @@ RESULTS = Path(__file__).with_name("results")
 
 
 class Labels(BaseModel):
-    seniority: Literal["junior", "semi-senior", "senior", "lead", "desconocido"] = "desconocido"
+    seniority: Literal["junior", "semi_senior", "senior", "lead", "desconocido"] = "desconocido"
     stack: list[str] = []
     remoto_latam: Literal["si", "no", "desconocido"] = "desconocido"
     salario: str | None = None
