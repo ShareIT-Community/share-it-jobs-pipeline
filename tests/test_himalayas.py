@@ -196,3 +196,12 @@ def test_a_check_that_is_not_json_keeps_that_offer_and_prunes_the_rest(settings,
     asyncio.run(run(with_himalayas(settings), dry_run=False, limit=10, now=NOW))
 
     assert [c.request.url.path for c in deleted.calls] == ["/api/v1/jobs/2"]
+
+
+@respx.mock
+def test_a_search_with_a_non_json_or_non_object_body_counts_as_failed():
+    route = respx.get(SEARCH)
+    route.respond(200, text="oops")
+    assert fetch() == ([], 1)
+    route.respond(json=[1])
+    assert fetch() == ([], 1)

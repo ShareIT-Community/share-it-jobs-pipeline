@@ -18,6 +18,7 @@ from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import Modality, RawJob
 from pipeline.settings import Board
+from pipeline.sources.common import MAX_LOCATION, MAX_SALARY, MODALITY_LABEL, TAG, is_tech
 from pipeline.tags import seniority_of, stack_of
 
 log = logging.getLogger(__name__)
@@ -31,24 +32,22 @@ URLS = {
     ),
 }
 _OPEN = re.compile(
-    r"argentin|buenos aires|c[oó]rdoba|rosario|latam|latin america|south america"
+    r"argentin|buenos aires|latam|latin america|south america"
     r"|worldwide|global|anywhere|americas|\bamer\b",
     re.I,
 )
-_TAG = re.compile(r"<[^>]+>")
-_LABEL = {"remote": "Remoto", "hybrid": "Híbrido", "onsite": "Presencial"}
+# Córdoba and Rosario also exist in other countries: only alone or with an Argentine province.
+_AMBIGUOUS_CITY = re.compile(r"\s*(c[oó]rdoba|rosario)\s*(,\s*(santa fe|c[oó]rdoba|cba))?\s*", re.I)
 _WORKPLACE: dict[str, Modality] = {
     "remote": "remote",
     "hybrid": "hybrid",
     "onsite": "onsite",
     "on-site": "onsite",
 }
-MAX_LOCATION = 150  # backend column size
-MAX_SALARY = 100
 
 
 def is_open_to_argentina(location: str) -> bool:
-    return bool(_OPEN.search(location))
+    return bool(_OPEN.search(location) or _AMBIGUOUS_CITY.fullmatch(location))
 
 
 def _modality_from_text(text: str) -> Modality:
@@ -57,6 +56,13 @@ def _modality_from_text(text: str) -> Modality:
     if re.search(r"remote|remoto", text, re.I):
         return "remote"
     return "onsite"
+
+
+def _greenhouse_modality(title: str, location: str, text: str) -> Modality:
+    """Title and location first; the description only when they say nothing (shortcut: any
+    "remote" in a long description counts, so an on-site role mentioning remote work is wrong)."""
+    modality = _modality_from_text(f"{title} {location}")
+    return modality if modality != "onsite" else _modality_from_text(text)
 
 
 def _job(
@@ -81,7 +87,7 @@ def _job(
         modality=modality,
         salary=salary if salary and len(salary) <= MAX_SALARY else None,
         # Phase 1 summary from structured fields; never copies the posting's text.
-        summary=" · ".join(p for p in [_LABEL[modality], team] if p),
+        summary=" · ".join(p for p in [MODALITY_LABEL[modality], team] if p),
         language=detect_language(f"{title} {text}"),  # type: ignore[arg-type]
         url=url,
         published_at=published_at,
@@ -96,15 +102,16 @@ def _greenhouse(item: dict[str, Any], company: str) -> RawJob | None:
     if not is_open_to_argentina(location):
         return None
     departments = item.get("departments") or []
+    text = TAG.sub(" ", html.unescape(item.get("content") or ""))
     return _job(
         "greenhouse",
         item["id"],
         item["title"],
         company,
         location,
-        _modality_from_text(f"{item['title']} {location}"),
+        _greenhouse_modality(item["title"], location, text),
         departments[0]["name"] if departments else None,
-        _TAG.sub(" ", html.unescape(item.get("content") or "")),
+        text,
         item["absolute_url"],
         datetime.fromisoformat(item["first_published"]),
     )
@@ -161,10 +168,6 @@ _PARSERS = {"greenhouse": _greenhouse, "lever": _lever, "ashby": _ashby}
 def parse(ats: str, item: dict[str, Any], company: str) -> RawJob | None:
     """The offer normalized, or None when it is not open to Argentina."""
     return _PARSERS[ats](item, company)
-
-
-def is_tech(title: str, keywords: list[str]) -> bool:
-    return any(re.search(rf"\b{re.escape(k)}", title, re.I) for k in keywords)
 
 
 async def fetch_board(client: httpx.AsyncClient, board: Board, keywords: list[str]) -> list[RawJob]:

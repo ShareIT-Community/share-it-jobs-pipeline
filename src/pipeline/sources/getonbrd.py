@@ -5,7 +5,6 @@ Attribution: show "Get on Board" as the source and link the original offer.
 
 import asyncio
 import logging
-import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -14,6 +13,7 @@ import httpx
 from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import Modality, RawJob
+from pipeline.sources.common import MODALITY_LABEL, TAG
 from pipeline.tags import seniority_of, stack_of
 
 log = logging.getLogger(__name__)
@@ -27,7 +27,6 @@ _MODALITY: dict[str, Modality] = {
     "hybrid": "hybrid",
     "no_remote": "onsite",
 }
-_TAG = re.compile(r"<[^>]+>")
 
 
 def _salary(attrs: dict[str, Any]) -> str | None:
@@ -52,7 +51,7 @@ def _summary(attrs: dict[str, Any], modality: Modality) -> str:
     tags = [t["attributes"]["name"] for t in (attrs.get("tags") or {}).get("data", [])][:6]
     parts = [
         seniority.get("name"),
-        {"remote": "Remoto", "hybrid": "Híbrido", "onsite": "Presencial"}[modality],
+        MODALITY_LABEL[modality],
     ]
     if tags:
         parts.append(", ".join(tags))
@@ -65,7 +64,7 @@ def parse(item: dict[str, Any]) -> RawJob | None:
     company = (((attrs.get("company") or {}).get("data") or {}).get("attributes") or {}).get("name")
     if modality is None or not company:
         return None
-    description = _TAG.sub(" ", attrs.get("description") or "")
+    description = TAG.sub(" ", attrs.get("description") or "")
     text = f"{attrs['title']} {description}"
     level = ((attrs.get("seniority") or {}).get("data") or {}).get("attributes") or {}
     tags = [t["attributes"]["name"] for t in (attrs.get("tags") or {}).get("data", [])]
@@ -131,7 +130,7 @@ async def fetch(
         async with semaphore:
             try:
                 jobs, complete = await fetch_category(client, category, country_code)
-            except httpx.HTTPError as exc:
+            except (httpx.HTTPError, ValueError, AttributeError, TypeError) as exc:
                 log.error("getonbrd: category %s failed: %s", category, exc)
                 return [], False
             if not complete:

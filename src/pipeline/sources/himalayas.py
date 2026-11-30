@@ -5,7 +5,6 @@ Apply, show the offers only on our own site, and remove them once they close.
 """
 
 import logging
-import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -14,7 +13,7 @@ import httpx
 from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import RawJob
-from pipeline.sources.ats import MAX_LOCATION, MAX_SALARY, is_tech
+from pipeline.sources.common import MAX_LOCATION, MAX_SALARY, TAG, is_tech
 from pipeline.tags import Seniority, seniority_of, stack_of
 
 log = logging.getLogger(__name__)
@@ -35,7 +34,6 @@ _LEVEL: dict[str, Seniority] = {
 }
 _ORDER: dict[Seniority, int] = {"trainee": 0, "junior": 1, "semi_senior": 2, "senior": 3}
 _PERIOD = {"annual": "año", "monthly": "mes", "weekly": "semana", "daily": "día", "hourly": "hora"}
-_TAG = re.compile(r"<[^>]+>")
 
 
 def _auth(api_key: str) -> dict[str, str]:
@@ -76,7 +74,7 @@ def parse(item: dict[str, Any]) -> RawJob | None:
     if item.get("employmentType") == "Volunteer" or len(external_id) > MAX_EXTERNAL_ID:
         return None
     title = item["title"].strip()
-    description = _TAG.sub(" ", item.get("description") or "")
+    description = TAG.sub(" ", item.get("description") or "")
     categories = item.get("parentCategories") or []
     return RawJob(
         source=SOURCE,

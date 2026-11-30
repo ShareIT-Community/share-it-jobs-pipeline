@@ -102,3 +102,16 @@ def test_a_category_past_the_page_limit_counts_as_failed_but_keeps_its_offers(ge
 
     assert failed == 1
     assert len(jobs) == len(getonbrd_page["data"]) * getonbrd.MAX_PAGES
+
+
+@respx.mock
+def test_a_non_json_or_non_object_body_fails_only_that_category(getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.get(OTHER_URL).respond(200, text="<html>maintenance</html>")
+    third = "https://www.getonbrd.com/api/v0/categories/data-science/jobs"
+    respx.get(third).respond(json=[1, 2])
+
+    jobs, failed = fetch(["programming", "design-ux", "data-science"])
+
+    assert failed == 2
+    assert len(jobs) == len(getonbrd_page["data"])

@@ -140,3 +140,47 @@ def test_skips_malformed_offers():
 
     assert failed == 0
     assert len(jobs) == 3
+
+
+def test_open_to_argentina_rejects_a_city_name_in_another_country():
+    for location in ["Córdoba, Spain", "Rosario, France", "Cordoba, Colombia"]:
+        assert not ats.is_open_to_argentina(location), location
+    for location in [
+        "Córdoba",
+        "Córdoba, Argentina",
+        "Rosario, Santa Fe",
+        "Buenos Aires",
+        "Remote - LATAM",
+        "Remote - Worldwide",
+        "Global",
+    ]:
+        assert ats.is_open_to_argentina(location), location
+
+
+def test_greenhouse_modality_reads_the_description_when_title_and_location_do_not_say():
+    def job(content: str):
+        item = {
+            "id": 1,
+            "title": "Backend Engineer",
+            "location": {"name": "Buenos Aires"},
+            "content": content,
+            "absolute_url": "https://example.com/1",
+            "first_published": "2026-11-03T13:58:52-05:00",
+        }
+        parsed = ats.parse("greenhouse", item, "Acme")
+        assert parsed is not None
+        return parsed
+
+    assert job("This is a fully remote role.").modality == "remote"
+    assert job("Hybrid schedule, 3 days in the office.").modality == "hybrid"
+    assert job("Work from our office.").modality == "onsite"
+
+
+@respx.mock
+def test_a_board_with_a_non_json_body_counts_as_failed():
+    respx.get(LEVER_URL).respond(200, text="not json")
+    respx.get(ASHBY_URL).respond(json=[1])
+
+    jobs, failed = fetch([DESPEGAR, MURAL])
+
+    assert (jobs, failed) == ([], 2)
