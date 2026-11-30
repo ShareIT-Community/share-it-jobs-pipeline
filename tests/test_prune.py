@@ -243,7 +243,7 @@ def test_guard_is_per_source_and_never_applies_to_himalayas_exact_checks(setting
     asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
 
     # Himalayas 410 deletes all four; lever (no board, 4 of 4) is blocked; getonbrd is intact.
-    assert deleted_ids(deleted) == ["10", "11", "12", "13"]
+    assert sorted(deleted_ids(deleted)) == ["10", "11", "12", "13"]
 
 
 @respx.mock

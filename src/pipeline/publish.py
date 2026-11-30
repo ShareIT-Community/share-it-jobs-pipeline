@@ -1,6 +1,8 @@
+import asyncio
 import logging
 from collections import Counter
 from collections.abc import Awaitable, Callable, Mapping
+from datetime import UTC, datetime
 
 import httpx
 from pydantic import BaseModel, ConfigDict, Field
@@ -11,6 +13,8 @@ from pipeline.models import RawJob
 log = logging.getLogger(__name__)
 
 GUARD_MIN_PUBLISHED = 4  # a smaller source is too small for a share to mean anything
+MAX_DETAIL_CHECKS = 50
+DETAIL_CHECK_SECONDS = 30
 
 
 class PublishedOffer(BaseModel):
@@ -78,6 +82,47 @@ async def list_published(client: httpx.AsyncClient, base_url: str) -> list[Publi
         page += 1
 
 
+async def _confirm_closed(
+    candidates: list[tuple[PublishedOffer, str]],
+    checks: Mapping[str, Callable[[str], Awaitable[bool]]],
+    outcome: Counter[str],
+) -> list[PublishedOffer]:
+    if not candidates:
+        return []
+    # A daily rotation keeps a stable backlog from always deferring the same offers.
+    start = datetime.now(UTC).date().toordinal() % len(candidates)
+    ordered = candidates[start:] + candidates[:start]
+    loop = asyncio.get_running_loop()
+    deadline = loop.time() + DETAIL_CHECK_SECONDS
+    closed: list[PublishedOffer] = []
+    rate_limited: set[str] = set()
+    attempts = 0
+    for index, (offer, external_id) in enumerate(ordered):
+        if offer.source in rate_limited:
+            outcome["unchecked"] += 1
+            continue
+        if attempts >= MAX_DETAIL_CHECKS or loop.time() >= deadline:
+            outcome["unchecked"] += len(ordered) - index
+            log.warning("prune detail check budget exhausted")
+            break
+        attempts += 1
+        try:
+            async with asyncio.timeout_at(deadline):
+                if await checks[offer.source](external_id):
+                    closed.append(offer)
+        except TimeoutError:
+            outcome["unchecked"] += len(ordered) - index
+            log.warning("prune detail check budget exhausted")
+            break
+        except (httpx.HTTPError, ValueError) as exc:
+            log.warning("check %s failed, kept: %s", external_id, exc)
+            outcome["unchecked"] += 1
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 429:
+                rate_limited.add(offer.source)
+                log.warning("prune detail checks paused for %s: rate limited", offer.source)
+    return closed
+
+
 async def prune(
     client: httpx.AsyncClient,
     base_url: str,
@@ -99,25 +144,20 @@ async def prune(
     """
     url = f"{base_url.rstrip('/')}/api/v1/jobs"
     outcome: Counter[str] = Counter()
-    exact: list[PublishedOffer] = []
+    checks = closed_checks or {}
+    detail_candidates: list[tuple[PublishedOffer, str]] = []
     missing: dict[str, list[PublishedOffer]] = {}
     for offer in published:
         if offer.external_id is None:
             continue
-        check = (closed_checks or {}).get(offer.source)
-        if check:
-            try:
-                if await check(offer.external_id):
-                    exact.append(offer)
-            except (httpx.HTTPError, ValueError) as exc:  # ValueError: a 200 that is not JSON
-                log.warning("check %s failed, kept: %s", offer.external_id, exc)
-                outcome["unchecked"] += 1
-        else:
-            ids = open_ids.get(offer.source)
-            if ids is not None and offer.external_id not in ids:
-                missing.setdefault(offer.source, []).append(offer)
+        if offer.source in checks:
+            detail_candidates.append((offer, offer.external_id))
+            continue
+        ids = open_ids.get(offer.source)
+        if ids is not None and offer.external_id not in ids:
+            missing.setdefault(offer.source, []).append(offer)
 
-    doomed = exact
+    doomed = await _confirm_closed(detail_candidates, checks, outcome)
     for source, offers in missing.items():
         total = sum(o.source == source for o in published)
         if total >= GUARD_MIN_PUBLISHED and len(offers) > max_share * total:

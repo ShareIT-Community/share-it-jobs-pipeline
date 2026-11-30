@@ -95,9 +95,11 @@ Checking a run: read the service logs for the `fetched ... top ...`, `published:
 | Reading the published offers fails | Warning `reading published offers failed`; offers already published may be extracted again, and prune is skipped with `pruning closed offers failed`. | unchanged |
 | Prune fails midway | Logged as `pruning closed offers failed`; never fails the run. | unchanged |
 | Prune would delete more than `PRUNE_MAX_SHARE` of a source (4+ published offers) | Nothing of that source is deleted; `prune blocked for <source>` at ERROR; counted as `blocked`. Repeats every run until fixed. | unchanged |
-| Himalayas per-offer check fails | The offer is kept (`unchecked`) until the next run. | |
+| Himalayas per-offer check fails | The offer is kept (`unchecked`). If a 429 persists after retries, the job stops checking Himalayas offers for that run; all confirmed closures and other sources' pruning still proceed. | unchanged |
 
 Because the job runs daily and publishing is idempotent, a failed run is usually repaired by the next one. There is no retry of the whole run and no alert; failures are visible in logs and Langfuse.
+
+Prune spends at most 50 per-offer checks or 30 seconds on detail requests per run, including retries in the time limit. It keeps deferred offers and rotates the starting point daily (UTC) so a stable backlog does not always defer the same offers.
 
 ## Safety rules
 
