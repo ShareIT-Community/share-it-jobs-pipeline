@@ -9,34 +9,58 @@ Read [evaluation.md](evaluation.md) first if you want to know how the labels are
 ```mermaid
 flowchart LR
     A["You: evals.review<br/>--reviewer your-name --rows ..."] --> B["evals/labels/your-name.jsonl<br/>(only your file)"]
-    B --> C["git push"]
+    B --> C["Reviewer branch and PR into main"]
     C --> D["Maintainer: evals.merge_labels"]
     D -->|"everyone agrees"| E["evals/dataset.jsonl<br/>reviewed: true"]
-    D -->|"disagreement"| F["Discuss, one person re-saves"]
-    F --> D
+    D -->|"disagreement"| F["Discuss and submit label corrections"]
+    F --> C
 ```
 
-1. Pick your name once: lowercase letters, digits and dashes (`ana`, `juan-p`). Use the same name every time.
-2. Run the page on your rows (see [Who labels what](#who-labels-what)):
+### Reviewers: submit your own label file
+
+1. Pick your reviewer ID once: lowercase letters, digits and dashes (`kani`, `juan-p`). Use the same ID every time. Start from an up-to-date `main` and create your own branch. The commands below are Kani's example; replace `kani` with your ID.
    ```bash
-   uv run python -m evals.review --reviewer ana --rows 1-22,67-80
+   git switch main
+   git pull --ff-only origin main
+   git switch -c evals/kani-shared
+   ```
+2. Start with the shared rows. For the individual round, create a new branch from the updated `main` (for example, `evals/kani-individual`) and use your individual range from [Who labels what](#who-labels-what).
+   ```bash
+   uv run python -m evals.review --reviewer kani --rows 67-80
    ```
    It opens http://127.0.0.1:8765. You only see your rows and your own answers, never someone else's: the point is that each judgement is independent.
 3. For each offer, read the description, check each proposed label against its evidence quote, correct what is wrong, decide `relevant`, and save (`a`). Shortcuts: `y`/`x` relevant yes/no, `n`/`p` next/previous, `u` next unreviewed.
-4. Commit and push only your file, `evals/labels/<your-name>.jsonl`. Nobody else writes it, so pushes never conflict.
-5. A maintainer runs `uv run python -m evals.merge_labels`. Rows where everyone agrees become reviewed in `evals/dataset.jsonl`; rows with a disagreement are listed with each person's answer, to be discussed.
+4. Commit and push only your label file, then open a pull request into `main`. Do not push directly to `main` or include changes to `evals/dataset.jsonl` in your PR.
+   ```bash
+   git add evals/labels/kani.jsonl
+   git commit -m "chore(evals): add Kani's shared labels" -- evals/labels/kani.jsonl
+   git push -u origin evals/kani-shared
+   ```
 
 You can stop any time; saved rows stay saved and the page resumes at your next unreviewed row. Saving the same row again replaces your previous answer.
 
+### Maintainer: merge PRs, then merge labels
+
+1. After everyone submits the round, merge the label PRs into `main`. Update your local `main`, then create a separate branch for the combined dataset:
+   ```bash
+   git switch main
+   git pull --ff-only origin main
+   git switch -c evals/merge-shared-labels
+   uv run python -m evals.merge_labels
+   ```
+2. Check the agreement report. The command updates `evals/dataset.jsonl` locally; it does not merge Git branches. If there are disagreements, discuss them and have reviewers submit corrections to their own files. Set aside the generated dataset changes, then update the integration branch from `main` and rerun after the correction PRs are merged.
+3. When the report is ready, commit only `evals/dataset.jsonl` and open a separate PR into `main`. Repeat for the individual round with a new branch name.
+
 ## Who labels what
 
-Everyone labels **rows 67-80**. Those shared rows measure how much labelers agree (the merge prints the percentage per field and Cohen's kappa for `relevant`); none of them appears in this guide's examples, so the guide does not give their answers away. Rows **1-66** are split so each row has one labeler, for example with three people:
+Everyone labels **rows 67-80**. Those shared rows measure how much labelers agree (the merge prints the percentage per field and Cohen's kappa for `relevant`); none of them appears in this guide's examples, so the guide does not give their answers away. Each of the remaining rows (**1-66**) has one assigned labeler:
 
 | Person | Rows |
 |---|---|
-| A | 1-22, 67-80 |
-| B | 23-44, 67-80 |
-| C | 45-66, 67-80 |
+| Kani | 1-17, 67-80 |
+| Vic | 18-34, 67-80 |
+| Mau | 35-50, 67-80 |
+| Santi | 51-66, 67-80 |
 
 Label the shared rows first. If agreement on `relevant` over rows 67-80 is low (kappa under about 0.6), stop, discuss the disagreements, and improve this guide before labeling the rest.
 

@@ -11,7 +11,7 @@ import logging
 import sys
 from datetime import UTC, datetime
 from functools import partial
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING
 
 import httpx
 
@@ -22,16 +22,14 @@ from pipeline.fetch import fetch_all
 from pipeline.http import make_client
 from pipeline.models import RawJob
 from pipeline.publish import list_published, prune, publish
-from pipeline.rank import rank
-from pipeline.settings import Board, Settings, load_profile
-from pipeline.sources import getonbrd, himalayas
+from pipeline.rank import rank, score_candidates
+from pipeline.settings import Settings, load_profile
+from pipeline.sources import himalayas
 
 if TYPE_CHECKING:
     from langfuse import Langfuse
 
 log = logging.getLogger("pipeline")
-
-KNOWN_ATS = get_args(Board.model_fields["ats"].annotation)
 
 
 async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | None = None) -> int:
@@ -73,7 +71,6 @@ async def _run(
         log.error("BACKEND_API_KEY is required to publish")
         return 1
     profile = load_profile(settings.PROFILE_PATH)
-    boards = profile.ats_boards
     now = now or datetime.now(UTC)
     async with make_client() as client:
         fetched = await fetch_all(client, profile, settings, now)
@@ -93,9 +90,9 @@ async def _run(
         if not dry_run:
             try:
                 published = await list_published(client, settings.BACKEND_BASE_URL)
-            except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+            except (httpx.HTTPError, ValueError) as exc:
                 log.warning("reading published offers failed: %s", exc)
-        known = {(o["source"], o["external_id"]) for o in published or []}
+        known = {(offer.source, offer.external_id) for offer in published or []}
 
         async def enrich(jobs: list[RawJob]) -> list[RawJob]:
             # An offer already published would answer 409 and its new summary be thrown away.
@@ -115,10 +112,7 @@ async def _run(
             return [by_key.get((j.source, j.external_id), j) for j in jobs]
 
         if by_score:
-            candidates = sorted(candidates, key=lambda j: j.published_at, reverse=True)[
-                : settings.LLM_MAX_CANDIDATES
-            ]
-            candidates = await enrich(candidates)
+            candidates = await enrich(score_candidates(candidates, settings.LLM_MAX_CANDIDATES))
         top = rank(
             candidates,
             limit,
@@ -153,12 +147,7 @@ async def _run(
                 settings.BACKEND_BASE_URL,
                 settings.BACKEND_API_KEY,
                 published,
-                open_ids(
-                    jobs,
-                    fetched.getonbrd_failed == 0,
-                    {b.ats for b in boards} if not fetched.ats_failed else set(),
-                    frozenset(KNOWN_ATS) - {b.ats for b in boards},
-                ),
+                fetched.open_ids,
                 # Himalayas pages are not stable enough to prove absence: ask per offer.
                 {
                     himalayas.SOURCE: partial(
@@ -171,24 +160,6 @@ async def _run(
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
             log.error("pruning closed offers failed: %s", exc)
         return 1 if top and outcome["failed"] == len(top) else 0
-
-
-def open_ids(
-    jobs: list[RawJob],
-    getonbrd_complete: bool,
-    complete_ats: set[str],
-    removed_ats: frozenset[str] = frozenset(),
-) -> dict[str, set[str]]:
-    """Offer ids per source, for sources whose every listing was fetched this run.
-
-    An empty listing looks like an outage, not like every offer closed, so it is left out too,
-    except for an ATS in `removed_ats` (no board left in the profile): its empty listing is
-    deliberate, so all its offers are closed. The prune guard still caps such a deletion.
-    """
-    sources = complete_ats | ({getonbrd.SOURCE} if getonbrd_complete else set())
-    ids = {s: {j.external_id for j in jobs if j.source == s} for s in sources}
-    found = {s: seen for s, seen in ids.items() if seen}
-    return found | {s: set() for s in removed_ats}
 
 
 def positive_int(text: str) -> int:

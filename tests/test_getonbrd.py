@@ -14,7 +14,8 @@ OTHER_URL = "https://www.getonbrd.com/api/v0/categories/design-ux/jobs"
 def fetch(categories: list[str]):
     async def go():
         async with make_client() as client:
-            return await getonbrd.fetch(client, categories, "AR")
+            result = await getonbrd.fetch(client, categories, "AR")
+            return result.jobs, result.failed
 
     return asyncio.run(go())
 

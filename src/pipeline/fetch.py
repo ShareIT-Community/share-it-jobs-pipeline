@@ -17,14 +17,13 @@ class Fetched(NamedTuple):
     jobs: list[RawJob]
     failed: int  # categories, boards and Himalayas fetches that failed
     configured: int  # how many there were to fetch
-    getonbrd_failed: int
-    ats_failed: int
+    open_ids: dict[str, set[str]]
 
 
 async def fetch_all(
     client: httpx.AsyncClient, profile: Profile, settings: Settings, now: datetime
 ) -> Fetched:
-    (gob_jobs, gob_failed), (ats_jobs, ats_failed), (hima_jobs, hima_failed) = await asyncio.gather(
+    gob, boards, (hima_jobs, hima_failed) = await asyncio.gather(
         getonbrd.fetch(client, profile.getonbrd_categories, profile.country_code),
         ats.fetch(client, profile.ats_boards, profile.tech_title_keywords),
         himalayas.fetch(
@@ -41,10 +40,12 @@ async def fetch_all(
         + len(profile.ats_boards)
         + bool(profile.himalayas_seniority)
     )
+    removed_ats = ats.URLS.keys() - {board.ats for board in profile.ats_boards}
+    # Deliberate removal is distinct from an unexpectedly empty or incomplete listing.
+    open_ids = gob.open_ids | boards.open_ids | {source: set() for source in removed_ats}
     return Fetched(
-        gob_jobs + ats_jobs + hima_jobs,
-        gob_failed + ats_failed + hima_failed,
+        gob.jobs + boards.jobs + hima_jobs,
+        gob.failed + boards.failed + hima_failed,
         configured,
-        gob_failed,
-        ats_failed,
+        open_ids,
     )

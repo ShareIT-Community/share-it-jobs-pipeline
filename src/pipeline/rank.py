@@ -19,6 +19,11 @@ def _cap_per_company(jobs: list[RawJob], limit: int) -> list[RawJob]:
     return kept
 
 
+def score_candidates(jobs: list[RawJob], limit: int) -> list[RawJob]:
+    """Only the newest candidates are eligible for score-based selection."""
+    return sorted(jobs, key=lambda job: job.published_at, reverse=True)[:limit]
+
+
 def rank(
     jobs: list[RawJob],
     top_n: int,

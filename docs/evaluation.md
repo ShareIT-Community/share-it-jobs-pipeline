@@ -52,7 +52,9 @@ Labels (`Labels`, `dataset.py:15`):
 
 ### Proposed labels and the review page
 
-`evals/proposals.jsonl` holds one proposed label set per row, written by a stronger model (Claude) than the free models under test, so a model is never graded against its own answers. Each proposal carries `evidence`: a short quote from the description for `seniority`, `remoto_latam`, `salario` and `ingles`. Two rules were applied on top: remote Get on Board offers are `remoto_latam: si`, because the source is queried with `country_code=AR` and returns only offers open to Argentina; and "strong English" with no stated level is `ingles: desconocido`. Proposals are suggestions: they never count until a person saves the row.
+`evals/proposals.jsonl` is an optional set of review hints, with at most one proposal per offer ID. Rebuilding the dataset refreshes only the dataset: new offers may have no proposal, and proposals for removed offers are ignored. The review page still shows the job and its draft labels when no proposal is available. Verify any proposed evidence against the current description, particularly after a rebuild.
+
+The checked-in proposals were written by Claude. Each includes `evidence`: short quotes for fields such as `seniority`, `remoto_latam`, `salario` and `ingles`. Two rules were applied on top: remote Get on Board offers are `remoto_latam: si`, because the source is queried with `country_code=AR` and returns only offers open to Argentina; and "strong English" with no stated level is `ingles: desconocido`. Proposals never count as human labels on their own.
 
 Labeling is a team task; the rules for each field and for `relevant` are in the [labeling guide](labeling-guide.md).
 
@@ -60,6 +62,7 @@ Labeling is a team task; the rules for each field and for `relevant` are in the 
 
 `uv run python -m evals.merge_labels [--json]` (`evals/merge_labels.py`) turns the label files into the dataset, through `write_dataset` (atomic):
 
+- if the latest record for a row does not set `relevant` to true or false, the command names the reviewer file and row and stops without changing the dataset;
 - a row labelled by one reviewer, or by several who agree on every field (stack compared as case-insensitive sets), becomes `reviewed: true` with those labels and `reviewed_by: [names]`;
 - a row where reviewers disagree keeps its dataset values, stays `reviewed: false`, and is printed with each reviewer's value for each differing field, to be discussed; one reviewer then re-saves and the merge is run again;
 - rows nobody labelled are left as they are, so rows reviewed by hand in the file stay reviewed.
@@ -133,7 +136,13 @@ Which of the offers a ranking puts in the top 10 are ones a human marked `releva
 
 Precision@10 = (relevant offers in the top) / (offers returned, at most 10).
 
-*Example*: the model ranking returns 10 offers and 6 are relevant: 0.6. If only 7 offers could be returned and 4 are relevant: 4/7 = 0.57. If `model` beats `date` over a reasonable number of rows, that is the evidence for switching `RANK_BY` to `score`.
+*Example*: the model ranking returns 10 offers and 6 are relevant: 0.6. If only 7 offers could be returned and 4 are relevant: 4/7 = 0.57. This benchmark isolates ranking on rows with predictions; it is not a test of the complete production policy.
+
+### Ranking policy replay
+
+`ranking_policy_replay` applies the production ranking rules to the reviewed rows in the run. Date ranking considers all those rows. Score ranking considers up to `LLM_MAX_CANDIDATES` newest rows and keeps candidates without a prediction as unscored, ordered by date within their rank group. Both rankings use the configured `TOP_N` and community profile. Check the reviewed candidate count, score coverage, and selection counts alongside the precision for each policy.
+
+This replays selection on a snapshot, not a live run: it does not model fetching, recency filtering or which offers were already published. A small sample might never reach the cutoff; low prediction coverage or a limited sample cannot justify switching the production default.
 
 `Extraction.model_construct` is used to build extractions from saved predictions without re-validating them (`metrics.py:55`), because validation needs the original description and predictions were already validated when they were produced.
 
@@ -148,8 +157,8 @@ uv run python -m evals.run_evals --include-unreviewed --limit 5   # smoke test
 - Without `--model`, `LLM_MODEL` is used. No fallback models are sent, so the results belong to the id you named. With `openrouter/free` the router picks a different free model per request, so those numbers mix models (**the file name does not show which**).
 - Each prediction is written to `evals/results/<name>.jsonl` and flushed immediately. `<name>` is the sanitized model id plus a hash. The metrics are in `<name>.metrics.json` and printed. `evals/results/` is git-ignored.
 - On a rate limit the run stops and writes the metrics for what exists. **Run the same command again later** and it skips saved predictions and retries only the rest. Failed rows are not saved, so they are retried too.
-- Each saved prediction carries a `key`: a SHA-256 of the model id, the full prompt (which includes the profile's `country_code`, `language_quota` and `early_career_slots`), the job's published fields and its description (`prediction_key`, `run_evals.py:24-26`). On the next run a row is predicted again when it has no prediction **or its key no longer matches** (`run_evals.py:46-52`). So changing the prompt, the profile values that feed it, or a job's text refreshes exactly the rows it affects, and the stale answers are not scored in the meantime. You no longer need to move a model's `.jsonl` aside by hand.
-- Predictions saved before the key existed have no `key`, so each is predicted once more, which costs quota (see below). A refreshed prediction is appended to the file; when the file is read back the later line for an id wins.
+- A prediction is reused only when its key matches the model, messages, validation context, extraction schema, retry count and validation revision. Changes to the prompt or to the portion of the job description sent to the model refresh affected rows. Stale results are not scored while they await a new prediction. When changing validator behavior without changing the schema, bump `EXTRACTION_VALIDATION_VERSION`.
+- Older cache keys need one refresh under the current scheme, which costs quota (see below). A refreshed prediction is appended to the file; the latest line for an ID wins.
 
 ## Comparing models
 

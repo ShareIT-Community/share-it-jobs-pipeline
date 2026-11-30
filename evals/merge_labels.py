@@ -43,6 +43,8 @@ def merge_labels(dataset: Path, labels_dir: Path) -> dict[str, Any]:
     by_row: dict[str, dict[str, Labels]] = {}
     for path in sorted(labels_dir.glob("*.jsonl")):
         for row_id, record in read_labels(path).items():
+            if record.labels.relevant is None:
+                raise ValueError(f"{path.name}: {row_id}: set relevant to true or false")
             by_row.setdefault(row_id, {})[path.stem] = record.labels
 
     rows = read_jsonl(dataset, DatasetRow)
@@ -100,7 +102,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Merge reviewer label files into the dataset.")
     parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args()
-    report = merge_labels(DATASET, LABELS)
+    try:
+        report = merge_labels(DATASET, LABELS)
+    except ValueError as exc:
+        parser.exit(1, f"{exc}\n")
     print(json.dumps(report, ensure_ascii=False, indent=2) if args.json else render(report))
 
 

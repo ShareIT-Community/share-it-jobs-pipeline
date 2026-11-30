@@ -18,7 +18,16 @@ from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import Modality, RawJob
 from pipeline.settings import Board
-from pipeline.sources.common import MAX_LOCATION, MAX_SALARY, MODALITY_LABEL, TAG, is_tech
+from pipeline.sources.common import (
+    MAX_LOCATION,
+    MAX_SALARY,
+    MODALITY_LABEL,
+    TAG,
+    Listing,
+    SourceFetch,
+    is_tech,
+    listed_ids,
+)
 from pipeline.tags import seniority_of, stack_of
 
 log = logging.getLogger(__name__)
@@ -172,31 +181,38 @@ def parse(ats: str, item: dict[str, Any], company: str) -> RawJob | None:
     return _PARSERS[ats](item, company)
 
 
-async def fetch_board(client: httpx.AsyncClient, board: Board, keywords: list[str]) -> list[RawJob]:
+async def fetch_board(client: httpx.AsyncClient, board: Board, keywords: list[str]) -> Listing:
     url, params = URLS[board.ats]
     data = await get_json(client, url.format(board.slug), params=params)
-    items = data if board.ats == "lever" else data.get("jobs", [])
+    items = data if board.ats == "lever" else data.get("jobs")
+    if not isinstance(items, list):
+        raise ValueError("expected a list of jobs")
+    observed = listed_ids(items)
+    if observed is None:
+        log.warning("%s/%s: unidentified jobs; not pruning", board.ats, board.slug)
     jobs: list[RawJob] = []
     for item in items:
+        if not isinstance(item, dict):
+            continue
         try:
             job = parse(board.ats, item, board.company)
-        except (KeyError, TypeError, ValueError) as exc:
+        except (KeyError, TypeError, ValueError, AttributeError, OverflowError) as exc:
             log.warning(
                 "%s/%s: skipping malformed offer %s: %s", board.ats, board.slug, item.get("id"), exc
             )
             continue
         if job and is_tech(job.title, keywords):
             jobs.append(job)
-    return jobs
+    return Listing(jobs, observed)
 
 
 async def fetch(
     client: httpx.AsyncClient, boards: list[Board], keywords: list[str], concurrency: int = 4
-) -> tuple[list[RawJob], int]:
-    """Every board's offers plus how many boards failed (logged, never raised)."""
+) -> SourceFetch:
+    """Every board's offers, failures, and IDs safe to use for pruning."""
     semaphore = asyncio.Semaphore(concurrency)
 
-    async def one(board: Board) -> list[RawJob] | None:
+    async def one(board: Board) -> Listing | None:
         async with semaphore:
             try:
                 return await fetch_board(client, board, keywords)
@@ -205,4 +221,12 @@ async def fetch(
                 return None
 
     results = await asyncio.gather(*(one(b) for b in boards))
-    return [j for r in results if r for j in r], sum(r is None for r in results)
+    jobs = [job for listing in results if listing is not None for job in listing.jobs]
+    failures = sum(listing is None for listing in results)
+    open_ids: dict[str, set[str]] = {}
+    for board, listing in zip(boards, results, strict=True):
+        if listing is None or listing.observed_ids is None:
+            return SourceFetch(jobs, failures, {})
+        if listing.observed_ids:
+            open_ids.setdefault(board.ats, set()).update(listing.observed_ids)
+    return SourceFetch(jobs, failures, open_ids)

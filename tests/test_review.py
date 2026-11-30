@@ -78,6 +78,28 @@ def test_load_merges_proposals_and_counts_this_reviewers_progress(files):
     assert third["proposal"] is None and first["number"] == 1
 
 
+def test_proposals_can_lag_behind_the_dataset(files):
+    dataset, proposals, labels = files
+    current = json.loads(proposals.read_text(encoding="utf-8"))
+    stale = current | {"id": "getonbrd:removed"}
+    proposals.write_text(json.dumps(stale) + "\n" + json.dumps(current) + "\n", encoding="utf-8")
+
+    rows = load(dataset, proposals, labels, "ana")["rows"]
+
+    assert [row["id"] for row in rows] == ["getonbrd:0", "getonbrd:1", "getonbrd:2"]
+    assert rows[0]["proposal"]["labels"] == current["labels"]
+    assert rows[1]["proposal"] is None
+
+
+def test_duplicate_proposal_ids_are_rejected(files):
+    dataset, proposals, labels = files
+    line = proposals.read_text(encoding="utf-8")
+    proposals.write_text(line * 2, encoding="utf-8")
+
+    with pytest.raises(ValueError, match=r"Duplicate proposal.*getonbrd:0"):
+        load(dataset, proposals, labels, "ana")
+
+
 def test_load_shows_only_the_range_and_only_own_saved_labels(files):
     saved(files, "ana", "getonbrd:1", ACCEPTED | {"seniority": "lead"})
     saved(files, "beto", "getonbrd:2", ACCEPTED | {"seniority": "junior"})

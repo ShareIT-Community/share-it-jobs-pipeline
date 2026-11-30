@@ -4,6 +4,8 @@ Weekly curated tech job offers for the [Share IT](https://share-it.tech) communi
 
 Share IT is a non-profit tech community, mostly from Argentina. Members asked for job offers, and not everyone speaks conversational English, so the board mixes Spanish and English offers (by default up to 6 in Spanish and 4 in English out of 10).
 
+Here to evaluate the project? Start with [Run it locally](#run-it-locally), then follow [Evaluation](#evaluation). You can review offers without an API key.
+
 ## How it works
 
 ```mermaid
@@ -36,16 +38,27 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 
 ## Run it locally
 
+Install [Git](https://git-scm.com/downloads/) and [uv](https://docs.astral.sh/uv/getting-started/installation/). Make sure you have access to the repository. Run these commands in PowerShell, Bash, or Zsh:
+
+```sh
+git clone https://github.com/ShareIT-Community/share-it-jobs-pipeline.git
+cd share-it-jobs-pipeline
+uv sync --locked
+```
+
+The repo pins Python 3.12; uv can install it if needed. Run the remaining commands from the repository root.
+
+**Verify the setup without credentials:** the first command runs the tests with fixtures; the second fetches live offers and prints a preview without publishing. On a fresh checkout, neither needs a `.env` file or a running backend.
+
 ```bash
-uv sync
-uv run python -m pipeline --dry-run          # prints the top 10, publishes nothing
+uv run pytest
 uv run python -m pipeline --dry-run --limit 5
 ```
 
-To publish against a local backend (`share-it-web-backend` with `JOBS_API_KEY` set):
+To publish against a local backend, set `DRY_RUN=false`, `BACKEND_BASE_URL=http://localhost:8000`, and `BACKEND_API_KEY` in your local `.env`. Use the same value as the local backend's `JOBS_API_KEY`, not a production key. Then run:
 
 ```bash
-DRY_RUN=false BACKEND_BASE_URL=http://localhost:8000 BACKEND_API_KEY=<same as JOBS_API_KEY> uv run python -m pipeline
+uv run python -m pipeline
 ```
 
 With Docker (the same image Railway runs):
@@ -55,10 +68,9 @@ docker build -t shareit-jobs-pipeline .
 docker run --rm -e DRY_RUN=true shareit-jobs-pipeline
 ```
 
-Checks (no network: tests use recorded fixtures and respx; CI runs them plus the Docker build on pushes to `main` and on every pull request):
+Additional checks (CI runs these, the tests, and the Docker build on pushes to `main` and on every pull request):
 
 ```bash
-uv run pytest
 uv run ruff check . && uv run ruff format --check .
 uv run pyright
 ```
@@ -105,21 +117,61 @@ the configured Langfuse instance, including during dry runs.
 
 ## Evaluation
 
-1. **Build a draft snapshot** from the repository root with
-   `MAX_AGE_DAYS=30 uv run python -m evals.build_dataset --limit 80` (the default 7-day window yields only about 27 offers). This fetches real offers, applies the
-   pipeline's filters and dedupe, and spreads the sample across sources and languages. It
-   writes `evals/dataset.jsonl` with the original descriptions, without calling an LLM.
-   Rebuilding refreshes drafts but keeps every reviewed row, even if it is no longer sampled.
-2. **Label the rows as a team** following [docs/labeling-guide.md](docs/labeling-guide.md):
-   each person runs `uv run python -m evals.review --reviewer <name> --rows <ranges>`, which
-   shows each offer next to the proposed labels and their evidence and saves to that person's
-   own `evals/labels/<name>.jsonl` (no git conflicts). Then
-   `uv run python -m evals.merge_labels` marks agreed rows `reviewed: true` in
-   `evals/dataset.jsonl`, lists disagreements, and reports agreement (Cohen's kappa for
-   `relevant`).
-3. **Run an evaluation** with `uv run python -m evals.run_evals --model provider/model:free`
-   and an `OPENROUTER_API_KEY`. Omit `--model` to use `LLM_MODEL`; no fallback is used, so
-   results belong to the requested model ID.
+**Do not share an existing `.env` or a production API key.** Share this guide and the team's row assignments instead. Here is what each credential is for:
+
+| Credential | When it is needed | Where to get it |
+| --- | --- | --- |
+| `OPENROUTER_API_KEY` | Required to generate new model predictions. Not needed for human review or merging labels. | Sign in to [OpenRouter API Keys](https://openrouter.ai/keys), create a key for this evaluation, and copy it into your local `.env`. No separate OpenAI key is needed. |
+| `HIMALAYAS_API_KEY` | Optional for fetching live offers or rebuilding the snapshot. Not needed for the checked-in dataset. | [Himalayas developer signup](https://himalayas.app/signup/developer). |
+| `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` | Optional for pipeline tracing. Not needed for model evaluation. | [Langfuse project settings](https://langfuse.com/docs/api-and-data-platform/features/public-api#authentication). |
+| `BACKEND_API_KEY` | Only for publishing jobs. Not needed for any evaluation step. | A dedicated backend environment's `JOBS_API_KEY`. Leave it blank for evaluation. |
+
+### 1. Review and merge labels (no key)
+
+Use the checked-in `evals/dataset.jsonl` and `evals/proposals.jsonl`; do not rebuild them before labeling. Follow the [labeling guide](docs/labeling-guide.md#the-workflow) to create your branch, review the shared rows first, and submit your own label file in a pull request. For example, Kani starts with:
+
+```sh
+uv run python -m evals.review --reviewer kani --rows 67-80
+```
+
+If the browser does not open automatically, go to [http://127.0.0.1:8765](http://127.0.0.1:8765). The review page saves to `evals/labels/<name>.jsonl`. Include only that file in your pull request.
+
+Once the label pull requests are merged, the coordinator runs this command on a separate branch and opens a pull request for the updated dataset:
+
+```sh
+uv run python -m evals.merge_labels
+```
+
+The merge marks a row as `reviewed: true` when one person labeled it or all its reviewers agree. It reports disagreements for the team to resolve. The checked-in snapshot starts with drafts; until there are reviewed rows, there are no model-quality metrics to interpret.
+
+### 2. Configure OpenRouter (only for model predictions)
+
+If you don't already have a local `.env`, copy the template from the repository root:
+
+- macOS/Linux (Bash or Zsh): `cp .env.example .env`
+- Windows (PowerShell): `Copy-Item .env.example .env`
+
+Edit `OPENROUTER_API_KEY=` in `.env` and paste your own key after the equals sign. Keep `DRY_RUN=true` and leave the other keys blank. The application reads `.env` from the repository root; you do not need to source it. Git ignores `.env`; never commit or send it.
+
+To check that the key works before labels are merged, generate one prediction:
+
+```sh
+uv run python -m evals.run_evals --model openrouter/free --include-unreviewed --limit 1
+```
+
+This calls OpenRouter unless the prediction is already cached. A prediction on a draft verifies connectivity, not model quality: drafts never count toward metrics.
+
+### 3. Run the model evaluation
+
+After labels are merged, choose a specific `:free` model that supports tools from the [OpenRouter model catalog](https://openrouter.ai/models). Put its exact ID in `LLM_MODEL` in your local `.env`, then run on the reviewed rows:
+
+```sh
+uv run python -m evals.run_evals
+```
+
+You can override `LLM_MODEL` with `--model`. The runner does not try fallback models. Use a specific model ID for comparisons: [`openrouter/free`](https://openrouter.ai/openrouter/free) can route different rows to different models.
+
+The command prints a report and writes predictions (`.jsonl`) and metrics (`.metrics.json`) under `evals/results/`. Check reviewed-row coverage and failures before comparing scores. If you hit an [OpenRouter rate limit](https://openrouter.ai/docs/api/reference/limits), rerun the same command later; saved predictions are reused. See the [evaluation reference](docs/evaluation.md) for metric definitions and how to rebuild the snapshot when needed.
 
 | Label | What to record |
 | --- | --- |
@@ -130,10 +182,9 @@ the configured Langfuse instance, including during dry runs.
 | `ingles` | Required level: `basico`, `intermedio`, `avanzado`, or `desconocido`. |
 | `relevant` | `true` if this offer belongs in the community top 10; otherwise `false`. Leave `null` until decided. |
 
-Predictions and the printed metrics are saved under `evals/results/`. Rerun the same command
-after a rate limit to skip saved predictions and retry the rest. `--limit N` selects the first
-N eligible rows, including saved predictions. `--include-unreviewed` allows draft predictions
-for a smoke run but never includes them in metrics. Cached predictions are keyed by model, prompt and job, so a change to the job inputs, the prompt or the scoring profile re-predicts the affected rows on the next run.
+`--limit N` selects the first N eligible rows, including saved predictions. Cached predictions
+are keyed by model, prompt and job, so a change to the job inputs, the prompt or the scoring
+profile re-predicts the affected rows on the next run.
 
 Metrics use only reviewed rows. Accuracy uses exact field matches (including salary strings
 and `null`); stack precision, recall and F1 use case-insensitive tag sets pooled across offers.

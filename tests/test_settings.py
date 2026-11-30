@@ -56,3 +56,28 @@ def test_load_profile_reads_a_sample_and_fills_defaults(tmp_path: Path):
 
 def test_profile_defaults_split_the_top_between_spanish_and_english():
     assert Profile(getonbrd_categories=[]).language_quota == {"es": 6, "en": 4}
+
+
+@pytest.mark.parametrize(
+    ("field", "invalid"),
+    [
+        ("early_career_slots", -1),
+        ("language_quota", {"es": -1}),
+        ("max_per_company", 0),
+        ("max_per_company", -1),
+    ],
+)
+def test_profile_rejects_invalid_ranking_bounds(field, invalid):
+    with pytest.raises(ValueError, match=field):
+        Profile.model_validate({"getonbrd_categories": [], field: invalid})
+
+
+@pytest.mark.parametrize("cap", [None, 1])
+def test_profile_accepts_ranking_boundary_values(cap):
+    profile = Profile(
+        getonbrd_categories=[], early_career_slots=0, language_quota={"en": 0}, max_per_company=cap
+    )
+
+    assert profile.early_career_slots == 0
+    assert profile.language_quota == {"en": 0}
+    assert profile.max_per_company == cap

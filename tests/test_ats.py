@@ -26,7 +26,8 @@ def fixture(name: str):
 def fetch(boards: list[Board], keywords: list[str] = KEYWORDS):
     async def go():
         async with make_client() as client:
-            return await ats.fetch(client, boards, keywords)
+            result = await ats.fetch(client, boards, keywords)
+            return result.jobs, result.failed
 
     return asyncio.run(go())
 
