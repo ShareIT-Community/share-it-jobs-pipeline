@@ -109,8 +109,12 @@ the configured Langfuse instance, including during dry runs.
    pipeline's filters and dedupe, and spreads the sample across sources and languages. It
    writes `evals/dataset.jsonl` with the original descriptions, without calling an LLM.
    Rebuilding refreshes drafts but keeps every reviewed row, even if it is no longer sampled.
-2. **Review the labels by hand.** Read each `job.description` and correct the draft labels
-   below. Set `reviewed` to `true` only when all labels are checked; leave the job and ID unchanged.
+2. **Review the labels** with `uv run python -m evals.review` (opens http://127.0.0.1:8765).
+   It shows each offer next to the proposed labels in `evals/proposals.jsonl` and the quote
+   that supports each one; accept or correct them, choose `relevant`, and save (`a` accepts,
+   `y`/`x` set relevant). Saving validates the labels and marks the row `reviewed: true`.
+   Editing `evals/dataset.jsonl` by hand works too: correct the labels below, set `reviewed` to
+   `true` only when all labels are checked, and leave the job and ID unchanged.
 3. **Run an evaluation** with `uv run python -m evals.run_evals --model provider/model:free`
    and an `OPENROUTER_API_KEY`. Omit `--model` to use `LLM_MODEL`; no fallback is used, so
    results belong to the requested model ID.
@@ -159,6 +163,10 @@ run is visible. CI uses mocked responses; the real snapshot and model comparison
 - **No database of its own.** The backend already stores the offers, and its unique constraint makes reruns idempotent. A second database would only duplicate that state.
 - **No pgvector.** Ten offers a week are ranked with rules and, later, one LLM score. Similarity search is not needed at this volume.
 - **No scraping.** Only public APIs whose terms allow it; no LinkedIn, Indeed or Glassdoor, and no recruiter personal data.
+
+## Documentation
+
+Technical documentation for every module and feature, written for newcomers, is in [docs/README.md](docs/README.md).
 
 ## License
 
