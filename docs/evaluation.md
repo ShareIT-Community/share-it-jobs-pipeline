@@ -54,14 +54,26 @@ Labels (`Labels`, `dataset.py:15`):
 
 `evals/proposals.jsonl` holds one proposed label set per row, written by a stronger model (Claude) than the free models under test, so a model is never graded against its own answers. Each proposal carries `evidence`: a short quote from the description for `seniority`, `remoto_latam`, `salario` and `ingles`. Two rules were applied on top: remote Get on Board offers are `remoto_latam: si`, because the source is queried with `country_code=AR` and returns only offers open to Argentina; and "strong English" with no stated level is `ingles: desconocido`. Proposals are suggestions: they never count until a person saves the row.
 
-`uv run python -m evals.review [--port 8765]` (`evals/review.py`) serves a local page on 127.0.0.1 only. For each row it shows the offer and its description, the proposal with its evidence, and the rule-based draft for comparison (changed fields are highlighted). Saving validates the labels with the same `Labels` model, requires `relevant`, sets `reviewed: true` and rewrites `evals/dataset.jsonl` atomically (`write_dataset`), so a crash never truncates it. Keys: `a` accept and save, `y`/`x` relevant yes/no, `n`/`p` next/previous, `u` next unreviewed.
+Labeling is a team task; the rules for each field and for `relevant` are in the [labeling guide](labeling-guide.md).
+
+`uv run python -m evals.review --reviewer <name> [--rows 1-22,67-80] [--port 8765]` (`evals/review.py`) serves a local page on 127.0.0.1 only. It shows only the given rows (1-based, inclusive; all rows by default) and only this reviewer's own answers, never another reviewer's, so each judgement is independent. For each row it shows the offer and its description, the proposal with its evidence, and the rule-based draft for comparison (changed fields are highlighted). Saving validates the labels with the same `Labels` model, requires `relevant`, and appends one line to `evals/labels/<name>.jsonl` (`id`, `labels`, `reviewer`, `saved_at`); the last line per id wins. It never writes `evals/dataset.jsonl`, and each person writes only their own file, so several people can push their work without git conflicts. Keys: `a` accept and save, `y`/`x` relevant yes/no, `n`/`p` next/previous, `u` next unreviewed.
+
+`uv run python -m evals.merge_labels [--json]` (`evals/merge_labels.py`) turns the label files into the dataset, through `write_dataset` (atomic):
+
+- a row labelled by one reviewer, or by several who agree on every field (stack compared as case-insensitive sets), becomes `reviewed: true` with those labels and `reviewed_by: [names]`;
+- a row where reviewers disagree keeps its dataset values, stays `reviewed: false`, and is printed with each reviewer's value for each differing field, to be discussed; one reviewer then re-saves and the merge is run again;
+- rows nobody labelled are left as they are, so rows reviewed by hand in the file stay reviewed.
+
+It also prints how much reviewers agree (`evals/agreement.py`): the percent agreement per field over rows with two or more reviewers, and Cohen's kappa for `relevant` for each pair of reviewers with at least 5 shared rows. Kappa corrects raw agreement for the agreement two people would reach by chance: 1 is perfect, 0 is chance level; below about 0.6 the guide is not clear enough yet.
 
 ```mermaid
 flowchart LR
-    P["evals/proposals.jsonl<br/>(Claude, with evidence)"] --> R["evals.review page"]
+    P["evals/proposals.jsonl<br/>(Claude, with evidence)"] --> R["evals.review page<br/>--reviewer --rows"]
     D["evals/dataset.jsonl<br/>rule-based drafts"] --> R
-    R -->|"person accepts or corrects,<br/>sets relevant"| S["POST /api/rows<br/>validate with Labels"]
-    S -->|"reviewed: true,<br/>atomic rewrite"| D
+    R -->|"person accepts or corrects,<br/>sets relevant"| L["evals/labels/name.jsonl<br/>(one file per person)"]
+    L --> M["evals.merge_labels"]
+    M -->|"agreed: reviewed true,<br/>atomic rewrite"| D
+    M -->|"disagreements and<br/>kappa report"| T["team discussion"]
 ```
 
 ### How labels are drafted, and why `reviewed: true` matters
@@ -71,7 +83,7 @@ flowchart LR
 Hence:
 
 - **Metrics use only rows with `reviewed: true`** (`metrics.py:34`). Unreviewed rows are ignored even if they have predictions.
-- A row cannot be marked reviewed while `relevant` is `null` (`dataset.py:34-38`; loading the file fails with `Set relevant to true or false before marking a row reviewed`).
+- A row cannot be marked reviewed while `relevant` is `null` (`dataset.py:36-41`; loading the file fails with `Set relevant to true or false before marking a row reviewed`).
 - Rebuilding keeps every reviewed row and replaces the drafts (`merge`, `:31-34`). Because unreviewed rows are replaced, finish a batch and set `reviewed` before rebuilding, or you will lose labels you typed on unreviewed rows.
 - `--include-unreviewed` lets a smoke run produce predictions for drafts, but they never enter the metrics.
 

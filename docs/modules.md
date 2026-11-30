@@ -347,16 +347,30 @@ Pure functions (no I/O, no network).
 
 ### `evals/review.py` and `evals/review.html`
 
-A local web page to review labels (see [evaluation.md](evaluation.md#proposed-labels-and-the-review-page)). Standard library only (`http.server`), bound to 127.0.0.1.
+A local web page to label rows, one reviewer at a time (see [evaluation.md](evaluation.md#proposed-labels-and-the-review-page) and the [labeling guide](labeling-guide.md)). Standard library only (`http.server`), bound to 127.0.0.1.
 
-- `load(dataset, proposals)`: every dataset row plus its proposal from `evals/proposals.jsonl` (or `None`), and the progress counts.
-- `save(dataset, row_id, labels)`: validates `labels` with `Labels`, rebuilds the row as `DatasetRow(..., reviewed=True)` (which requires `relevant`), and rewrites the file with `write_dataset`. Unknown ids raise `KeyError`; invalid labels raise a pydantic `ValidationError`. A lock serializes saves because each one rewrites the whole file.
-- `make_handler(dataset, proposals)`: `GET /` serves `review.html`, `GET /api/rows` returns `load(...)`, `POST /api/rows` with `{"id", "labels"}` calls `save` and answers 400 with the validation message on bad input.
-- `review.html`: one page, no build step; it shows the saved labels for reviewed rows and the proposal otherwise, highlights fields that differ from the rule-based draft, and supports keyboard shortcuts.
+- `reviewer_name(text)` (`:29`): the `--reviewer` argparse type; a lowercase slug `[a-z0-9][a-z0-9-]*`.
+- `parse_rows(spec, total)` (`:37`): `--rows` such as `1-22,67-80`, 1-based and inclusive, into dataset indexes; all rows when empty; malformed or out-of-range specs raise `ValueError`.
+- `load(...)` (`:64`): the rows in range, each with its proposal from `evals/proposals.jsonl` and this reviewer's own saved labels (never another reviewer's), plus this reviewer's progress in the range.
+- `save(...)` (`:98`): validates the labels with `Labels` (`relevant` required) and appends one `LabelRecord` line to `evals/labels/<reviewer>.jsonl`. It never writes `evals/dataset.jsonl`. Ids outside the range or unknown are rejected.
+- `make_handler(dataset, proposals, labels_dir, reviewer, spec)` (`:131`): `GET /` serves `review.html`, `GET /api/rows` returns `load(...)`, `POST /api/rows` with `{"id", "labels"}` calls `save` and answers 400 with the validation message on bad input.
+- `review.html`: one page, no build step; shows the reviewer and range, the proposal or the reviewer's saved labels, highlights fields that differ from the rule-based draft, and supports keyboard shortcuts.
+
+### `evals/merge_labels.py` and `evals/agreement.py`
+
+- `merge_labels(dataset, labels_dir)` (`merge_labels.py:42`): reads every `evals/labels/*.jsonl` (`dataset.read_labels`: last line per id wins), then rewrites the dataset with `write_dataset`. Rows labelled by one reviewer, or by several who agree, become `reviewed: true` with `reviewed_by`; rows with a disagreement keep their values and `reviewed: false` and are reported; unlabelled rows are untouched. Running it twice gives the same file.
+- `render(report)` (`:78`) prints the report; `--json` prints it as JSON.
+- `agreement.disagreements(by_reviewer)` (`agreement.py:17`): the fields where reviewers differ, with each value; stack is compared as a case-insensitive set.
+- `agreement.field_agreement(rows)` (`:26`): percent agreement per field over rows with two or more reviewers (`None` when there are none).
+- `agreement.cohen_kappa(a, b)` (`:39`): kappa for two reviewers' `relevant` answers; `None` when chance agreement is 1 (both answered one constant value), where kappa is undefined. The merge reports it only for pairs with at least `MIN_SHARED` (5) shared rows.
 
 ### `evals/proposals.jsonl`
 
 Proposed labels with evidence quotes, one line per dataset id. Read only by the review page; metrics never read it.
+
+### `evals/labels/`
+
+One append-only file per reviewer (`<name>.jsonl`), written by the review page and read by `merge_labels`. `DatasetRow.reviewed_by` records who labelled each reviewed row.
 
 ### `evals/dataset.jsonl` and `evals/results/`
 

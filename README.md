@@ -110,12 +110,13 @@ the configured Langfuse instance, including during dry runs.
    pipeline's filters and dedupe, and spreads the sample across sources and languages. It
    writes `evals/dataset.jsonl` with the original descriptions, without calling an LLM.
    Rebuilding refreshes drafts but keeps every reviewed row, even if it is no longer sampled.
-2. **Review the labels** with `uv run python -m evals.review` (opens http://127.0.0.1:8765).
-   It shows each offer next to the proposed labels in `evals/proposals.jsonl` and the quote
-   that supports each one; accept or correct them, choose `relevant`, and save (`a` accepts,
-   `y`/`x` set relevant). Saving validates the labels and marks the row `reviewed: true`.
-   Editing `evals/dataset.jsonl` by hand works too: correct the labels below, set `reviewed` to
-   `true` only when all labels are checked, and leave the job and ID unchanged.
+2. **Label the rows as a team** following [docs/labeling-guide.md](docs/labeling-guide.md):
+   each person runs `uv run python -m evals.review --reviewer <name> --rows <ranges>`, which
+   shows each offer next to the proposed labels and their evidence and saves to that person's
+   own `evals/labels/<name>.jsonl` (no git conflicts). Then
+   `uv run python -m evals.merge_labels` marks agreed rows `reviewed: true` in
+   `evals/dataset.jsonl`, lists disagreements, and reports agreement (Cohen's kappa for
+   `relevant`).
 3. **Run an evaluation** with `uv run python -m evals.run_evals --model provider/model:free`
    and an `OPENROUTER_API_KEY`. Omit `--model` to use `LLM_MODEL`; no fallback is used, so
    results belong to the requested model ID.

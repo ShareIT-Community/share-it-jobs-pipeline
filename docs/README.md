@@ -19,6 +19,7 @@ Everything here was written against the code in this repository. File references
 | [evaluation.md](evaluation.md) | The `evals/` harness: dataset format, labels, metrics with worked examples, how to run and compare models. |
 | [configuration.md](configuration.md) | Every environment variable and every `config/profile.yaml` key, with defaults and effects. |
 | [operations.md](operations.md) | Running locally, dry run versus publish, Docker, CI, the Railway cron job, failure behaviour and safety rules. |
+| [labeling-guide.md](labeling-guide.md) | For the team members who label the evaluation rows: the workflow, who labels what, and the rules for `relevant` and every field. |
 | [glossary.md](glossary.md) | Plain-language definitions of every technical term used in these pages. |
 
 ## Suggested reading order for beginners
@@ -30,6 +31,7 @@ Everything here was written against the code in this repository. File references
 5. [configuration.md](configuration.md) and [operations.md](operations.md): how to run it safely.
 6. [llm.md](llm.md) and [observability.md](observability.md): the AI engineering part.
 7. [evaluation.md](evaluation.md): how to measure whether the AI part is any good.
+   Labeling the dataset? Read [labeling-guide.md](labeling-guide.md).
 8. [modules.md](modules.md): the file-by-file reference, to read next to the code.
 
 The project's top-level [README](../README.md) is the short operator's guide and [ROADMAP](../ROADMAP.md) lists what is done and pending.

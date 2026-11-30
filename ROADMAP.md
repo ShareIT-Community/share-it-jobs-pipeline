@@ -19,7 +19,7 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 These need a person; everything else in this file can be done without one.
 
-1. **Review the eval labels:** run `uv run python -m evals.review` and go through the 80 rows: check each proposal against its evidence, correct it if needed, and choose `relevant` (would this offer belong in the community's top 10?). Saving marks the row reviewed. Metrics count only reviewed rows; rebuilding the dataset keeps them.
+1. **Label the eval rows with the team** following `docs/labeling-guide.md`: everyone labels the shared rows 67-80, rows 1-66 are split; each person runs `uv run python -m evals.review --reviewer <name> --rows <ranges>` and pushes their `evals/labels/<name>.jsonl`; then run `uv run python -m evals.merge_labels`, discuss the disagreements, and re-run it. If kappa for `relevant` is under about 0.6, improve the guide before labeling the rest.
 2. **Model comparison** (after step 1): pick 2 or 3 free OpenRouter models and run `uv run python -m evals.run_evals --model <id>` for each; the free plan's daily request limit may need several days for 80 rows. The numbers go in the README.
 3. **Decide the default ranking** with those numbers: keep `RANK_BY=date` or switch to `score` (one LLM call per candidate, up to `LLM_MAX_CANDIDATES`).
 4. **Phase 4, when you decide to publish:** push the three repositories, open the pull requests, and set on Railway `JOBS_API_KEY` (backend) and, for this cron service, `DRY_RUN=false`, `BACKEND_API_KEY`, `HIMALAYAS_API_KEY`, `OPENROUTER_API_KEY`, `LANGFUSE_*` and `RANK_BY`.
