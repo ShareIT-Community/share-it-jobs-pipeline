@@ -48,9 +48,9 @@ Key combinations:
 | --- | --- | --- | --- |
 | `country_code` | string | `AR` | Passed to Get on Board and Himalayas as the country the offer must be open to. Also given to the LLM as part of the scoring profile. |
 | `getonbrd_categories` | list of strings | required | Get on Board category ids to read (`programming`, `data-science-analytics`, ...). One request series per category. The list of valid ids is at https://www.getonbrd.com/api/v0/categories. |
-| `language_quota` | map language to int | `{es: 6, en: 4}` | Up to this many offers per language in the top N; any shortfall is filled by other offers. |
-| `early_career_slots` | int | `0` (profile sets `3`) | Slots reserved first for trainee, junior and semi-senior offers, when they exist. |
-| `max_per_company` | int or null | `null` (profile sets `2`) | At most this many offers per company, unless the others cannot fill the top N. Case-insensitive company match. |
+| `language_quota` | map language to nonnegative integer | `{es: 6, en: 4}` | Up to this many offers per language in the top N; any shortfall is filled by other offers. |
+| `early_career_slots` | nonnegative integer | `0` (profile sets `3`) | Slots reserved first for trainee, junior and semi-senior offers, when they exist. |
+| `max_per_company` | positive integer or null | `null` (profile sets `2`) | At most this many offers per company, unless the others cannot fill the top N. Case-insensitive company match. Use `null` for no cap. |
 | `exclude_words` | list of strings | `[]` | An offer is dropped if any word appears (as a substring, case-insensitive) in `"<title> <location>"`. |
 | `ats_boards` | list of `{ats, slug, company}` | `[]` | Company boards to read. `ats` is `greenhouse`, `lever` or `ashby`. `company` is the name shown on the website. |
 | `himalayas_seniority` | list of strings | `[]` (profile sets `[Entry-level]`) | Himalayas levels to fetch (`Entry-level`, `Mid-level`, `Senior`, ...). Empty list turns Himalayas off. |
