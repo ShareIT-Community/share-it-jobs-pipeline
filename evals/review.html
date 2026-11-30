@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Label review</title>
+<style>
+  :root {
+    --bg: #fafaf9; --panel: #ffffff; --text: #1c1917; --muted: #57534e; --line: #e7e5e4;
+    --accent: #2563eb; --ok: #15803d; --bad: #b91c1c; --diff: #fef3c7; --chip: #eef2ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c0a09; --panel: #1c1917; --text: #f5f5f4; --muted: #a8a29e; --line: #292524;
+      --accent: #60a5fa; --ok: #4ade80; --bad: #f87171; --diff: #422006; --chip: #1e293b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 1; background: var(--panel); border-bottom: 1px solid var(--line);
+           padding: 10px 16px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  progress { width: 180px; height: 10px; accent-color: var(--accent); }
+  main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr); gap: 16px; padding: 16px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; }
+  h1 { font-size: 1.15rem; margin: 0 0 4px; }
+  .meta { color: var(--muted); font-size: .9rem; }
+  .desc { white-space: pre-wrap; max-height: 70vh; overflow: auto; margin-top: 12px; padding-top: 12px;
+          border-top: 1px solid var(--line); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .field.changed select, .field.changed input { background: var(--diff); }
+  .evidence { color: var(--muted); font-size: .85rem; font-style: italic; margin-top: 2px; }
+  .draft { color: var(--muted); font-size: .8rem; }
+  select, input[type=text] { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+                              background: var(--panel); color: var(--text); font: inherit; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .chip { background: var(--chip); border-radius: 999px; padding: 2px 4px 2px 10px; display: inline-flex; gap: 4px; align-items: center; }
+  .chip button { border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 1rem; line-height: 1; }
+  button.btn { border: 1px solid var(--line); background: var(--panel); color: var(--text); border-radius: 6px;
+               padding: 6px 12px; cursor: pointer; font: inherit; }
+  button.btn:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .relevant button[aria-pressed=true].yes { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .relevant button[aria-pressed=true].no { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .status { min-height: 1.5em; margin-top: 8px; }
+  .status.error { color: var(--bad); } .status.ok { color: var(--ok); }
+  .badge { font-size: .8rem; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line); }
+  .badge.done { color: var(--ok); border-color: var(--ok); }
+  kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-size: .8rem; }
+  .help { color: var(--muted); font-size: .85rem; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <strong>Label review</strong>
+  <progress id="progress" max="1" value="0" aria-label="Reviewed rows"></progress>
+  <span id="count"></span>
+  <button class="btn" id="prev">← Prev</button>
+  <span id="position"></span>
+  <button class="btn" id="next">Next →</button>
+  <button class="btn" id="unreviewed">Next unreviewed</button>
+  <span class="help"><kbd>a</kbd> accept &amp; save · <kbd>y</kbd>/<kbd>x</kbd> relevant yes/no · <kbd>n</kbd>/<kbd>p</kbd> next/prev · <kbd>u</kbd> next unreviewed</span>
+</header>
+<main>
+  <section aria-label="Offer">
+    <h1 id="title"></h1>
+    <div class="meta" id="meta"></div>
+    <div class="desc" id="desc"></div>
+  </section>
+  <section aria-label="Labels">
+    <form id="form" autocomplete="off">
+      <div class="field" data-field="seniority"><label for="seniority">Seniority</label>
+        <select id="seniority"><option>junior</option><option>semi-senior</option><option>senior</option><option>lead</option><option>desconocido</option></select>
+        <div class="evidence"></div><div class="draft"></div></div>
+      <div class="field" data-field="stack"><label for="stack-input">Stack</label>
+        <div class="chips" id="chips"></div>
+        <input type="text" id="stack-input" placeholder="Add a technology and press Enter (comma-separated works)">
+        <div class="draft"></div></div>
+      <div class="field" data-field="remoto_latam"><label for="remoto_latam">Remote from LatAm (remoto_latam)</label>
+        <select id="remoto_latam"><option>si</option><option>no</option><option>desconocido</option></select>
+        <div class="evidence"></div><div class="draft"></div></div>
+      <div class="field" data-field="salario"><label for="salario">Salary (salario) — empty means none in the text</label>
+        <input type="text" id="salario">
+        <div class="evidence"></div><div class="draft"></div></div>
+      <div class="field" data-field="ingles"><label for="ingles">Required English (ingles)</label>
+        <select id="ingles"><option>basico</option><option>intermedio</option><option>avanzado</option><option>desconocido</option></select>
+        <div class="evidence"></div><div class="draft"></div></div>
+      <div class="field relevant"><label>Relevant for the community top 10?</label>
+        <button type="button" class="btn yes" id="rel-yes" aria-pressed="false">Yes</button>
+        <button type="button" class="btn no" id="rel-no" aria-pressed="false">No</button></div>
+      <button type="submit" class="btn primary">Save and next</button>
+      <div class="status" id="status" role="status"></div>
+    </form>
+  </section>
+</main>
+<script>
+const SELECTS = ["seniority", "remoto_latam", "ingles"];
+let rows = [], progress = {reviewed: 0, total: 0}, index = 0, stack = [], relevant = null;
+const $ = (id) => document.getElementById(id);
+
+function source(row) {
+  // Reviewed rows show what was saved; otherwise the proposal, falling back to the draft.
+  return row.reviewed || !row.proposal ? row.labels : row.proposal.labels;
+}
+
+function render() {
+  const row = rows[index]; if (!row) return;
+  const job = row.job, start = source(row);
+  $("title").textContent = job.title;
+  $("meta").innerHTML = "";
+  const parts = [job.company, job.location, job.modality, job.language, job.salary ? "source salary: " + job.salary : null, row.id];
+  $("meta").append(parts.filter(Boolean).join(" · "), " · ");
+  const link = Object.assign(document.createElement("a"), {href: job.url, target: "_blank", rel: "noopener", textContent: "open offer"});
+  $("meta").append(link, " ");
+  const badge = Object.assign(document.createElement("span"), {className: "badge" + (row.reviewed ? " done" : ""), textContent: row.reviewed ? "reviewed" : "draft"});
+  $("meta").append(badge);
+  $("desc").textContent = job.description || "(no description)";
+  $("desc").scrollTop = 0;
+  for (const name of SELECTS) $(name).value = start[name];
+  $("salario").value = start.salario ?? "";
+  stack = [...start.stack];
+  relevant = row.labels.relevant;
+  const evidence = row.proposal ? row.proposal.evidence || {} : {};
+  for (const el of document.querySelectorAll(".field[data-field]")) {
+    const name = el.dataset.field, ev = el.querySelector(".evidence"), draft = el.querySelector(".draft");
+    if (ev) ev.textContent = evidence[name] ? "“" + evidence[name] + "”" : "";
+    const d = row.labels[name];
+    draft.textContent = row.reviewed ? "" : "rule-based draft: " + (Array.isArray(d) ? d.join(", ") || "none" : d ?? "null");
+  }
+  renderStack(); renderRelevant(); markChanges();
+  $("position").textContent = (index + 1) + " / " + rows.length;
+  $("count").textContent = progress.reviewed + "/" + progress.total + " reviewed";
+  $("progress").max = progress.total || 1; $("progress").value = progress.reviewed;
+  setStatus("");
+}
+
+function renderStack() {
+  const box = $("chips"); box.innerHTML = "";
+  stack.forEach((tech, i) => {
+    const chip = Object.assign(document.createElement("span"), {className: "chip", textContent: tech});
+    const x = Object.assign(document.createElement("button"), {type: "button", textContent: "×", title: "Remove " + tech});
+    x.setAttribute("aria-label", "Remove " + tech);
+    x.onclick = () => { stack.splice(i, 1); renderStack(); markChanges(); };
+    chip.append(x); box.append(chip);
+  });
+}
+
+function renderRelevant() {
+  $("rel-yes").setAttribute("aria-pressed", relevant === true);
+  $("rel-no").setAttribute("aria-pressed", relevant === false);
+}
+
+function markChanges() {
+  // Highlight fields where the current value differs from the rule-based draft.
+  const row = rows[index]; if (!row || row.reviewed) return;
+  const now = current();
+  for (const el of document.querySelectorAll(".field[data-field]")) {
+    const name = el.dataset.field;
+    el.classList.toggle("changed", JSON.stringify(now[name]) !== JSON.stringify(row.labels[name]));
+  }
+}
+
+function current() {
+  const salary = $("salario").value.trim();
+  return {seniority: $("seniority").value, stack: [...stack], remoto_latam: $("remoto_latam").value,
+          salario: salary || null, ingles: $("ingles").value, relevant};
+}
+
+function addStack(text) {
+  for (const tech of text.split(",").map(t => t.trim()).filter(Boolean)) {
+    if (!stack.some(s => s.toLowerCase() === tech.toLowerCase())) stack.push(tech);
+  }
+  renderStack(); markChanges();
+}
+
+function setStatus(text, kind) { $("status").textContent = text; $("status").className = "status " + (kind || ""); }
+
+async function save() {
+  if (relevant === null) { setStatus("Choose Yes or No for relevant before saving.", "error"); return; }
+  const pending = $("stack-input").value.trim(); if (pending) { addStack(pending); $("stack-input").value = ""; }
+  const row = rows[index], labels = current();
+  const res = await fetch("/api/rows", {method: "POST", headers: {"Content-Type": "application/json"},
+                                         body: JSON.stringify({id: row.id, labels})});
+  const data = await res.json();
+  if (!res.ok) { setStatus(data.error, "error"); return; }
+  row.labels = labels; row.reviewed = true; progress = data;
+  goUnreviewed(true);
+}
+
+function go(i) { index = Math.max(0, Math.min(rows.length - 1, i)); render(); }
+function goUnreviewed(afterSave) {
+  const order = [...rows.keys()].map(k => (index + 1 + k) % rows.length);
+  const next = order.find(i => !rows[i].reviewed);
+  if (next === undefined) { render(); setStatus("All rows reviewed.", "ok"); return; }
+  go(next); if (afterSave) setStatus("Saved.", "ok");
+}
+
+$("form").onsubmit = (e) => { e.preventDefault(); save(); };
+$("prev").onclick = () => go(index - 1);
+$("next").onclick = () => go(index + 1);
+$("unreviewed").onclick = () => goUnreviewed(false);
+$("rel-yes").onclick = () => { relevant = true; renderRelevant(); };
+$("rel-no").onclick = () => { relevant = false; renderRelevant(); };
+for (const name of [...SELECTS, "salario"]) $(name).addEventListener("input", markChanges);
+$("stack-input").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); addStack(e.target.value); e.target.value = ""; }
+});
+document.addEventListener("keydown", (e) => {
+  if (e.target.matches("input, select, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const actions = {a: save, n: () => go(index + 1), p: () => go(index - 1), u: () => goUnreviewed(false),
+                   y: () => $("rel-yes").click(), x: () => $("rel-no").click()};
+  if (actions[e.key]) { e.preventDefault(); actions[e.key](); }
+});
+
+fetch("/api/rows").then(r => r.json()).then(data => {
+  rows = data.rows; progress = data.progress;
+  const first = rows.findIndex(r => !r.reviewed);
+  go(first === -1 ? 0 : first);
+});
+</script>
+</body>
+</html>
