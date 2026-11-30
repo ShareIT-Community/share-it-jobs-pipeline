@@ -22,11 +22,13 @@ from pipeline.settings import Profile
 
 if TYPE_CHECKING:
     from langfuse import Langfuse, LangfuseSpan
+    from openai.types.chat import ChatCompletionMessageParam
 
 log = logging.getLogger(__name__)
 
 BASE_URL = "https://openrouter.ai/api/v1"
 VALIDATION_RETRIES = 2  # 3 attempts; on the free plan failed attempts count for the daily limit
+EXTRACTION_VALIDATION_VERSION = 1  # Bump when validation behavior changes without a schema change.
 MAX_INPUT_CHARS = 6000  # the description's start holds the role and requirements
 TIMEOUT = 60.0  # free models can be slow
 ENGLISH_NOTE = "La postulación es en inglés."
@@ -78,6 +80,23 @@ def _record_failure(span: LangfuseSpan | None, reason: str) -> None:
             span.update(output={"reason": reason})
 
 
+def extraction_input(
+    job: RawJob, prompt: str
+) -> tuple[list[ChatCompletionMessageParam], dict[str, str]]:
+    description = job.description[:MAX_INPUT_CHARS]
+    messages: list[ChatCompletionMessageParam] = [
+        {"role": "system", "content": prompt},
+        {
+            "role": "user",
+            "content": f"Puesto: {job.title}\nEmpresa: {job.company}\n"
+            f"Ubicación: {job.location}\nModalidad: {job.modality}\n"
+            f"Idioma de la oferta: {job.language}\n\n"
+            f"Descripción:\n{description}",
+        },
+    ]
+    return messages, {"title": job.title, "description": description}
+
+
 async def extraction_of(
     client: instructor.AsyncInstructor,
     job: RawJob,
@@ -87,23 +106,14 @@ async def extraction_of(
     span: LangfuseSpan | None = None,
 ) -> Extraction | None:
     """A validated extraction, or None when every attempt failed."""
-    description = job.description[:MAX_INPUT_CHARS]
+    messages, context = extraction_input(job, prompt)
     try:
         return await client.create(
             model=model,
             response_model=Extraction,
             max_retries=VALIDATION_RETRIES,
-            context={"title": job.title, "description": description},
-            messages=[
-                {"role": "system", "content": prompt},
-                {
-                    "role": "user",
-                    "content": f"Puesto: {job.title}\nEmpresa: {job.company}\n"
-                    f"Ubicación: {job.location}\nModalidad: {job.modality}\n"
-                    f"Idioma de la oferta: {job.language}\n\n"
-                    f"Descripción:\n{description}",
-                },
-            ],
+            context=context,
+            messages=messages,
             # OpenRouter tries these in order when `model` fails or is unavailable.
             extra_body={"models": fallbacks} if fallbacks else None,
         )

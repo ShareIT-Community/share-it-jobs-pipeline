@@ -10,6 +10,7 @@ from evals.build_dataset import build, draft, merge, sample
 from evals.dataset import DatasetRow, Labels, Prediction, read_jsonl, write_dataset
 from evals.metrics import evaluate
 from evals.run_evals import model_filename, run
+from pipeline import extract
 from pipeline.settings import Profile
 from tests.conftest import GETONBRD_URL, NOW, job
 from tests.test_extract import GOOD, answer
@@ -288,6 +289,35 @@ def test_cached_predictions_are_reused_only_while_prompt_and_job_match(settings,
     )
     asyncio.run(run(settings, "some/model", dataset, results))
     assert len(llm.requests) == 3
+
+
+@pytest.mark.parametrize(
+    ("protocol_attribute", "changed_value"),
+    [
+        ("MAX_INPUT_CHARS", 24),
+        ("VALIDATION_RETRIES", 1),
+        ("EXTRACTION_VALIDATION_VERSION", 99),
+    ],
+)
+def test_cache_refreshes_when_the_extraction_protocol_changes(
+    settings, llm, tmp_path, monkeypatch, protocol_attribute, changed_value
+):
+    dataset = tmp_path / "dataset.jsonl"
+    results = tmp_path / "results"
+    row = draft(job(description="Original description with a tail that can be truncated"))
+    row.labels.relevant = True
+    row.reviewed = True
+    write_dataset(dataset, [row])
+    settings.OPENROUTER_API_KEY = "fake-key"
+    llm.responses = [answer(GOOD)] * 2
+
+    asyncio.run(run(settings, "some/model", dataset, results))
+    monkeypatch.setattr(extract, protocol_attribute, changed_value, raising=False)
+    asyncio.run(run(settings, "some/model", dataset, results))
+
+    assert len(llm.requests) == 2
+    if protocol_attribute == "MAX_INPUT_CHARS":
+        assert llm.bodies()[-1]["messages"][1]["content"].endswith(row.job.description[:24])
 
 
 def test_predictions_without_a_key_are_predicted_again(settings, llm, tmp_path):

@@ -11,7 +11,7 @@ from typing import Any
 from evals.dataset import DATASET, RESULTS, DatasetRow, Prediction, read_jsonl
 from evals.metrics import evaluate
 from pipeline import extract
-from pipeline.models import RawJob
+from pipeline.models import Extraction, RawJob
 from pipeline.settings import Settings, load_profile
 
 
@@ -22,7 +22,13 @@ def model_filename(model: str) -> str:
 
 
 def prediction_key(model: str, prompt: str, job: RawJob) -> str:
-    parts = [model, prompt, job.model_dump_json(), job.description]
+    parts = (
+        model,
+        extract.extraction_input(job, prompt),
+        Extraction.model_json_schema(),
+        extract.VALIDATION_RETRIES,
+        extract.EXTRACTION_VALIDATION_VERSION,
+    )
     return sha256(json.dumps(parts).encode()).hexdigest()
 
 
