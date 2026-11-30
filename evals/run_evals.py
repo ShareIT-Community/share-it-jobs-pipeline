@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from evals.dataset import DATASET, RESULTS, DatasetRow, Prediction, read_jsonl
-from evals.metrics import evaluate
+from evals.metrics import evaluate, replay_ranking_policy
 from pipeline import extract
 from pipeline.models import Extraction, RawJob
 from pipeline.settings import Settings, load_profile
@@ -88,6 +88,13 @@ async def run(
         "model": model,
         "rate_limited": limited,
         **evaluate(rows, predictions, profile, failed_ids=failed_ids),
+        "ranking_policy_replay": replay_ranking_policy(
+            rows,
+            predictions,
+            profile,
+            top_n=settings.TOP_N,
+            score_candidate_limit=settings.LLM_MAX_CANDIDATES,
+        ),
     }
     (results_dir / f"{name}.metrics.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"

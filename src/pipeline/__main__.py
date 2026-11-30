@@ -22,7 +22,7 @@ from pipeline.fetch import fetch_all
 from pipeline.http import make_client
 from pipeline.models import RawJob
 from pipeline.publish import list_published, prune, publish
-from pipeline.rank import rank
+from pipeline.rank import rank, score_candidates
 from pipeline.settings import Settings, load_profile
 from pipeline.sources import himalayas
 
@@ -112,10 +112,7 @@ async def _run(
             return [by_key.get((j.source, j.external_id), j) for j in jobs]
 
         if by_score:
-            candidates = sorted(candidates, key=lambda j: j.published_at, reverse=True)[
-                : settings.LLM_MAX_CANDIDATES
-            ]
-            candidates = await enrich(candidates)
+            candidates = await enrich(score_candidates(candidates, settings.LLM_MAX_CANDIDATES))
         top = rank(
             candidates,
             limit,

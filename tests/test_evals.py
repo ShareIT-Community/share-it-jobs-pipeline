@@ -265,6 +265,50 @@ def test_runner_saves_resumes_and_stops_on_rate_limit(settings, llm, tmp_path):
     assert len(read_jsonl(results / f"{filename}.jsonl", Prediction)) == 5
 
 
+@pytest.mark.parametrize(
+    ("candidate_limit", "scored_candidates", "model_precision"), [(4, 2, 1 / 3), (10, 3, 0.0)]
+)
+def test_runner_replays_ranking_with_the_production_cutoff_and_unscored_fallback(
+    settings, llm, tmp_path, candidate_limit, scored_candidates, model_precision
+):
+    dataset = tmp_path / "dataset.jsonl"
+    rows = [
+        DatasetRow(
+            id=f"getonbrd:{i}",
+            job=job(external_id=str(i), published_at=NOW + timedelta(minutes=i)),
+            labels=Labels(relevant=i == 4),
+            reviewed=True,
+        )
+        for i in range(5)
+    ]
+    write_dataset(dataset, rows)
+    settings.TOP_N = 3
+    settings.LLM_MAX_CANDIDATES = candidate_limit
+    settings.OPENROUTER_API_KEY = "fake-key"
+    llm.responses = [
+        answer(GOOD, score=10),
+        answer(GOOD, score=5),
+        answer(GOOD, score=4),
+        httpx2.Response(500),
+        httpx2.Response(500),
+    ]
+
+    report = asyncio.run(run(settings, "some/model", dataset, tmp_path / "results"))
+
+    assert report["precision_at_10"] == {"model": 0.0, "date": 0.0}
+    assert report["ranking_policy_replay"] == {
+        "reviewed_candidates": 5,
+        "score_candidate_limit": candidate_limit,
+        "score_candidates": min(candidate_limit, 5),
+        "score_candidates_with_predictions": scored_candidates,
+        "top_n": 3,
+        "date_selected": 3,
+        "score_selected": 3,
+        # The cutoff excludes the oldest scored row, freeing a slot for a relevant unscored row.
+        "precision": {"model": model_precision, "date": 1 / 3},
+    }
+
+
 def test_cached_predictions_are_reused_only_while_prompt_and_job_match(settings, llm, tmp_path):
     dataset = tmp_path / "dataset.jsonl"
     results = tmp_path / "results"

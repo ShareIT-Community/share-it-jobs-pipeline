@@ -136,7 +136,13 @@ Which of the offers a ranking puts in the top 10 are ones a human marked `releva
 
 Precision@10 = (relevant offers in the top) / (offers returned, at most 10).
 
-*Example*: the model ranking returns 10 offers and 6 are relevant: 0.6. If only 7 offers could be returned and 4 are relevant: 4/7 = 0.57. If `model` beats `date` over a reasonable number of rows, that is the evidence for switching `RANK_BY` to `score`.
+*Example*: the model ranking returns 10 offers and 6 are relevant: 0.6. If only 7 offers could be returned and 4 are relevant: 4/7 = 0.57. This benchmark isolates ranking on rows with predictions; it is not a test of the complete production policy.
+
+### Ranking policy replay
+
+`ranking_policy_replay` applies the production ranking rules to the reviewed rows in the run. Date ranking considers all those rows. Score ranking considers up to `LLM_MAX_CANDIDATES` newest rows and keeps candidates without a prediction as unscored, ordered by date within their rank group. Both rankings use the configured `TOP_N` and community profile. Check the reviewed candidate count, score coverage, and selection counts alongside the precision for each policy.
+
+This replays selection on a snapshot, not a live run: it does not model fetching, recency filtering or which offers were already published. A small sample might never reach the cutoff; low prediction coverage or a limited sample cannot justify switching the production default.
 
 `Extraction.model_construct` is used to build extractions from saved predictions without re-validating them (`metrics.py:55`), because validation needs the original description and predictions were already validated when they were produced.
 
