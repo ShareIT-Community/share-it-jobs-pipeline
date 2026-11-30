@@ -54,7 +54,7 @@
 </head>
 <body>
 <header>
-  <strong>Label review</strong>
+  <strong>Label review</strong> <span class="meta" id="who"></span>
   <progress id="progress" max="1" value="0" aria-label="Reviewed rows"></progress>
   <span id="count"></span>
   <button class="btn" id="prev">← Prev</button>
@@ -127,10 +127,10 @@ function render() {
     const name = el.dataset.field, ev = el.querySelector(".evidence"), draft = el.querySelector(".draft");
     if (ev) ev.textContent = evidence[name] ? "“" + evidence[name] + "”" : "";
     const d = row.labels[name];
-    draft.textContent = row.reviewed ? "" : "rule-based draft: " + (Array.isArray(d) ? d.join(", ") || "none" : d ?? "null");
+    draft.textContent = row.reviewed || !row.draft ? "" : "rule-based draft: " + (Array.isArray(d) ? d.join(", ") || "none" : d ?? "null");
   }
   renderStack(); renderRelevant(); markChanges();
-  $("position").textContent = (index + 1) + " / " + rows.length;
+  $("position").textContent = (index + 1) + " / " + rows.length + " (row " + row.number + ")";
   $("count").textContent = progress.reviewed + "/" + progress.total + " reviewed";
   $("progress").max = progress.total || 1; $("progress").value = progress.reviewed;
   setStatus("");
@@ -216,6 +216,8 @@ document.addEventListener("keydown", (e) => {
 
 fetch("/api/rows").then(r => r.json()).then(data => {
   rows = data.rows; progress = data.progress;
+  $("who").textContent = data.reviewer + " · rows " + data.range;
+  document.title = "Label review · " + data.reviewer;
   const first = rows.findIndex(r => !r.reviewed);
   go(first === -1 ? 0 : first);
 });

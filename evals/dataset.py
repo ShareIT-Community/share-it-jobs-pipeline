@@ -10,6 +10,7 @@ from pipeline.models import RawJob
 
 DATASET = Path(__file__).with_name("dataset.jsonl")
 RESULTS = Path(__file__).with_name("results")
+LABELS = Path(__file__).with_name("labels")
 
 
 class Labels(BaseModel):
@@ -26,6 +27,7 @@ class DatasetRow(BaseModel):
     job: RawJob
     labels: Labels
     reviewed: bool = False
+    reviewed_by: list[str] = []
 
     @field_serializer("job")
     def dump_job(self, job: RawJob) -> dict[str, Any]:
@@ -36,6 +38,15 @@ class DatasetRow(BaseModel):
         if self.reviewed and self.labels.relevant is None:
             raise ValueError("Set relevant to true or false before marking a row reviewed")
         return self
+
+
+class LabelRecord(BaseModel):
+    """One saved judgement: a line of evals/labels/<reviewer>.jsonl."""
+
+    id: str
+    labels: Labels
+    reviewer: str
+    saved_at: str
 
 
 class Prediction(BaseModel):
@@ -53,6 +64,13 @@ def job_id(job: RawJob) -> str:
 def read_jsonl[Row: BaseModel](path: Path, row_type: type[Row]) -> list[Row]:
     with path.open(encoding="utf-8") as stream:
         return [row_type.model_validate_json(line) for line in stream if line.strip()]
+
+
+def read_labels(path: Path) -> dict[str, LabelRecord]:
+    """The reviewer file is append-only, so the last line of each id wins."""
+    if not path.exists():
+        return {}
+    return {record.id: record for record in read_jsonl(path, LabelRecord)}
 
 
 def write_dataset(path: Path, rows: list[DatasetRow]) -> None:
