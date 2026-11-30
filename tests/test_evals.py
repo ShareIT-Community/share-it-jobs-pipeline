@@ -353,17 +353,13 @@ def test_model_ranking_applies_the_company_cap():
     assert report["precision_at_10"]["model"] == 0.1
 
 
-def test_committed_dataset_and_proposals_match_the_label_schema():
+def test_committed_dataset_and_proposals_have_unique_ids_and_valid_labels():
     from evals.dataset import DATASET
-    from evals.review import PROPOSALS
+    from evals.review import PROPOSALS, read_proposals
 
     rows = read_jsonl(DATASET, DatasetRow)
-    with PROPOSALS.open(encoding="utf-8") as stream:
-        proposals = [json.loads(line) for line in stream if line.strip()]
-
-    assert {p["id"] for p in proposals} == {row.id for row in rows}
-    for proposal in proposals:
-        Labels.model_validate(proposal["labels"])
+    assert len({row.id for row in rows}) == len(rows)
+    read_proposals(PROPOSALS)
 
 
 def test_runner_rejects_a_zero_limit(monkeypatch):

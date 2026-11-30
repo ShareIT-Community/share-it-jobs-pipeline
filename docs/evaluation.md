@@ -52,7 +52,9 @@ Labels (`Labels`, `dataset.py:15`):
 
 ### Proposed labels and the review page
 
-`evals/proposals.jsonl` holds one proposed label set per row, written by a stronger model (Claude) than the free models under test, so a model is never graded against its own answers. Each proposal carries `evidence`: a short quote from the description for `seniority`, `remoto_latam`, `salario` and `ingles`. Two rules were applied on top: remote Get on Board offers are `remoto_latam: si`, because the source is queried with `country_code=AR` and returns only offers open to Argentina; and "strong English" with no stated level is `ingles: desconocido`. Proposals are suggestions: they never count until a person saves the row.
+`evals/proposals.jsonl` is an optional set of review hints, with at most one proposal per offer ID. Rebuilding the dataset refreshes only the dataset: new offers may have no proposal, and proposals for removed offers are ignored. The review page still shows the job and its draft labels when no proposal is available. Verify any proposed evidence against the current description, particularly after a rebuild.
+
+The checked-in proposals were written by Claude. Each includes `evidence`: short quotes for fields such as `seniority`, `remoto_latam`, `salario` and `ingles`. Two rules were applied on top: remote Get on Board offers are `remoto_latam: si`, because the source is queried with `country_code=AR` and returns only offers open to Argentina; and "strong English" with no stated level is `ingles: desconocido`. Proposals never count as human labels on their own.
 
 Labeling is a team task; the rules for each field and for `relevant` are in the [labeling guide](labeling-guide.md).
 

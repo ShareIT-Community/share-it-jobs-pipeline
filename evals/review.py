@@ -51,14 +51,22 @@ def parse_rows(spec: str | None, total: int) -> list[int]:
     return sorted(picked)
 
 
-def _proposals(path: Path) -> dict[str, dict[str, Any]]:
+def read_proposals(path: Path) -> dict[str, dict[str, Any]]:
+    """Read optional review hints keyed by unique offer IDs."""
     if not path.exists():
         return {}
+    proposals: dict[str, dict[str, Any]] = {}
     with path.open(encoding="utf-8") as stream:
-        rows = [json.loads(line) for line in stream if line.strip()]
-    return {
-        row["id"]: {"labels": row["labels"], "evidence": row.get("evidence", {})} for row in rows
-    }
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            row_id = row["id"]
+            if row_id in proposals:
+                raise ValueError(f"Duplicate proposal in {path.name}: {row_id}")
+            Labels.model_validate(row["labels"])
+            proposals[row_id] = {"labels": row["labels"], "evidence": row.get("evidence", {})}
+    return proposals
 
 
 def load(
@@ -69,7 +77,7 @@ def load(
     spec: str | None = None,
 ) -> dict[str, Any]:
     rows = read_jsonl(dataset, DatasetRow)
-    proposed = _proposals(proposals)
+    proposed = read_proposals(proposals)
     mine = read_labels(labels_dir / f"{reviewer}.jsonl")
     shown = []
     for i in parse_rows(spec, len(rows)):
