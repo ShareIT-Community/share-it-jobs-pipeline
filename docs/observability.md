@@ -4,7 +4,7 @@
 
 ## Logging
 
-Configured in `main()` (`src/pipeline/__main__.py:185-188`):
+Configured in `main()` (`src/pipeline/__main__.py:206-209`):
 
 - level `INFO`, format `LEVEL logger: message`, destination **stderr**. Offers printed by a dry run go to **stdout**, so `python -m pipeline --dry-run > out.txt` captures only the offers;
 - the `httpx` logger is raised to `WARNING`, because it would otherwise print one line per HTTP request.
@@ -13,17 +13,19 @@ Messages you will see, from the code:
 
 | Level | Example | Source |
 | --- | --- | --- |
-| INFO | `fetched 120, recent 34, top 10 (0 sources failed)` | `__main__.py:129` |
-| INFO | `published: {'created': 7, 'duplicate': 3}` | `__main__.py:146` |
-| INFO | `closed offers: {'deleted': 2}` | `__main__.py:162` |
-| WARNING | `getonbrd: category X has more than 5 pages` | `getonbrd.py:138` |
+| INFO | `fetched 120, recent 34, top 10 (0 sources failed)` | `__main__.py:133` |
+| INFO | `published: {'created': 7, 'duplicate': 3}` | `__main__.py:147` |
+| INFO | `closed offers: {'deleted': 2}` (also `blocked`, `unchecked`, `failed` when they happen) | `__main__.py:170` |
+| WARNING | `getonbrd: category X has more than 5 pages` | `getonbrd.py:137` |
 | WARNING | `extraction for <id> failed after 3 attempts: ...` | `extract.py:113` |
-| WARNING | `OpenRouter rate limit reached: the rest keep their summaries` | `extract.py:171` |
-| WARNING | `RANK_BY=score requires OPENROUTER_API_KEY; falling back to date ranking` | `__main__.py:100` |
+| WARNING | `OpenRouter rate limit reached: the rest keep their summaries` | `extract.py:174` |
+| WARNING | `RANK_BY=score requires OPENROUTER_API_KEY; falling back to date ranking` | `__main__.py:90` |
+| WARNING | `reading published offers failed: ...` | `__main__.py:97` |
 | WARNING | `Langfuse could not <operation> (<ErrorType>)` | `tracing.py:29` |
 | ERROR | `getonbrd: category X failed: ...`, `<ats>/<slug>: board failed: ...`, `himalayas: search failed: ...` | sources |
-| ERROR | `every source failed`, `BACKEND_API_KEY is required to publish` | `__main__.py:93,143` |
-| ERROR | `publish <id> failed: ...` / `publish <id>: HTTP <status> ...`, `delete <id> ...`, `pruning closed offers failed: ...` | `publish.py`, `__main__.py:164` |
+| ERROR | `every source failed`, `BACKEND_API_KEY is required to publish` | `__main__.py:83,73` |
+| ERROR | `prune blocked for <source>: N of M published offers would be deleted (limit 0.5)` | `publish.py:100` |
+| ERROR | `publish <id> failed: ...` / `publish <id>: HTTP <status> ...`, `delete <id> ...`, `pruning closed offers failed: ...` | `publish.py`, `__main__.py:172` |
 
 On Railway the process output is captured as the service's logs.
 
@@ -34,7 +36,7 @@ On Railway the process output is captured as the service's logs.
 - **Span**: a timed step with an input, an output and metadata.
 - **Generation**: a span specialised for one LLM call: model name, prompt messages, output, token usage and latency.
 - **Score**: a number attached to a trace or observation, for example a quality rating. Langfuse can chart and filter by score.
-- **Flush**: send buffered events now. The Langfuse SDK batches events in the background; a short-lived process like this must flush before exiting or the last events are lost (`__main__.py:55-58`).
+- **Flush**: send buffered events now. The Langfuse SDK batches events in the background; a short-lived process like this must flush before exiting or the last events are lost (`__main__.py:59-61`).
 
 ### Enabling it
 
@@ -59,8 +61,8 @@ flowchart TD
     E1 --> G2["generation (validation retry)"]
 ```
 
-1. **`pipeline-run`** (`__main__.py:44-54`): one per process run. At the end its metadata is set to the counters `dry_run`, `fetched`, `recent`, `top` and `sources_failed`. If the run raises an exception the span is marked `ERROR` with the exception's type name (`tracing.observation`, `:56-61`).
-2. **`extract`** (`extract.py:149-177`): one per offer given to `extract()`: the top N in the date path, up to `LLM_MAX_CANDIDATES` in the score path. Input: `source`, `external_id`, `title`. Output on success: the validated `Extraction` as JSON, and a score named `llm_score` with the 0 to 10 value. Output on failure: `{"reason": ...}` with one of `Offer has no description`, `Skipped after OpenRouter rate limit`, `OpenRouter rate limit`, `Extraction failed after N attempts`, or the SDK error class name.
+1. **`pipeline-run`** (`__main__.py:47-57`): one per process run. At the end its metadata is set to the counters `dry_run`, `fetched`, `recent`, `top` and `sources_failed`. If the run raises an exception the span is marked `ERROR` with the exception's type name (`tracing.observation`, `:56-61`).
+2. **`extract`** (`extract.py:150-180`): one per offer given to `extract()`: the top N in the date path, up to `LLM_MAX_CANDIDATES` in the score path. Input: `source`, `external_id`, `title`. Output on success: the validated `Extraction` as JSON, and a score named `llm_score` with the 0 to 10 value. Output on failure: `{"reason": ...}` with one of `Offer has no description`, `Skipped after OpenRouter rate limit`, `OpenRouter rate limit`, `Extraction failed after N attempts`, or the SDK error class name.
 3. **`openrouter-completion`** (`tracing.py:67-101`): a *generation* for **each** OpenRouter request, including every validation retry. Records the requested `model` and messages, then the answered `model` (which, with `openrouter/free`, reveals which model actually replied), the answer messages, and `usage_details` (input, output and total tokens) when the API returns them. If the request raises (for example a 429) the generation is marked `ERROR` and the error propagates unchanged.
 
 Nesting of generations under their `extract` span relies on the Langfuse SDK's "current observation" context; the UI hierarchy was not verified in a live project (**Unverified**).

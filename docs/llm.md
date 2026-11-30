@@ -6,7 +6,7 @@ This page explains the AI engineering in the pipeline: what is asked of a langua
 
 - **LLM** (large language model): a program trained on large amounts of text that generates text in response to a prompt. It is probabilistic: the same input can produce different outputs, and it can state false things confidently.
 - **Prompt**: the text sent to the model. Here, a *system message* (standing instructions) plus a *user message* (the offer).
-- **OpenRouter**: a service with one HTTP API in front of many model providers. You choose a model by its id (for example `provider/model:free`). Ids ending in `:free` have no per-token cost but have request limits. The special id `openrouter/free` is a router that picks a free model for each request (`settings.py:24` notes "a random free model per request").
+- **OpenRouter**: a service with one HTTP API in front of many model providers. You choose a model by its id (for example `provider/model:free`). Ids ending in `:free` have no per-token cost but have request limits. The special id `openrouter/free` is a router that picks a free model for each request (`settings.py:25` notes "a random free model per request").
 - **openai SDK**: the official Python client library for the OpenAI-style chat API. OpenRouter implements the same API, so the pipeline uses `openai.AsyncOpenAI(base_url="https://openrouter.ai/api/v1", api_key=...)` (`extract.py:62`). Only the address changes.
 - **Structured output**: asking the model to answer in a fixed schema (named fields with types) instead of free prose, so a program can use the answer without parsing sentences.
 - **Tool calling** (function calling): the API lets you describe a "tool" with a JSON schema; the model replies by "calling" the tool with arguments matching the schema. It is the most reliable way to get structured output from chat models.
@@ -47,12 +47,12 @@ The system prompt (`PROMPT`, `:33-50`) is in Spanish and tells the model to extr
 
 ## The `Extraction` schema, field by field
 
-`src/pipeline/models.py:19-66`. Every field is required; the model must supply all of them.
+`src/pipeline/models.py:20-67`. Every field is required; the model must supply all of them.
 
 | Field | Type | Meaning | Rules |
 | --- | --- | --- | --- |
-| `seniority` | `junior`, `semi-senior`, `senior`, `lead`, `desconocido` | Level of the role as the model reads it. | Closed set. "desconocido" means unknown. |
-| `stack` | list of strings | Technologies mentioned. | Validator trims, drops empty entries and removes case-insensitive duplicates keeping the first spelling (`:33-40`). |
+| `seniority` | `junior`, `semi_senior`, `senior`, `lead`, `desconocido` | Level of the role as the model reads it. | Closed set. "desconocido" means unknown. `semi_senior` is spelled like the rule-based seniority and the backend, and like the prompt (`extract.py:35`). |
+| `stack` | list of strings | Technologies mentioned. | Validator trims, drops empty entries and removes case-insensitive duplicates keeping the first spelling (`:36-41`). |
 | `remoto_latam` | `si`, `no`, `desconocido` | Does the offer allow remote work from Latin America? | Closed set. |
 | `salario` | string or `null` | An explicit amount or range copied from the description. | Must have numeric evidence, see below. |
 | `ingles` | `basico`, `intermedio`, `avanzado`, `desconocido` | Required English level. | Closed set. |
@@ -66,7 +66,7 @@ The field names are in Spanish because they are part of the prompt and the evalu
 
 LLMs make characteristic mistakes. Each validator prevents one.
 
-### Invented salary (`salary_has_evidence`, `models.py:42-52`)
+### Invented salary (`salary_has_evidence`, `models.py:45-53`)
 
 *Mistake*: the model fabricates a plausible salary when the posting has none. A wrong salary shown to community members is harmful.
 
@@ -74,7 +74,7 @@ LLMs make characteristic mistakes. Each validator prevents one.
 
 *Limits* (the code comment says so): this checks numeric evidence, not meaning. A number from an unrelated sentence could satisfy it, and the same amount written differently (`3000` versus `3.000`) would not match. The prompt separately asks for explicit compensation only. The extracted salary is **not published**; the published `salary` still comes from the source's own structured field.
 
-### Summary must be usable (`usable`, `models.py:54-66`)
+### Summary must be usable (`usable`, `models.py:57-67`)
 
 *Mistakes*: some free models return reasoning, a classifier verdict, the bare title, or English.
 
@@ -83,11 +83,11 @@ LLMs make characteristic mistakes. Each validator prevents one.
 1. Remove `<think>...</think>` blocks (reasoning some models emit), collapse whitespace, strip surrounding quotes.
 2. Length must be 80 to 600 characters after cleaning (the prompt asks for 200 to 400; the validator is looser so near-misses are accepted).
 3. It must not start with `safe`, `unsafe` or `is_safe` (`_SAFETY`), the typical output of safety-classification models, and must not equal the offer's title.
-4. `detect_language(text)` must be `"es"`.
+4. `is_english(text)` must be false (`models.py:65`): the summary is rejected only when English function words clearly outnumber Spanish ones.
 
 The accepted value is the cleaned text, so a `<think>` block never reaches the website.
 
-*Note on the language check*: `detect_language` counts frequent Spanish versus English function words (`language.py`). It is cheap and mostly right, but a short summary dominated by technology names can tie, and ties count as English, which rejects it.
+*Note on the language check*: `is_english` counts frequent Spanish versus English function words (`language.py:58`). It is cheap and mostly right. A short summary dominated by technology names can tie (technology terms are English in both languages and count for neither), and a tie is **not** English, so it is accepted instead of being sent back to the model and burning a request. This is deliberately different from `detect_language` (`language.py:52`), which labels the *offer* and sends ties to English. The cost of the choice is that a summary that is really English but has no function words either way is accepted too.
 
 ## Retry loop
 
@@ -110,18 +110,20 @@ flowchart TD
     RL --> S["extract(): set limited=True,<br/>skip the rest of the run"]
 ```
 
-What the caller does with each result (`extract`, `:133-184`):
+What the caller does with each result (`extract`, `:133-190`):
 
 - **Success**: the job is copied with `summary = resumen_es` (for English offers, plus ` La postulación es en inglés.` so readers know the application is in English) and `extraction` attached. Rule-based `seniority`, `stack`, `salary`, `language` are untouched.
 - **`None`** (invalid after 3 attempts, server error, timeout): the offer keeps its structured summary, for example `Semi Senior · Remoto · Python, Docker`, and the run continues with the next offer. The span records why.
 - **`RateLimited`**: a warning is logged, the rest of the offers are **skipped** (each records `Skipped after OpenRouter rate limit`) and keep their structured summaries. The run does not fail.
 - **No description**: an offer with an empty description is not sent at all.
+- **Already published**: when publishing, `__main__` does not hand `extract` the offers that are already on the backend, because their new summary would be discarded by the `409` (`__main__.py:100-115`). A dry run extracts everything it selects.
+- **Client closed**: `extract` closes the OpenAI client when it finishes, also if something raised (`extract.py:188-190`).
 
 The loop is sequential (one offer at a time), which keeps request rate low and ordering deterministic.
 
 ## Fallback models
 
-`LLM_FALLBACK_MODELS` (comma-separated ids) is sent as OpenRouter's `models` array. OpenRouter then tries `LLM_MODEL` first and the listed ids if it fails or is unavailable. The pipeline's own retries (validation) are separate from OpenRouter's fallback. The evaluation runner passes **no** fallbacks, so each result file belongs to the model id you named (`run_evals.py:52`).
+`LLM_FALLBACK_MODELS` (comma-separated ids) is sent as OpenRouter's `models` array. OpenRouter then tries `LLM_MODEL` first and the listed ids if it fails or is unavailable. The pipeline's own retries (validation) are separate from OpenRouter's fallback. The evaluation runner passes **no** fallbacks, so each result file belongs to the model id you named (`run_evals.py:64`).
 
 ## How the score is used
 

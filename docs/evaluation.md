@@ -17,7 +17,7 @@ flowchart LR
     D --> F["evals/results/X.metrics.json<br/>+ printed report"]
 ```
 
-1. Build a draft: `MAX_AGE_DAYS=30 uv run python -m evals.build_dataset --limit 80`. A wider window is needed because 7 days yields only about 27 offers (README).
+1. Build a draft: `MAX_AGE_DAYS=30 uv run python -m evals.build_dataset --limit 80`. A wider window is needed because 7 days yields only about 27 offers (README). It fetches with the same `fetch_all` as the pipeline run (`evals/build_dataset.py:60`), so the sample has the same source rules.
 2. Review labels by hand in `evals/dataset.jsonl`.
 3. Run: `uv run python -m evals.run_evals --model provider/model:free` (needs `OPENROUTER_API_KEY`).
 
@@ -43,7 +43,7 @@ Labels (`Labels`, `dataset.py:15`):
 
 | Label | Values | What to record |
 | --- | --- | --- |
-| `seniority` | `junior` (includes trainee), `semi-senior`, `senior`, `lead`, `desconocido` | The level the posting asks for. |
+| `seniority` | `junior` (includes trainee), `semi_senior`, `senior`, `lead`, `desconocido` | The level the posting asks for. Spelled `semi_senior` (underscore) like `Extraction` and the backend; a dataset file still using `semi-senior` fails to load. |
 | `stack` | list of strings | Technologies the offer names; empty if none. |
 | `remoto_latam` | `si`, `no`, `desconocido` | `si` if remote work from Latin America is allowed. |
 | `salario` | string or `null` | The explicit amount or range **as written** in the description; `null` if absent. |
@@ -66,13 +66,13 @@ flowchart LR
 
 ### How labels are drafted, and why `reviewed: true` matters
 
-`build_dataset.draft` (`:19-30`) pre-fills only what rules can supply: `seniority` (mapped from the rule-based value), `stack` and `salario` (from the source's structured salary). Everything else starts as `desconocido` or `null`. These drafts come from the same rules the model is compared against, so scoring a model against unreviewed drafts would measure agreement with the rules, not correctness.
+`build_dataset.draft` (`:19-28`) pre-fills only what rules can supply: `seniority` (the rule-based value, with `trainee` folded into `junior`), `stack` and `salario` (from the source's structured salary). Everything else starts as `desconocido` or `null`. These drafts come from the same rules the model is compared against, so scoring a model against unreviewed drafts would measure agreement with the rules, not correctness.
 
 Hence:
 
 - **Metrics use only rows with `reviewed: true`** (`metrics.py:34`). Unreviewed rows are ignored even if they have predictions.
 - A row cannot be marked reviewed while `relevant` is `null` (`dataset.py:34-38`; loading the file fails with `Set relevant to true or false before marking a row reviewed`).
-- Rebuilding keeps every reviewed row and replaces the drafts (`merge`, `:33-36`). Because unreviewed rows are replaced, finish a batch and set `reviewed` before rebuilding, or you will lose labels you typed on unreviewed rows.
+- Rebuilding keeps every reviewed row and replaces the drafts (`merge`, `:31-34`). Because unreviewed rows are replaced, finish a batch and set `reviewed` before rebuilding, or you will lose labels you typed on unreviewed rows.
 - `--include-unreviewed` lets a smoke run produce predictions for drafts, but they never enter the metrics.
 
 ## The metrics
@@ -92,7 +92,7 @@ Read these first: a high accuracy over 5 rows means little.
 
 Share of scored rows where the prediction equals the label **exactly**.
 
-*Example*: 4 scored rows, seniority labels `junior, senior, junior, lead`, predictions `junior, senior, semi-senior, lead`. Three match: accuracy = 3/4 = 0.75.
+*Example*: 4 scored rows, seniority labels `junior, senior, junior, lead`, predictions `junior, senior, semi_senior, lead`. Three match: accuracy = 3/4 = 0.75.
 
 For `salario`, exact means the identical string, or both `null`. Free-form salary text is rarely identical, so expect this number to be low.
 
@@ -136,7 +136,8 @@ uv run python -m evals.run_evals --include-unreviewed --limit 5   # smoke test
 - Without `--model`, `LLM_MODEL` is used. No fallback models are sent, so the results belong to the id you named. With `openrouter/free` the router picks a different free model per request, so those numbers mix models (**the file name does not show which**).
 - Each prediction is written to `evals/results/<name>.jsonl` and flushed immediately. `<name>` is the sanitized model id plus a hash. The metrics are in `<name>.metrics.json` and printed. `evals/results/` is git-ignored.
 - On a rate limit the run stops and writes the metrics for what exists. **Run the same command again later** and it skips saved predictions and retries only the rest. Failed rows are not saved, so they are retried too.
-- The cache knows nothing about the prompt, the profile or the job text. If you change those, move the model's `.jsonl` aside before measuring, or old predictions will be reused (README).
+- Each saved prediction carries a `key`: a SHA-256 of the model id, the full prompt (which includes the profile's `country_code`, `language_quota` and `early_career_slots`), the job's published fields and its description (`prediction_key`, `run_evals.py:24-26`). On the next run a row is predicted again when it has no prediction **or its key no longer matches** (`run_evals.py:46-52`). So changing the prompt, the profile values that feed it, or a job's text refreshes exactly the rows it affects, and the stale answers are not scored in the meantime. You no longer need to move a model's `.jsonl` aside by hand.
+- Predictions saved before the key existed have no `key`, so each is predicted once more, which costs quota (see below). A refreshed prediction is appended to the file; when the file is read back the later line for an id wins.
 
 ## Comparing models
 
@@ -149,7 +150,7 @@ Run the same reviewed dataset against each candidate and compare the `.metrics.j
 
 ## Quota cost
 
-Each row without a saved prediction costs 1 to 3 OpenRouter requests (validation retries count). With 80 reviewed rows, one model costs between 80 and 240 requests. OpenRouter's free daily request limit applies; its exact value was not verified here, and the ROADMAP warns that 80 rows may take several days (resume with the same command). Only reviewed rows are sent by default, so the cost grows as you review. Evals are the main consumer of free quota besides the daily pipeline run itself; avoid running both at once on the same key.
+Each row without a current saved prediction (new, changed since it was predicted, or saved before keys existed) costs 1 to 3 OpenRouter requests (validation retries count). With 80 reviewed rows, one model costs between 80 and 240 requests. OpenRouter's free daily request limit applies; its exact value was not verified here, and the ROADMAP warns that 80 rows may take several days (resume with the same command). Only reviewed rows are sent by default, so the cost grows as you review. Evals are the main consumer of free quota besides the daily pipeline run itself; avoid running both at once on the same key.
 
 ## Current state
 

@@ -30,9 +30,9 @@ The process runs once and exits (Railway cron job). It never keeps a scheduler a
 - **LLM extraction:** with `OPENROUTER_API_KEY` set, a structured request returns a Spanish summary, seniority, stack, remote eligibility from Latin America, salary, required English level, and a 0–10 fit score with a reason based on `config/profile.yaml`. The extra fields appear in dry-run Markdown; only the summary is published in place of its existing value. The original description, extracted metadata, and score are never published; rule-based seniority and stack stay in the backend payload.
 - **Model and fallback:** the OpenAI SDK, pointed at OpenRouter, and instructor send a tool schema so `openrouter/free` selects only free models that support tool calls. OpenRouter can try `LLM_FALLBACK_MODELS` if `LLM_MODEL` fails. Validation re-asks for an invalid result up to three attempts total, including if the summary is unusable, the score is out of range, or salary numbers are missing from the submitted description. Use `null` for an unstated salary. An offer without a valid result keeps its structured summary; a 429 stops extraction for the rest of the run. Model-written summaries for English offers end with "La postulación es en inglés."
 - **Seniority and stack:** `seniority` (trainee, junior, semi_senior, senior) comes from Get on Board's own field, else from the title; the lowest level named wins. `stack` lists the known technologies named in the title, description or tags (`src/pipeline/tags.py`); words that are also English, like React or Spark, match only with their capital letter, and Go and C only in the title or tags. The website shows both and filters by them.
-- **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates.
-- **Closed offers:** after publishing, the run reads every offer on the backend and deletes the pipeline offers that their source no longer lists, whatever their age: an offer from two months ago that is still open stays. Only sources whose every category or board was fetched in this run are checked, and a source that listed nothing is skipped, so an outage never deletes offers. Himalayas pages are not stable enough to prove an offer is gone, so each published Himalayas offer is asked for instead: only a 410 (closed) deletes it, and any other error keeps it until the next run. Manual offers are never touched, and the backend refuses to let the API key delete them. Removing a board or category from the profile removes its offers on the next run. Dry runs never read or delete.
-- **Failures:** a failing category or board is logged and the run continues; a failing prune is logged and never fails the run. The process exits with code 1 when every source fails, or when every publish fails.
+- **Idempotent:** the backend has `UNIQUE (source, external_id)`. A rerun gets 409 for offers it already published and counts them as duplicates. When publishing, the run reads the published offers first and does not extract the ones already there, so the free LLM quota is not spent on summaries the 409 would discard.
+- **Closed offers:** after publishing, the run reads every offer on the backend and deletes the pipeline offers that their source no longer lists, whatever their age: an offer from two months ago that is still open stays. Only sources whose every category or board was fetched in this run are checked, and a source that listed nothing is skipped, so an outage never deletes offers. Himalayas pages are not stable enough to prove an offer is gone, so each published Himalayas offer is asked for instead: only a 410 (closed) deletes it, and any other error keeps it until the next run. Manual offers are never touched, and the backend refuses to let the API key delete them. Removing a board or category from the profile removes its offers on the next run, unless that would delete more than `PRUNE_MAX_SHARE` of the source's offers: then nothing of that source is deleted and an error is logged (to clear a removed source, run once with `PRUNE_MAX_SHARE=1`; see `docs/operations.md`). Dry runs never read or delete.
+- **Failures:** the backend calls (POST, GET, DELETE) are retried like the source requests; a failing category or board is logged and the run continues; a failing prune is logged and never fails the run. The process exits with code 1 when every source fails, or when every publish fails.
 
 ## Run it locally
 
@@ -74,7 +74,8 @@ Environment variables (see `.env.example`):
 | `MAX_AGE_DAYS` | `7` | Only offers published in the last N days. |
 | `RANK_BY` | `date` | Set to `score` to rank by LLM score, then date, with the same diversity rules. Requires an OpenRouter key; otherwise logs a warning and uses date. |
 | `BACKEND_BASE_URL` | `http://localhost:8000` | Share IT backend. |
-| `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. |
+| `BACKEND_API_KEY` | empty | Sent as `X-API-Key`; must equal the backend's `JOBS_API_KEY`. Required to publish: checked first, before anything is fetched. |
+| `PRUNE_MAX_SHARE` | `0.5` | Prune guard: if a run would delete more than this share of one source's published offers (sources with 4 or more), it deletes none of that source and logs an error. |
 | `OPENROUTER_API_KEY` | empty | Enables extraction and Spanish summaries with a free model (https://openrouter.ai/keys). |
 | `LLM_MAX_CANDIDATES` | `40` | In score mode, only the newest N fresh, deduplicated offers are scored and considered for the top. |
 | `LLM_MODEL` | `openrouter/free` | Any OpenRouter model id; keep a `:free` one to stay free. |
@@ -121,7 +122,7 @@ the configured Langfuse instance, including during dry runs.
 
 | Label | What to record |
 | --- | --- |
-| `seniority` | `junior` (including trainee), `semi-senior`, `senior`, `lead`, or `desconocido`. |
+| `seniority` | `junior` (including trainee), `semi_senior`, `senior`, `lead`, or `desconocido`. |
 | `stack` | Technologies named in the offer, or an empty list. |
 | `remoto_latam` | `si` if remote from Latin America is allowed, `no` if not, or `desconocido` if unclear. |
 | `salario` | The explicit amount or range as written in the description, or `null` if absent. |
@@ -131,8 +132,7 @@ the configured Langfuse instance, including during dry runs.
 Predictions and the printed metrics are saved under `evals/results/`. Rerun the same command
 after a rate limit to skip saved predictions and retry the rest. `--limit N` selects the first
 N eligible rows, including saved predictions. `--include-unreviewed` allows draft predictions
-for a smoke run but never includes them in metrics. Move the model's cached predictions aside
-before measuring after changes to job inputs, the prompt, or the scoring profile.
+for a smoke run but never includes them in metrics. Cached predictions are keyed by model, prompt and job, so a change to the job inputs, the prompt or the scoring profile re-predicts the affected rows on the next run.
 
 Metrics use only reviewed rows. Accuracy uses exact field matches (including salary strings
 and `null`); stack precision, recall and F1 use case-insensitive tag sets pooled across offers.

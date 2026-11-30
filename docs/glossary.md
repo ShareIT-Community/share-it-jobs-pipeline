@@ -74,6 +74,8 @@ Plain-language definitions of the terms used in these docs, in alphabetical orde
 
 **Prune.** Delete published offers that their source no longer lists (closed offers).
 
+**Prune guard.** The `PRUNE_MAX_SHARE` safety cap: if a run would delete more than that share of one source's published offers (and the source has 4 or more), it deletes none of that source and logs an error.
+
 **Pydantic model.** A Python class with typed fields that validates and converts data. `RawJob`, `Extraction`, `Profile` and `Settings` are Pydantic models. A *validator* is an extra check on a field.
 
 **Rank.** Order and select offers to build the top N, applying slots, quotas and caps.
@@ -86,9 +88,9 @@ Plain-language definitions of the terms used in these docs, in alphabetical orde
 
 **REST API.** An API used with plain HTTP requests (`GET`, `POST`, `DELETE`) on URLs that name resources, usually answering JSON. The backend's `/api/v1/jobs` is one.
 
-**Retry (HTTP).** Repeating a failed request. Done for 429, 5xx and network errors, up to 3 attempts, with exponential backoff.
+**Retry (HTTP).** Repeating a failed request. Done for 429, 5xx and network errors, up to 3 attempts, with exponential backoff, for source requests and for every backend POST, GET and DELETE.
 
-**Seniority.** Level of the role: trainee, junior, semi-senior, senior (and `lead` in LLM output).
+**Seniority.** Level of the role: `trainee`, `junior`, `semi_senior`, `senior` (and `lead` in LLM output). The same spelling is used in the rules, the LLM schema, the eval labels and the backend.
 
 **Slug.** The short URL-friendly identifier of a company or category, such as `despegar` in `jobs.lever.co/despegar`.
 
