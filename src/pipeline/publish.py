@@ -1,9 +1,9 @@
 import logging
 from collections import Counter
 from collections.abc import Awaitable, Callable, Mapping
-from typing import Any
 
 import httpx
+from pydantic import BaseModel, ConfigDict, Field
 
 from pipeline.http import send
 from pipeline.models import RawJob
@@ -11,6 +11,20 @@ from pipeline.models import RawJob
 log = logging.getLogger(__name__)
 
 GUARD_MIN_PUBLISHED = 4  # a smaller source is too small for a share to mean anything
+
+
+class PublishedOffer(BaseModel):
+    id: int
+    source: str = Field(min_length=1)
+    external_id: str | None = Field(min_length=1)
+
+
+class _PublishedPage(BaseModel):
+    model_config = ConfigDict(hide_input_in_errors=True)
+
+    items: list[PublishedOffer]
+    page: int = Field(ge=1)
+    pages: int = Field(ge=0)
 
 
 async def publish(
@@ -41,18 +55,26 @@ async def publish(
     return outcome
 
 
-async def list_published(client: httpx.AsyncClient, base_url: str) -> list[dict[str, Any]]:
-    """Every offer the backend holds, read page by page."""
+async def list_published(client: httpx.AsyncClient, base_url: str) -> list[PublishedOffer]:
+    """Read and validate the complete published listing before using it."""
     url = f"{base_url.rstrip('/')}/api/v1/jobs"
-    published: list[dict[str, Any]] = []
+    published: list[PublishedOffer] = []
     page = 1
+    total_pages: int | None = None
     while True:
         res = await send(client, "GET", url, params={"page": page, "per_page": 100})
         res.raise_for_status()
-        data = res.json()
-        published += data["items"]
-        if page >= data["pages"]:
+        data = _PublishedPage.model_validate(res.json(), strict=True)
+        if (
+            data.page != page
+            or (total_pages is not None and data.pages != total_pages)
+            or bool(data.items) != bool(data.pages)
+        ):
+            raise ValueError(f"inconsistent published listing on page {page}")
+        published.extend(data.items)
+        if page >= data.pages:
             return published
+        total_pages = data.pages
         page += 1
 
 
@@ -60,7 +82,7 @@ async def prune(
     client: httpx.AsyncClient,
     base_url: str,
     api_key: str,
-    published: list[dict[str, Any]],
+    published: list[PublishedOffer],
     open_ids: dict[str, set[str]],
     closed_checks: Mapping[str, Callable[[str], Awaitable[bool]]] | None = None,
     max_share: float = 0.5,
@@ -77,25 +99,27 @@ async def prune(
     """
     url = f"{base_url.rstrip('/')}/api/v1/jobs"
     outcome: Counter[str] = Counter()
-    exact: list[dict[str, Any]] = []
-    missing: dict[str, list[dict[str, Any]]] = {}
+    exact: list[PublishedOffer] = []
+    missing: dict[str, list[PublishedOffer]] = {}
     for offer in published:
-        check = (closed_checks or {}).get(offer["source"])
+        if offer.external_id is None:
+            continue
+        check = (closed_checks or {}).get(offer.source)
         if check:
             try:
-                if await check(offer["external_id"]):
+                if await check(offer.external_id):
                     exact.append(offer)
             except (httpx.HTTPError, ValueError) as exc:  # ValueError: a 200 that is not JSON
-                log.warning("check %s failed, kept: %s", offer["external_id"], exc)
+                log.warning("check %s failed, kept: %s", offer.external_id, exc)
                 outcome["unchecked"] += 1
         else:
-            ids = open_ids.get(offer["source"])
-            if ids is not None and offer["external_id"] not in ids:
-                missing.setdefault(offer["source"], []).append(offer)
+            ids = open_ids.get(offer.source)
+            if ids is not None and offer.external_id not in ids:
+                missing.setdefault(offer.source, []).append(offer)
 
     doomed = exact
     for source, offers in missing.items():
-        total = sum(o["source"] == source for o in published)
+        total = sum(o.source == source for o in published)
         if total >= GUARD_MIN_PUBLISHED and len(offers) > max_share * total:
             log.error(
                 "prune blocked for %s: %d of %d published offers would be deleted (limit %s)",
@@ -110,16 +134,14 @@ async def prune(
 
     for offer in doomed:
         try:
-            res = await send(
-                client, "DELETE", f"{url}/{offer['id']}", headers={"X-API-Key": api_key}
-            )
+            res = await send(client, "DELETE", f"{url}/{offer.id}", headers={"X-API-Key": api_key})
         except httpx.HTTPError as exc:
-            log.error("delete %s failed: %s", offer["id"], exc)
+            log.error("delete %s failed: %s", offer.id, exc)
             outcome["failed"] += 1
             continue
         if res.status_code in (204, 404):  # 404: already gone
             outcome["deleted"] += 1
         else:
-            log.error("delete %s: HTTP %s %s", offer["id"], res.status_code, res.text[:200])
+            log.error("delete %s: HTTP %s %s", offer.id, res.status_code, res.text[:200])
             outcome["failed"] += 1
     return outcome

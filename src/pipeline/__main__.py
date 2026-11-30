@@ -90,9 +90,9 @@ async def _run(
         if not dry_run:
             try:
                 published = await list_published(client, settings.BACKEND_BASE_URL)
-            except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+            except (httpx.HTTPError, ValueError) as exc:
                 log.warning("reading published offers failed: %s", exc)
-        known = {(o["source"], o["external_id"]) for o in published or []}
+        known = {(offer.source, offer.external_id) for offer in published or []}
 
         async def enrich(jobs: list[RawJob]) -> list[RawJob]:
             # An offer already published would answer 409 and its new summary be thrown away.

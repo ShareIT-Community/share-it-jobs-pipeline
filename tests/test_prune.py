@@ -2,6 +2,7 @@ import asyncio
 from typing import Any
 
 import httpx
+import pytest
 import respx
 
 from pipeline.__main__ import run
@@ -92,6 +93,31 @@ def test_a_failing_prune_never_fails_the_run(settings, getonbrd_page):
     respx.get(JOBS_URL).respond(503)
 
     assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 0
+
+
+@pytest.mark.parametrize(
+    "pages",
+    [
+        [page([{"id": 1, "source": "getonbrd"}])],
+        [page([offer(1, "getonbrd", "closed-offer")], pages=0)],
+        [
+            page([offer(1, "getonbrd", "closed-offer")], pages=2),
+            page([offer(2, "getonbrd", "possibly-open")], number=1, pages=2),
+        ],
+    ],
+    ids=["missing-external-id", "items-with-zero-pages", "incorrect-later-page-number"],
+)
+@respx.mock
+def test_a_malformed_backend_listing_allows_publish_but_prevents_prune(
+    settings, getonbrd_page, pages
+):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    _, deleted = mock_backend(*pages)
+
+    assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 0
+
+    assert any(call.request.method == "POST" for call in respx.calls)
+    assert not deleted.called
 
 
 @respx.mock
