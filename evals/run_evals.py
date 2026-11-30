@@ -11,6 +11,7 @@ from typing import Any
 from evals.dataset import DATASET, RESULTS, DatasetRow, Prediction, read_jsonl
 from evals.metrics import evaluate
 from pipeline import extract
+from pipeline.models import RawJob
 from pipeline.settings import Settings, load_profile
 
 
@@ -18,6 +19,11 @@ def model_filename(model: str) -> str:
     safe = re.sub(r"[^a-zA-Z0-9_-]+", "-", model).strip("-")[:80]
     # Windows device names, case folding and sanitized punctuation must not share caches.
     return f"{safe}-{sha256(model.encode()).hexdigest()[:12]}"
+
+
+def prediction_key(model: str, prompt: str, job: RawJob) -> str:
+    parts = [model, prompt, job.model_dump_json(), job.description]
+    return sha256(json.dumps(parts).encode()).hexdigest()
 
 
 async def run(
@@ -35,15 +41,21 @@ async def run(
     name = model_filename(model)
     path = results_dir / f"{name}.jsonl"
     predictions = {p.id: p for p in read_jsonl(path, Prediction)} if path.exists() else {}
-    pending = [row for row in rows if row.id not in predictions]
     profile = load_profile(settings.PROFILE_PATH)
+    prompt = extract.build_prompt(profile)
+    keys = {row.id: prediction_key(model, prompt, row.job) for row in rows}
+    # Stale (or key-less, older) predictions are re-predicted; the appended one wins on reload.
+    pending = [
+        row for row in rows if row.id not in predictions or predictions[row.id].key != keys[row.id]
+    ]
+    for row in pending:
+        predictions.pop(row.id, None)  # a stale prediction must not be scored
     failed_ids: set[str] = set()
     limited = False
     results_dir.mkdir(parents=True, exist_ok=True)
     if pending:
         if not settings.OPENROUTER_API_KEY:
             raise ValueError("OPENROUTER_API_KEY is required for new predictions")
-        prompt = extract.build_prompt(profile)
         client = extract.make_client(settings.OPENROUTER_API_KEY)
         try:
             with path.open("a", encoding="utf-8") as stream:
@@ -56,7 +68,9 @@ async def run(
                     if result is None:
                         failed_ids.add(row.id)
                         continue
-                    prediction = Prediction(id=row.id, extraction=result.model_dump(mode="json"))
+                    prediction = Prediction(
+                        id=row.id, key=keys[row.id], extraction=result.model_dump(mode="json")
+                    )
                     stream.write(prediction.model_dump_json() + "\n")
                     stream.flush()
                     predictions[row.id] = prediction

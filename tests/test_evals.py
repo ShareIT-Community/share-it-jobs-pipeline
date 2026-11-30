@@ -264,6 +264,52 @@ def test_runner_saves_resumes_and_stops_on_rate_limit(settings, llm, tmp_path):
     assert len(read_jsonl(results / f"{filename}.jsonl", Prediction)) == 5
 
 
+def test_cached_predictions_are_reused_only_while_prompt_and_job_match(settings, llm, tmp_path):
+    dataset = tmp_path / "dataset.jsonl"
+    results = tmp_path / "results"
+    row = draft(job(description="First description"))
+    row.labels.relevant = True
+    row.reviewed = True
+    write_dataset(dataset, [row])
+    settings.OPENROUTER_API_KEY = "fake-key"
+    llm.responses = [answer(GOOD)] * 3
+
+    asyncio.run(run(settings, "some/model", dataset, results))
+    asyncio.run(run(settings, "some/model", dataset, results))
+    assert len(llm.requests) == 1
+
+    row.job.description = "Edited description"
+    write_dataset(dataset, [row])
+    asyncio.run(run(settings, "some/model", dataset, results))
+    assert len(llm.requests) == 2
+
+    settings.PROFILE_PATH.write_text(
+        "getonbrd_categories: [programming]\nearly_career_slots: 1\n", encoding="utf-8"
+    )
+    asyncio.run(run(settings, "some/model", dataset, results))
+    assert len(llm.requests) == 3
+
+
+def test_predictions_without_a_key_are_predicted_again(settings, llm, tmp_path):
+    dataset = tmp_path / "dataset.jsonl"
+    results = tmp_path / "results"
+    row = draft(job())
+    row.labels.relevant = True
+    row.reviewed = True
+    write_dataset(dataset, [row])
+    results.mkdir()
+    old = Prediction(id=row.id, extraction={})
+    (results / f"{model_filename('some/model')}.jsonl").write_text(
+        old.model_dump_json(exclude={"key"}) + "\n", encoding="utf-8"
+    )
+    settings.OPENROUTER_API_KEY = "fake-key"
+    llm.responses = [answer(GOOD)]
+
+    asyncio.run(run(settings, "some/model", dataset, results))
+
+    assert len(llm.requests) == 1
+
+
 def test_unreviewed_rows_are_skipped_by_default(settings, llm, tmp_path):
     dataset = tmp_path / "dataset.jsonl"
     write_dataset(dataset, [draft(job())])

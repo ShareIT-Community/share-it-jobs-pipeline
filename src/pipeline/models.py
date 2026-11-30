@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, ValidationInfo, field_validator
 
-from pipeline.language import detect_language
+from pipeline.language import is_english
 from pipeline.tags import Seniority
 
 Language = Literal["es", "en"]
@@ -13,6 +13,7 @@ Modality = Literal["remote", "hybrid", "onsite"]
 MIN_CHARS, MAX_CHARS = 80, 600
 _THINK = re.compile(r"<think>.*?</think>", re.S | re.I)
 _SAFETY = re.compile(r"^\W*(is_?safe|safe|unsafe)\b", re.I)
+_LIMITS = {"title": 200, "company": 150}  # the backend JobOffer column sizes
 _NUMBERS = re.compile(r"\d+(?:[.,]\d+)*")
 
 
@@ -61,7 +62,7 @@ class Extraction(BaseModel):
             raise ValueError(f"must be {MIN_CHARS}-{MAX_CHARS} characters, got {len(text)}")
         if _SAFETY.match(text) or text.casefold() == title.casefold():
             raise ValueError("must summarize the offer, not classify it or repeat its title")
-        if detect_language(text) != "es":
+        if is_english(text):
             raise ValueError("must be written in Spanish")
         return text
 
@@ -78,10 +79,17 @@ class RawJob(BaseModel):
     salary: str | None
     summary: str
     language: Language
-    url: str
+    url: str = Field(max_length=500)
     published_at: datetime
     seniority: Seniority | None = None
     stack: list[str] = []
+
+    @field_validator("title", "company")
+    @classmethod
+    def fit_backend_limit(cls, value: str, info: ValidationInfo) -> str:
+        limit = _LIMITS[str(info.field_name)]
+        return value if len(value) <= limit else value[: limit - 1] + "…"
+
     # Extraction inputs and results stay local; only the summary is published.
     description: str = Field(default="", exclude=True)
     extraction: Extraction | None = Field(default=None, exclude=True)

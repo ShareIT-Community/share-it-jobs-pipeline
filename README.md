@@ -55,7 +55,7 @@ docker build -t shareit-jobs-pipeline .
 docker run --rm -e DRY_RUN=true shareit-jobs-pipeline
 ```
 
-Checks (no network: tests use recorded fixtures and respx; CI runs them plus the Docker build on every push and pull request):
+Checks (no network: tests use recorded fixtures and respx; CI runs them plus the Docker build on pushes to `main` and on every pull request):
 
 ```bash
 uv run pytest

@@ -40,6 +40,8 @@ class DatasetRow(BaseModel):
 
 class Prediction(BaseModel):
     id: str
+    # Hash of model, prompt and job; a cached prediction is reused only when it matches.
+    key: str | None = None
     # Already validated by extraction_of; validating again would need the original description.
     extraction: dict[str, Any]
 

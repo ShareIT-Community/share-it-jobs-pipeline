@@ -44,9 +44,18 @@ _EN = {
 _WORD = re.compile(r"[a-záéíóúñü]+")
 
 
+def _counts(text: str) -> tuple[int, int]:
+    words = _WORD.findall(text.lower())
+    return sum(w in _ES for w in words), sum(w in _EN for w in words)
+
+
 def detect_language(text: str) -> str:
     """'es' or 'en' from the text itself; ties go to English."""
-    words = _WORD.findall(text.lower())
-    es = sum(w in _ES for w in words)
-    en = sum(w in _EN for w in words)
+    es, en = _counts(text)
     return "es" if es > en else "en"
+
+
+def is_english(text: str) -> bool:
+    """True only when English function words outnumber Spanish ones; ties are not English."""
+    es, en = _counts(text)
+    return en > es
