@@ -19,11 +19,10 @@ What is done, what comes next, and what is parked. The original plan is the hand
 
 These need a person; everything else in this file can be done without one.
 
-1. **Review the eval labels** in `evals/dataset.jsonl` (80 draft rows). For each row: fix `seniority`, `stack` and `salario` (pre-filled by rules), set `remoto_latam` (`si`, `no`, `desconocido`) and `ingles` (`basico`, `intermedio`, `avanzado`, `desconocido`), which all start as `desconocido`, set `relevant` to `true` or `false` (would this offer belong in the community's top 10?), then set `reviewed: true`. Metrics count only reviewed rows; rebuilding the dataset keeps them.
-2. **Langfuse keys:** create a free project at cloud.langfuse.com and put `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` in `.env`; then run `uv run python -m pipeline --dry-run --limit 3` and check the trace (`pipeline-run`, `extract` spans, `llm_score`).
-3. **Model comparison** (after step 1): pick 2 or 3 free OpenRouter models and run `uv run python -m evals.run_evals --model <id>` for each; the free plan's daily request limit may need several days for 80 rows. The numbers go in the README.
-4. **Decide the default ranking** with those numbers: keep `RANK_BY=date` or switch to `score` (one LLM call per candidate, up to `LLM_MAX_CANDIDATES`).
-5. **Phase 4, when you decide to publish:** push the three repositories, open the pull requests, and set on Railway `JOBS_API_KEY` (backend) and, for this cron service, `DRY_RUN=false`, `BACKEND_API_KEY`, `HIMALAYAS_API_KEY`, `OPENROUTER_API_KEY`, `LANGFUSE_*` and `RANK_BY`.
+1. **Review the eval labels:** run `uv run python -m evals.review` and go through the 80 rows: check each proposal against its evidence, correct it if needed, and choose `relevant` (would this offer belong in the community's top 10?). Saving marks the row reviewed. Metrics count only reviewed rows; rebuilding the dataset keeps them.
+2. **Model comparison** (after step 1): pick 2 or 3 free OpenRouter models and run `uv run python -m evals.run_evals --model <id>` for each; the free plan's daily request limit may need several days for 80 rows. The numbers go in the README.
+3. **Decide the default ranking** with those numbers: keep `RANK_BY=date` or switch to `score` (one LLM call per candidate, up to `LLM_MAX_CANDIDATES`).
+4. **Phase 4, when you decide to publish:** push the three repositories, open the pull requests, and set on Railway `JOBS_API_KEY` (backend) and, for this cron service, `DRY_RUN=false`, `BACKEND_API_KEY`, `HIMALAYAS_API_KEY`, `OPENROUTER_API_KEY`, `LANGFUSE_*` and `RANK_BY`.
 
 ## Next
 
@@ -50,6 +49,31 @@ These need a person; everything else in this file can be done without one.
 
 - [ ] Discord publisher (postponed by decision, not by blocker).
 - [ ] Optional experiment, on a separate branch: the same extraction with LangChain's `with_structured_output` against the phase 3 set, comparing valid JSON rate, latency and lines of code.
+
+## Review findings (2026-11-30)
+
+From the documentation pass. "Confirmed" means the code was checked; the rest are reported and need a look before fixing.
+
+Likely bugs:
+- [ ] **Confirmed:** `sources/getonbrd.py` catches only `httpx.HTTPError` per category; a 200 with a non-JSON body (`ValueError`) crashes the whole run instead of failing one category, unlike `ats.py` and `himalayas.py`.
+- [ ] **Confirmed:** `__main__.py` checks `BACKEND_API_KEY` only after extraction, so a misconfigured cron spends the free LLM quota and then exits 1. Check it before fetching when not in a dry run.
+- [ ] The same top offers are extracted every day on the date path and the backend's 409 discards the new summary: wasted quota. Skip extraction for offers already published.
+- [ ] Prune covers only ATS types still in `ats_boards`; removing the last Lever board leaves Lever offers published forever.
+- [ ] `title` and `company` are not truncated to the backend limits (200 and 150), so a long one gets a 422.
+- [ ] Greenhouse modality comes only from title and location, so a remote role in "Buenos Aires" shows as onsite.
+- [ ] The location regex accepts "Córdoba, Spain" (matches `córdoba` anywhere).
+- [ ] `--limit 0` silently means `TOP_N`; negative values are not validated.
+- [ ] Spanish summaries heavy with tech terms can be classified as English and re-asked.
+- [ ] README says CI runs on every push; it runs on pushes to `main` and on pull requests.
+
+Refactor and improvement:
+- [ ] Retries for the backend POST, GET and DELETE (only `get_json` retries).
+- [ ] One `fetch_all` shared by `_run` and `evals.build_dataset` (the gather block is duplicated); shared `_TAG` and modality labels across sources.
+- [ ] One seniority vocabulary (`semi_senior` in rules, `semi-senior` in `Extraction`).
+- [ ] Close the `AsyncOpenAI` client in `extract`.
+- [ ] Eval prediction cache keyed by model, prompt and job text, not only by model id.
+- [ ] A prune guard: refuse to delete more than a share of a source's offers in one run.
+- [ ] Tests for `http.get_json` retries, `load_profile` and `Settings` defaults, and the location regex.
 
 ## Known limits
 
