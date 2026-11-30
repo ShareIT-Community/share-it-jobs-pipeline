@@ -8,7 +8,7 @@ from tenacity import (
     wait_exponential,
 )
 
-USER_AGENT = "shareit-jobs-pipeline (+https://github.com/ShareIT-Community/shareit-jobs-pipeline)"
+USER_AGENT = "shareit-jobs-pipeline (+https://github.com/ShareIT-Community/share-it-jobs-pipeline)"
 TIMEOUT = httpx.Timeout(15.0, connect=5.0)
 
 

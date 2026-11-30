@@ -99,7 +99,7 @@ flowchart TD
 
 **Purpose.** One shared HTTP client configuration, one retry policy, and the two helpers built on it ("GET and parse JSON" for sources, "send a request" for the backend), so everything behaves the same under network trouble.
 
-- `USER_AGENT` (`:11`): identifies the program to the servers it calls. It contains a GitHub URL; whether that repository is public is **Unverified**.
+- `USER_AGENT` (`:11`): identifies the program to the servers it calls. It links to the project repository, https://github.com/ShareIT-Community/share-it-jobs-pipeline, so the owners of an API can see who is calling.
 - `TIMEOUT` (`:12`): 15 s overall, 5 s to connect.
 - `make_client()` (`:25`): an `httpx.AsyncClient` with that header and timeout. Used as `async with make_client() as client:` so connections are closed at the end.
 - `_retryable_status(status)` (`:15`) and `_retryable(exc)` (`:19`): true for HTTP 429, HTTP >= 500 and transport errors (connection, timeout). False for other 4xx and for JSON errors.
