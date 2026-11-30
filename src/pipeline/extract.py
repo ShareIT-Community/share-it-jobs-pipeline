@@ -141,44 +141,50 @@ async def extract(
 ) -> list[RawJob]:
     """Enrich the selected jobs without changing their order or rule-based fields."""
     client = make_client(api_key, tracer=tracer) if tracer is not None else make_client(api_key)
-    prompt = build_prompt(profile)
-    out: list[RawJob] = []
-    limited = False
-    for job in jobs:
-        extraction = None
-        with tracing.observation(
-            (
-                lambda job=job: tracer.start_as_current_observation(
-                    name="extract",
-                    input={
-                        "source": job.source,
-                        "external_id": job.external_id,
-                        "title": job.title,
-                    },
+    try:
+        prompt = build_prompt(profile)
+        out: list[RawJob] = []
+        limited = False
+        for job in jobs:
+            extraction = None
+            with tracing.observation(
+                (
+                    lambda job=job: tracer.start_as_current_observation(
+                        name="extract",
+                        input={
+                            "source": job.source,
+                            "external_id": job.external_id,
+                            "title": job.title,
+                        },
+                    )
                 )
-            )
-            if tracer is not None
-            else None,
-        ) as span:
-            if limited:
-                _record_failure(span, "Skipped after OpenRouter rate limit")
-            elif not job.description.strip():
-                _record_failure(span, "Offer has no description")
-            else:
-                try:
-                    extraction = await extraction_of(client, job, model, fallbacks, prompt, span)
-                except RateLimited:
-                    log.warning("OpenRouter rate limit reached: the rest keep their summaries")
-                    _record_failure(span, "OpenRouter rate limit")
-                    limited = True
-            if extraction is not None and span is not None:
-                with tracing.best_effort("record the extraction"):
-                    span.update(output=extraction.model_dump(mode="json"))
-                    span.score(name="llm_score", value=extraction.score)
-        if extraction is not None:
-            summary = extraction.resumen_es
-            if job.language == "en":
-                summary = f"{summary} {ENGLISH_NOTE}"
-            job = job.model_copy(update={"summary": summary, "extraction": extraction})
-        out.append(job)
-    return out
+                if tracer is not None
+                else None,
+            ) as span:
+                if limited:
+                    _record_failure(span, "Skipped after OpenRouter rate limit")
+                elif not job.description.strip():
+                    _record_failure(span, "Offer has no description")
+                else:
+                    try:
+                        extraction = await extraction_of(
+                            client, job, model, fallbacks, prompt, span
+                        )
+                    except RateLimited:
+                        log.warning("OpenRouter rate limit reached: the rest keep their summaries")
+                        _record_failure(span, "OpenRouter rate limit")
+                        limited = True
+                if extraction is not None and span is not None:
+                    with tracing.best_effort("record the extraction"):
+                        span.update(output=extraction.model_dump(mode="json"))
+                        span.score(name="llm_score", value=extraction.score)
+            if extraction is not None:
+                summary = extraction.resumen_es
+                if job.language == "en":
+                    summary = f"{summary} {ENGLISH_NOTE}"
+                job = job.model_copy(update={"summary": summary, "extraction": extraction})
+            out.append(job)
+        return out
+    finally:
+        if client.client is not None:
+            await client.client.close()

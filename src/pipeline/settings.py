@@ -13,14 +13,15 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     DRY_RUN: bool = True
-    TOP_N: int = 10
-    MAX_AGE_DAYS: int = 7
+    TOP_N: int = Field(default=10, ge=1)
+    MAX_AGE_DAYS: int = Field(default=7, ge=1)
     RANK_BY: Literal["date", "score"] = "date"
     BACKEND_BASE_URL: str = "http://localhost:8000"
     BACKEND_API_KEY: str = ""
+    PRUNE_MAX_SHARE: float = Field(default=0.5, gt=0, le=1)  # per-source cap on one run's deletions
     HIMALAYAS_API_KEY: str = ""  # optional: Himalayas works without it, with lower limits
     OPENROUTER_API_KEY: str = ""  # optional: enables LLM extraction
-    LLM_MAX_CANDIDATES: int = 40
+    LLM_MAX_CANDIDATES: int = Field(default=40, ge=1)
     LLM_MODEL: str = "openrouter/free"  # a random free model per request
     LLM_FALLBACK_MODELS: str = ""  # comma-separated OpenRouter ids tried when LLM_MODEL fails
     LANGFUSE_PUBLIC_KEY: str = ""

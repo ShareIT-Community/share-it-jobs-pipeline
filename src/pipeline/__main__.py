@@ -9,26 +9,29 @@ import argparse
 import asyncio
 import logging
 import sys
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, get_args
 
 import httpx
 
 from pipeline import filters, render, tracing
 from pipeline.dedupe import dedupe
 from pipeline.extract import extract
+from pipeline.fetch import fetch_all
 from pipeline.http import make_client
 from pipeline.models import RawJob
-from pipeline.publish import prune, publish
+from pipeline.publish import list_published, prune, publish
 from pipeline.rank import rank
-from pipeline.settings import Settings, load_profile
-from pipeline.sources import ats, getonbrd, himalayas
+from pipeline.settings import Board, Settings, load_profile
+from pipeline.sources import getonbrd, himalayas
 
 if TYPE_CHECKING:
     from langfuse import Langfuse
 
 log = logging.getLogger("pipeline")
+
+KNOWN_ATS = get_args(Board.model_fields["ats"].annotation)
 
 
 async def run(settings: Settings, dry_run: bool, limit: int, now: datetime | None = None) -> int:
@@ -66,30 +69,17 @@ async def _run(
     tracer: Langfuse | None,
     metadata: dict[str, int | bool],
 ) -> int:
+    if not dry_run and not settings.BACKEND_API_KEY:
+        log.error("BACKEND_API_KEY is required to publish")
+        return 1
     profile = load_profile(settings.PROFILE_PATH)
-    categories, boards = profile.getonbrd_categories, profile.ats_boards
+    boards = profile.ats_boards
     now = now or datetime.now(UTC)
     async with make_client() as client:
-        (
-            (gob_jobs, gob_failed),
-            (ats_jobs, ats_failed),
-            (hima_jobs, hima_failed),
-        ) = await asyncio.gather(
-            getonbrd.fetch(client, categories, profile.country_code),
-            ats.fetch(client, boards, profile.tech_title_keywords),
-            himalayas.fetch(
-                client,
-                profile.himalayas_seniority,
-                profile.country_code,
-                profile.tech_title_keywords,
-                now - timedelta(days=settings.MAX_AGE_DAYS),
-                settings.HIMALAYAS_API_KEY,
-            ),
-        )
-        jobs = gob_jobs + ats_jobs + hima_jobs
-        failed = gob_failed + ats_failed + hima_failed
+        fetched = await fetch_all(client, profile, settings, now)
+        jobs, failed = fetched.jobs, fetched.failed
         metadata.update(fetched=len(jobs), sources_failed=failed)
-        if failed == len(categories) + len(boards) + bool(profile.himalayas_seniority):
+        if failed == fetched.configured:
             log.error("every source failed")
             return 1
         fresh = filters.apply(jobs, now, settings.MAX_AGE_DAYS, profile.exclude_words)
@@ -99,16 +89,30 @@ async def _run(
         if settings.RANK_BY == "score" and not by_score:
             log.warning("RANK_BY=score requires OPENROUTER_API_KEY; falling back to date ranking")
 
+        published = None
+        if not dry_run:
+            try:
+                published = await list_published(client, settings.BACKEND_BASE_URL)
+            except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
+                log.warning("reading published offers failed: %s", exc)
+        known = {(o["source"], o["external_id"]) for o in published or []}
+
         async def enrich(jobs: list[RawJob]) -> list[RawJob]:
+            # An offer already published would answer 409 and its new summary be thrown away.
+            new = [j for j in jobs if (j.source, j.external_id) not in known]
+            if not new:
+                return jobs
             fallbacks = [m.strip() for m in settings.LLM_FALLBACK_MODELS.split(",") if m.strip()]
-            return await extract(
-                jobs,
+            done = await extract(
+                new,
                 settings.OPENROUTER_API_KEY,
                 settings.LLM_MODEL,
                 fallbacks,
                 profile,
                 tracer=tracer,
             )
+            by_key = {(j.source, j.external_id): j for j in done}
+            return [by_key.get((j.source, j.external_id), j) for j in jobs]
 
         if by_score:
             candidates = sorted(candidates, key=lambda j: j.published_at, reverse=True)[
@@ -139,18 +143,21 @@ async def _run(
             print()
             print(render.as_json(top))
             return 0
-        if not settings.BACKEND_API_KEY:
-            log.error("BACKEND_API_KEY is required to publish")
-            return 1
         outcome = await publish(client, settings.BACKEND_BASE_URL, settings.BACKEND_API_KEY, top)
         log.info("published: %s", dict(outcome))
         try:
+            if published is None:
+                raise ValueError("the published offers could not be read")
             pruned = await prune(
                 client,
                 settings.BACKEND_BASE_URL,
                 settings.BACKEND_API_KEY,
+                published,
                 open_ids(
-                    jobs, gob_failed == 0, {b.ats for b in boards} if not ats_failed else set()
+                    jobs,
+                    fetched.getonbrd_failed == 0,
+                    {b.ats for b in boards} if not fetched.ats_failed else set(),
+                    frozenset(KNOWN_ATS) - {b.ats for b in boards},
                 ),
                 # Himalayas pages are not stable enough to prove absence: ask per offer.
                 {
@@ -158,6 +165,7 @@ async def _run(
                         himalayas.is_closed, client, api_key=settings.HIMALAYAS_API_KEY
                     )
                 },
+                settings.PRUNE_MAX_SHARE,
             )
             log.info("closed offers: %s", dict(pruned))
         except (httpx.HTTPError, KeyError, TypeError, ValueError) as exc:
@@ -166,21 +174,34 @@ async def _run(
 
 
 def open_ids(
-    jobs: list[RawJob], getonbrd_complete: bool, complete_ats: set[str]
+    jobs: list[RawJob],
+    getonbrd_complete: bool,
+    complete_ats: set[str],
+    removed_ats: frozenset[str] = frozenset(),
 ) -> dict[str, set[str]]:
     """Offer ids per source, for sources whose every listing was fetched this run.
 
-    An empty listing looks like an outage, not like every offer closed, so it is left out too.
+    An empty listing looks like an outage, not like every offer closed, so it is left out too,
+    except for an ATS in `removed_ats` (no board left in the profile): its empty listing is
+    deliberate, so all its offers are closed. The prune guard still caps such a deletion.
     """
     sources = complete_ats | ({getonbrd.SOURCE} if getonbrd_complete else set())
     ids = {s: {j.external_id for j in jobs if j.source == s} for s in sources}
-    return {s: found for s, found in ids.items() if found}
+    found = {s: seen for s, seen in ids.items() if seen}
+    return found | {s: set() for s in removed_ats}
+
+
+def positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="pipeline")
     parser.add_argument("--dry-run", action="store_true", help="print the top N, never publish")
-    parser.add_argument("--limit", type=int, help="top N (default: TOP_N)")
+    parser.add_argument("--limit", type=positive_int, help="top N (default: TOP_N)")
     args = parser.parse_args(argv)
     logging.basicConfig(
         level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", stream=sys.stderr
@@ -188,7 +209,9 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)  # one line per request is noise
     settings = Settings()
     dry_run = args.dry_run or settings.DRY_RUN
-    return asyncio.run(run(settings, dry_run=dry_run, limit=args.limit or settings.TOP_N))
+    return asyncio.run(
+        run(settings, dry_run=dry_run, limit=settings.TOP_N if args.limit is None else args.limit)
+    )
 
 
 if __name__ == "__main__":

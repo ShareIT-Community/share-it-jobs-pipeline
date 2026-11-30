@@ -39,7 +39,7 @@ def test_deletes_pipeline_offers_their_source_no_longer_lists(settings, getonbrd
                 offer(1, "getonbrd", OPEN),
                 offer(2, "getonbrd", "closed-offer"),
                 offer(3, "manual", None),
-                offer(4, "greenhouse", "123"),  # no Greenhouse board was fetched this run
+                offer(4, "greenhouse", "123"),  # no Greenhouse board is configured any more
             ]
         )
     )
@@ -47,7 +47,7 @@ def test_deletes_pipeline_offers_their_source_no_longer_lists(settings, getonbrd
     assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 0
 
     assert listing.calls.last.request.url.params["per_page"] == "100"
-    assert deleted_ids(deleted) == ["2"]
+    assert deleted_ids(deleted) == ["2", "4"]
     assert deleted.calls.last.request.headers["X-API-Key"] == "k"
 
 
@@ -122,3 +122,118 @@ def test_a_failing_board_keeps_every_board_offer(settings, getonbrd_page):
     asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
 
     assert deleted_ids(deleted) == ["2"]
+
+
+def listed_ids(getonbrd_page, n: int) -> list[str]:
+    return [item["id"] for item in getonbrd_page["data"][:n]]
+
+
+@respx.mock
+def test_removing_the_last_board_of_an_ats_deletes_its_offers(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)  # profile has no lever board any more
+    _, deleted = mock_backend(
+        page([offer(1, "getonbrd", OPEN), offer(2, "lever", "gone"), offer(3, "manual", None)])
+    )
+
+    asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    assert deleted_ids(deleted) == ["2"]
+
+
+@respx.mock
+def test_a_failed_listing_keeps_offers_of_a_still_configured_board(settings, getonbrd_page):
+    settings.PROFILE_PATH.write_text(
+        "getonbrd_categories: [programming]\n"
+        "ats_boards: [{ats: lever, slug: acme, company: Acme}]\n",
+        encoding="utf-8",
+    )
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.get("https://api.lever.co/v0/postings/acme").respond(503)
+    _, deleted = mock_backend(page([offer(2, "lever", "x"), offer(3, "greenhouse", "y")]))
+
+    asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    assert deleted_ids(deleted) == ["3"]  # lever failed: kept; greenhouse has no board: removed
+
+
+@respx.mock
+def test_guard_blocks_a_source_when_more_than_the_share_would_go(settings, getonbrd_page, caplog):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    live = listed_ids(getonbrd_page, 1)
+    _, deleted = mock_backend(
+        page(
+            [offer(1, "getonbrd", live[0])]
+            + [offer(i, "getonbrd", f"closed-{i}") for i in (2, 3, 4)]
+            + [offer(9, "manual", None)]
+        )
+    )
+
+    assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 0
+
+    assert not deleted.called  # 3 of 4 is above 0.5
+    assert "getonbrd" in caplog.text
+    assert "3 of 4" in caplog.text
+
+
+@respx.mock
+def test_guard_allows_exactly_the_share_and_below(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    live = listed_ids(getonbrd_page, 2)
+    _, deleted = mock_backend(
+        page(
+            [offer(1, "getonbrd", live[0]), offer(2, "getonbrd", live[1])]
+            + [offer(i, "getonbrd", f"closed-{i}") for i in (3, 4)]
+        )
+    )
+
+    asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    assert deleted_ids(deleted) == ["3", "4"]  # 2 of 4 is exactly 0.5: allowed
+
+
+@respx.mock
+def test_guard_exempts_sources_with_fewer_than_four_published_offers(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    _, deleted = mock_backend(page([offer(i, "getonbrd", f"closed-{i}") for i in (1, 2, 3)]))
+
+    asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    assert deleted_ids(deleted) == ["1", "2", "3"]
+
+
+@respx.mock
+def test_guard_is_per_source_and_never_applies_to_himalayas_exact_checks(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.get(url__startswith="https://himalayas.app/").respond(410)
+    live = listed_ids(getonbrd_page, 4)
+    _, deleted = mock_backend(
+        page(
+            [offer(i, "getonbrd", live[i]) for i in range(4)]
+            + [offer(10 + i, "himalayas", f"h{i}") for i in range(4)]
+            + [offer(20 + i, "lever", f"l{i}") for i in range(4)]
+        )
+    )
+
+    asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    # Himalayas 410 deletes all four; lever (no board, 4 of 4) is blocked; getonbrd is intact.
+    assert deleted_ids(deleted) == ["10", "11", "12", "13"]
+
+
+@respx.mock
+def test_a_delete_that_hits_a_server_error_is_retried(settings, getonbrd_page):
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.post(JOBS_URL).respond(201)
+    respx.get(JOBS_URL).mock(
+        side_effect=[
+            httpx.Response(502),
+            httpx.Response(200, json=page([offer(2, "getonbrd", "closed-offer")])),
+        ]
+    )
+    deleted = respx.delete(url__startswith=f"{JOBS_URL}/").mock(
+        side_effect=[httpx.Response(503), httpx.Response(204)]
+    )
+
+    asyncio.run(run(settings, dry_run=False, limit=10, now=NOW))
+
+    assert deleted_ids(deleted) == ["2", "2"]

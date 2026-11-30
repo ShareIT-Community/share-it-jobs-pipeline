@@ -416,3 +416,25 @@ def test_dry_run_prints_extraction_and_only_calls_llm_for_top_offers(
         "ingles: intermedio · remoto_latam: si · salario: null · seniority: semi-senior · "
         "stack: Python, PostgreSQL"
     ) in output.splitlines()
+
+
+def test_the_openai_client_is_closed_after_extracting_and_after_an_error(llm, monkeypatch):
+    closed = []
+    real = openai.AsyncOpenAI.close
+
+    async def spy(self):
+        closed.append(self)
+        await real(self)
+
+    monkeypatch.setattr(openai.AsyncOpenAI, "close", spy)
+    llm.responses = [answer(GOOD)]
+    go([described()])
+    assert len(closed) == 1
+
+    def boom(*args, **kwargs):
+        raise RuntimeError("prompt broke")
+
+    monkeypatch.setattr(extract_module, "build_prompt", boom)
+    with pytest.raises(RuntimeError):
+        go([described()])
+    assert len(closed) == 2

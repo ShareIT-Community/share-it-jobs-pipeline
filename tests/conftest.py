@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from tenacity import wait_none
 
-from pipeline.http import get_json
+from pipeline.http import get_json, send
 from pipeline.models import RawJob
 from pipeline.settings import Settings
 
@@ -20,7 +20,8 @@ JOBS_URL = f"{BACKEND}/api/v1/jobs"
 
 @pytest.fixture(autouse=True)
 def no_retry_wait():
-    get_json.retry.wait = wait_none()  # type: ignore[attr-defined]
+    for fn in (get_json, send):
+        fn.retry.wait = wait_none()  # type: ignore[attr-defined]
 
 
 @pytest.fixture

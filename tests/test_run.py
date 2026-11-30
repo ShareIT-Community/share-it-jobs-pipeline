@@ -6,8 +6,9 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 import respx
+from pydantic import ValidationError
 
-from pipeline.__main__ import run
+from pipeline.__main__ import main, run
 from pipeline.http import make_client
 from pipeline.models import Extraction
 from pipeline.publish import publish
@@ -234,7 +235,11 @@ def test_publishing_requires_an_api_key(settings):
 @respx.mock
 def test_publish_counts_outcomes_and_survives_connection_errors():
     respx.post(JOBS_URL).mock(
-        side_effect=[httpx.Response(201), httpx.ConnectError("down"), httpx.Response(422)]
+        side_effect=[
+            httpx.Response(201),
+            *[httpx.ConnectError("down")] * 3,  # retried, then given up
+            httpx.Response(422),
+        ]
     )
 
     async def go():
@@ -289,3 +294,89 @@ def test_publish_payload_bytes_are_unchanged_except_for_the_extracted_summary():
     assert (
         backend.calls.last.request.content == httpx.Request("POST", JOBS_URL, json=expected).content
     )
+
+
+@respx.mock
+def test_publishing_without_a_backend_key_fails_before_any_fetch_or_llm_call(
+    settings, llm: FakeLLM, caplog
+):
+    settings.BACKEND_API_KEY = ""
+    settings.OPENROUTER_API_KEY = "test-key"
+    source = respx.get(GETONBRD_URL)
+
+    assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 1
+
+    assert not source.called
+    assert not llm.requests
+    assert "BACKEND_API_KEY is required to publish" in caplog.text
+
+
+@respx.mock
+def test_offers_already_published_are_not_extracted(settings, getonbrd_page, llm: FakeLLM):
+    settings.OPENROUTER_API_KEY = "test-key"
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    respx.post(JOBS_URL).respond(201)
+    first = "lead-voip-engineer-asterisk-vicidial-ringvex-llc-remote"
+    respx.get(JOBS_URL).respond(
+        json={
+            "items": [{"id": 1, "source": "getonbrd", "external_id": first}],
+            "page": 1,
+            "pages": 1,
+            "total": 1,
+        }
+    )
+    llm.responses = [answer(GOOD)]
+
+    assert asyncio.run(run(settings, dry_run=False, limit=10, now=NOW)) == 0
+
+    assert len(llm.requests) == 2  # the top has 3 offers; the published one is skipped
+
+
+@respx.mock
+def test_a_dry_run_extracts_every_offer_and_never_reads_the_backend(
+    settings, getonbrd_page, llm: FakeLLM
+):
+    settings.OPENROUTER_API_KEY = "test-key"
+    respx.get(GETONBRD_URL).respond(json=getonbrd_page)
+    listing = respx.get(JOBS_URL)
+    llm.responses = [answer(GOOD)]
+
+    asyncio.run(run(settings, dry_run=True, limit=10, now=NOW))
+
+    assert len(llm.requests) == 3
+    assert not listing.called
+
+
+@pytest.mark.parametrize("value", ["0", "-1", "x"])
+def test_limit_must_be_a_positive_integer(value):
+    with pytest.raises(SystemExit) as exc:
+        main(["--dry-run", "--limit", value])
+    assert exc.value.code == 2
+
+
+@pytest.mark.parametrize("name", ["TOP_N", "LLM_MAX_CANDIDATES", "MAX_AGE_DAYS"])
+def test_counts_in_settings_must_be_positive(settings, name):
+    with pytest.raises(ValidationError):
+        type(settings)(_env_file=None, **{name: 0})
+
+
+@respx.mock
+def test_publish_retries_server_errors_and_a_409_after_a_retry_is_a_duplicate():
+    respx.post(JOBS_URL).mock(
+        side_effect=[
+            httpx.Response(503),
+            httpx.Response(201),
+            httpx.ConnectError("down"),
+            httpx.Response(409),
+            httpx.Response(500),
+            httpx.Response(500),
+            httpx.Response(500),
+        ]
+    )
+
+    async def go():
+        async with make_client() as client:
+            jobs = [job(external_id=str(i)) for i in range(3)]
+            return await publish(client, BACKEND, "k", jobs)
+
+    assert asyncio.run(go()) == {"created": 1, "duplicate": 1, "failed": 1}

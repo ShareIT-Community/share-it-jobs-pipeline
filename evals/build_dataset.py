@@ -3,17 +3,17 @@
 import argparse
 import asyncio
 from collections.abc import Iterable, Iterator
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from itertools import islice, zip_longest
 from pathlib import Path
 
 from evals.dataset import DATASET, DatasetRow, Labels, job_id, read_jsonl, write_dataset
 from pipeline import filters
 from pipeline.dedupe import dedupe
+from pipeline.fetch import fetch_all
 from pipeline.http import make_client
 from pipeline.models import RawJob
 from pipeline.settings import Settings, load_profile
-from pipeline.sources import ats, getonbrd, himalayas
 
 
 def draft(job: RawJob) -> DatasetRow:
@@ -59,28 +59,10 @@ async def build(
     profile = load_profile(settings.PROFILE_PATH)
     now = now or datetime.now(UTC)
     async with make_client() as client:
-        gob, boards, hima = await asyncio.gather(
-            getonbrd.fetch(client, profile.getonbrd_categories, profile.country_code),
-            ats.fetch(client, profile.ats_boards, profile.tech_title_keywords),
-            himalayas.fetch(
-                client,
-                profile.himalayas_seniority,
-                profile.country_code,
-                profile.tech_title_keywords,
-                now - timedelta(days=settings.MAX_AGE_DAYS),
-                settings.HIMALAYAS_API_KEY,
-            ),
-        )
-    configured = (
-        len(profile.getonbrd_categories)
-        + len(profile.ats_boards)
-        + bool(profile.himalayas_seniority)
-    )
-    if gob[1] + boards[1] + hima[1] == configured:
+        fetched = await fetch_all(client, profile, settings, now)
+    if fetched.failed == fetched.configured:
         raise ValueError("No configured sources succeeded; the dataset was not changed")
-    jobs = filters.apply(
-        gob[0] + boards[0] + hima[0], now, settings.MAX_AGE_DAYS, profile.exclude_words
-    )
+    jobs = filters.apply(fetched.jobs, now, settings.MAX_AGE_DAYS, profile.exclude_words)
     rows = merge(previous, [draft(job) for job in sample(dedupe(jobs), limit)])
     write_dataset(path, rows)
     return rows
