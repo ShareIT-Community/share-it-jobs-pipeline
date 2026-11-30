@@ -60,6 +60,7 @@ Labeling is a team task; the rules for each field and for `relevant` are in the 
 
 `uv run python -m evals.merge_labels [--json]` (`evals/merge_labels.py`) turns the label files into the dataset, through `write_dataset` (atomic):
 
+- if the latest record for a row does not set `relevant` to true or false, the command names the reviewer file and row and stops without changing the dataset;
 - a row labelled by one reviewer, or by several who agree on every field (stack compared as case-insensitive sets), becomes `reviewed: true` with those labels and `reviewed_by: [names]`;
 - a row where reviewers disagree keeps its dataset values, stays `reviewed: false`, and is printed with each reviewer's value for each differing field, to be discussed; one reviewer then re-saves and the merge is run again;
 - rows nobody labelled are left as they are, so rows reviewed by hand in the file stay reviewed.

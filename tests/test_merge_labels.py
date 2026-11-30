@@ -57,6 +57,31 @@ def test_single_reviewer_marks_the_row_reviewed_with_their_name(files):
     assert report["labelled"] == 1 and report["agreed"] == 1 and report["reviewers"] == 1
 
 
+@pytest.mark.parametrize("incomplete", [{}, {"relevant": None}], ids=["missing", "null"])
+def test_incomplete_latest_label_leaves_dataset_unchanged(files, incomplete):
+    dataset, labels = files
+    put(labels, "ana", "getonbrd:0", labelled())
+    put(labels, "ana", "getonbrd:1", labelled())
+    put(labels, "ana", "getonbrd:1", incomplete)
+    before = dataset.read_bytes()
+
+    with pytest.raises(ValueError, match=r"ana\.jsonl.*getonbrd:1.*relevant"):
+        merge_labels(dataset, labels)
+
+    assert dataset.read_bytes() == before
+
+
+def test_a_valid_correction_supersedes_an_incomplete_label(files):
+    dataset, labels = files
+    put(labels, "ana", "getonbrd:0", {})
+    put(labels, "ana", "getonbrd:0", labelled(relevant=False))
+
+    merge_labels(dataset, labels)
+
+    row = rows_of(dataset)["getonbrd:0"]
+    assert row.reviewed and row.labels.relevant is False
+
+
 def test_agreeing_reviewers_merge_even_with_stack_in_another_case_and_order(files):
     put(files[1], "ana", "getonbrd:0", labelled(stack=["Python", "SQL"]))
     put(files[1], "beto", "getonbrd:0", labelled(stack=["sql", "python"]))
