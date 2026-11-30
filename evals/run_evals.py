@@ -95,8 +95,8 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="only evaluate the first N eligible rows")
     parser.add_argument("--include-unreviewed", action="store_true", help="predict draft rows too")
     args = parser.parse_args()
-    if args.limit is not None and args.limit < 0:
-        parser.error("--limit cannot be negative")
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be a positive integer")
     settings = Settings()
     try:
         report = asyncio.run(

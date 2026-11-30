@@ -47,7 +47,9 @@ _WORKPLACE: dict[str, Modality] = {
 
 
 def is_open_to_argentina(location: str) -> bool:
-    return bool(_OPEN.search(location) or _AMBIGUOUS_CITY.fullmatch(location))
+    # Lever joins several locations with " / ": an ambiguous city may be any one of them.
+    parts = re.split(r"\s*[/;|]\s*", location)
+    return bool(_OPEN.search(location) or any(_AMBIGUOUS_CITY.fullmatch(p) for p in parts))
 
 
 def _modality_from_text(text: str) -> Modality:

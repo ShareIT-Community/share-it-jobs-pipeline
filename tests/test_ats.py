@@ -184,3 +184,10 @@ def test_a_board_with_a_non_json_body_counts_as_failed():
     jobs, failed = fetch([DESPEGAR, MURAL])
 
     assert (jobs, failed) == ([], 2)
+
+
+def test_open_to_argentina_accepts_ambiguous_cities_in_a_joined_location_list():
+    # Lever joins allLocations with " / "; each part is checked on its own.
+    assert ats.is_open_to_argentina("Córdoba / Rosario")
+    assert ats.is_open_to_argentina("Madrid / Córdoba")
+    assert not ats.is_open_to_argentina("Córdoba, Spain / Madrid")

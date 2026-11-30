@@ -116,7 +116,7 @@ async def _run(
 
         if by_score:
             candidates = sorted(candidates, key=lambda j: j.published_at, reverse=True)[
-                : max(0, settings.LLM_MAX_CANDIDATES)
+                : settings.LLM_MAX_CANDIDATES
             ]
             candidates = await enrich(candidates)
         top = rank(

@@ -364,3 +364,12 @@ def test_committed_dataset_and_proposals_match_the_label_schema():
     assert {p["id"] for p in proposals} == {row.id for row in rows}
     for proposal in proposals:
         Labels.model_validate(proposal["labels"])
+
+
+def test_runner_rejects_a_zero_limit(monkeypatch):
+    from evals import run_evals
+
+    monkeypatch.setattr("sys.argv", ["run_evals", "--limit", "0"])
+    with pytest.raises(SystemExit) as exit_info:
+        run_evals.main()
+    assert exit_info.value.code == 2
