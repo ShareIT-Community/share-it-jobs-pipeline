@@ -13,7 +13,7 @@ import httpx
 from pipeline.http import get_json
 from pipeline.language import detect_language
 from pipeline.models import Modality, RawJob
-from pipeline.sources.common import MODALITY_LABEL, TAG
+from pipeline.sources.common import MODALITY_LABEL, TAG, Listing, SourceFetch, listed_ids
 from pipeline.tags import seniority_of, stack_of
 
 log = logging.getLogger(__name__)
@@ -89,9 +89,10 @@ def parse(item: dict[str, Any]) -> RawJob | None:
 
 async def fetch_category(
     client: httpx.AsyncClient, category: str, country_code: str
-) -> tuple[list[RawJob], bool]:
-    """The category's offers, and whether every page was read (MAX_PAGES caps it)."""
+) -> tuple[Listing, bool]:
+    """The category's offers and whether it hit the pagination cap."""
     jobs: list[RawJob] = []
+    observed: set[str] | None = set()
     for page in range(1, MAX_PAGES + 1):
         data = await get_json(
             client,
@@ -103,39 +104,60 @@ async def fetch_category(
                 "expand": '["company","seniority","tags"]',
             },
         )
-        for item in data.get("data", []):
+        items = data.get("data")
+        if not isinstance(items, list):
+            raise ValueError("expected a list of jobs")
+        ids = listed_ids(items)
+        if ids is None:
+            observed = None
+        elif observed is not None:
+            observed.update(ids)
+        for item in items:
+            if not isinstance(item, dict):
+                continue
             try:
                 job = parse(item)
-            except (KeyError, TypeError, ValueError) as exc:
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError) as exc:
                 log.warning("getonbrd: skipping malformed offer %s: %s", item.get("id"), exc)
                 continue
             if job:
                 jobs.append(job)
-        if page >= (data.get("meta") or {}).get("total_pages", 1):
-            return jobs, True
-    return jobs, False
+        meta = data.get("meta")
+        total = meta.get("total_pages") if isinstance(meta, dict) else None
+        if type(total) is not int or total < 0 or (total == 0 and items):
+            log.warning("getonbrd: category %s has unknown pagination; not pruning", category)
+            return Listing(jobs, None), False
+        if page >= total:
+            if observed is None:
+                log.warning("getonbrd: category %s has unidentified jobs; not pruning", category)
+            return Listing(jobs, observed), False
+    return Listing(jobs, None), True
 
 
 async def fetch(
     client: httpx.AsyncClient, categories: list[str], country_code: str, concurrency: int = 2
-) -> tuple[list[RawJob], int]:
-    """Every category's offers plus how many categories failed (logged, never raised).
+) -> SourceFetch:
+    """Every category's offers, failures, and IDs safe to use for pruning.
 
     A category with more than MAX_PAGES pages keeps the offers read but counts as failed,
     so closed-offer pruning never treats the unread pages as closed.
     """
     semaphore = asyncio.Semaphore(concurrency)
 
-    async def one(category: str) -> tuple[list[RawJob], bool]:
+    async def one(category: str) -> tuple[Listing, bool]:
         async with semaphore:
             try:
-                jobs, complete = await fetch_category(client, category, country_code)
+                listing, capped = await fetch_category(client, category, country_code)
             except (httpx.HTTPError, ValueError, AttributeError, TypeError) as exc:
                 log.error("getonbrd: category %s failed: %s", category, exc)
-                return [], False
-            if not complete:
+                return Listing([], None), True
+            if capped:
                 log.warning("getonbrd: category %s has more than %d pages", category, MAX_PAGES)
-            return jobs, complete
+            return listing, capped
 
     results = await asyncio.gather(*(one(c) for c in categories))
-    return [j for jobs, _ in results for j in jobs], sum(not ok for _, ok in results)
+    jobs = [job for listing, _ in results for job in listing.jobs]
+    failures = sum(failed for _, failed in results)
+    observed = {job_id for listing, _ in results for job_id in listing.observed_ids or ()}
+    safe = all(listing.observed_ids is not None for listing, _ in results)
+    return SourceFetch(jobs, failures, {SOURCE: observed} if safe and observed else {})

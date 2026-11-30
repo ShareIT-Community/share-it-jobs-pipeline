@@ -13,6 +13,7 @@ from pipeline.http import make_client
 from pipeline.models import Extraction
 from pipeline.publish import publish
 from pipeline.sources import getonbrd
+from pipeline.sources.common import SourceFetch
 from tests.conftest import BACKEND, FIXTURES, GETONBRD_URL, JOBS_URL, NOW, job
 from tests.test_extract import GOOD, FakeLLM, answer
 from tests.test_extract import llm as llm
@@ -55,7 +56,9 @@ def ranking_offers(monkeypatch):
     duplicate = newest.model_copy(update={"external_id": "duplicate"})
     stale = older.model_copy(update={"published_at": NOW - timedelta(days=8)})
     monkeypatch.setattr(
-        getonbrd, "fetch", AsyncMock(return_value=([stale, older, newest, duplicate, second], 0))
+        getonbrd,
+        "fetch",
+        AsyncMock(return_value=SourceFetch([stale, older, newest, duplicate, second], 0, {})),
     )
     monkeypatch.delenv("RANK_BY", raising=False)
 
