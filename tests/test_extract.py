@@ -438,3 +438,31 @@ def test_the_openai_client_is_closed_after_extracting_and_after_an_error(llm, mo
     with pytest.raises(RuntimeError):
         go([described()])
     assert len(closed) == 2
+
+
+@pytest.mark.parametrize("placeholder", ["null", "None", " NULL ", ""])
+def test_salary_placeholder_text_counts_as_no_salary(llm, placeholder):
+    llm.responses = [answer(GOOD, salario=placeholder)]
+    [result] = go([described()])
+
+    assert len(llm.requests) == 1
+    assert result.extraction is not None and result.extraction.salario is None
+
+
+def test_slow_extraction_keeps_original_offer_and_moves_on(llm, monkeypatch, caplog):
+    monkeypatch.setattr(extract_module, "EXTRACTION_DEADLINE", 0.05)
+
+    async def stalled(request):
+        llm.requests.append(request)
+        if len(llm.requests) == 1:
+            await asyncio.sleep(1)
+        return answer(GOOD)
+
+    llm.handler = stalled
+    slow, fast = described(external_id="slow"), described(external_id="fast")
+
+    first, second = go([slow, fast])
+
+    assert first == slow
+    assert second.extraction is not None
+    assert "extraction for slow timed out after 0.05s" in caplog.text

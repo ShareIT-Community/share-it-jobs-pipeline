@@ -43,7 +43,8 @@ class Extraction(BaseModel):
     @field_validator("salario")
     @classmethod
     def salary_has_evidence(cls, value: str | None, info: ValidationInfo) -> str | None:
-        if value is None:
+        # Free models often write the JSON null as text.
+        if value is None or value.strip().casefold() in {"", "null", "none"}:
             return None
         # This checks numeric evidence only; the prompt requires explicit compensation.
         amounts = set(_NUMBERS.findall(value))

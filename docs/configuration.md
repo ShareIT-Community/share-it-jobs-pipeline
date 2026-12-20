@@ -81,7 +81,7 @@ Behaviours worth knowing:
 | 10 pages x 20 | `himalayas.py:25` | Himalayas page cap. |
 | 2 / 4 concurrent | `getonbrd.py:120`, `ats.py:192` | Concurrent categories / boards. |
 | 6000 characters | `extract.py:30` | Description sent to the model. |
-| 60 s, 3 attempts | `extract.py:29,31` | LLM timeout and validation attempts. |
+| 60 s, 120 s, 3 attempts | `extract.py:31,34-36` | LLM request timeout, total deadline per offer (`EXTRACTION_DEADLINE`, all attempts included) and validation attempts. |
 | 80 to 600 characters | `models.py:13` | Allowed summary length. |
 | 20 technologies | `tags.py:99` | Maximum stack length (backend limit). |
 | 200 / 150 / 500 characters | `models.py:16,82` | Backend limits for `title`, `company` (cut with a trailing `…`) and `url` (an offer over the limit is skipped). |
