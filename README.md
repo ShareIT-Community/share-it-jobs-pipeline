@@ -194,6 +194,32 @@ date) versus the current date ranking. Precision@10 divides by the number return
 The report shows coverage and reviewed extraction failures from the current run, so a partial
 run is visible. CI uses mocked responses; the real snapshot and model comparison run manually.
 
+### Results (2026-12-22)
+
+`openrouter/free` on the 80 reviewed rows, labeled by one person. The model predicted 79 rows;
+1 timed out (`EXTRACTION_DEADLINE`). No salary was invented.
+
+| Field | Accuracy |
+| --- | --- |
+| `seniority` | 0.72 |
+| `remoto_latam` | 0.76 |
+| `ingles` | 0.61 |
+| `salario` | 0.82 |
+| `stack` | F1 0.71 (precision 0.66, recall 0.77) |
+
+Ranking precision@10 (`ranking_policy_replay`, production rules):
+
+| `LLM_MAX_CANDIDATES` | `score` | `date` |
+| --- | --- | --- |
+| 15 | 0.4 | 0.4 |
+| 40 | 0.5 | 0.4 |
+
+With 15 candidates score ranking only ties date. With 40 it adds one relevant offer to the top 10,
+a small gain on this sample, and needs 40 to 120 requests per run, more than the free daily
+limit without purchased credits. The default stays `RANK_BY=date`; switch to `score` with
+`LLM_MAX_CANDIDATES=40` once the OpenRouter account has the higher limit. Only one model has
+been measured so far.
+
 ## Deploy on Railway
 
 1. In the Share IT project, add a new service from this repository. Railway builds the `Dockerfile` (non-root image, runs `python -m pipeline` once and exits).
